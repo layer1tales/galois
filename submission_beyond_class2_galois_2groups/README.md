@@ -1,7 +1,7 @@
 # Paper IV — Polynomial Quadratic Signatures with an Abelian Normal Subgroup (14 December 2026)
 
 *Hereditary marked reconstruction, an unbounded-class family, and the obstruction to local Frobenius gluing*  
-François Soto
+François Soto · Google Gemini
 
 ## Overview
 
@@ -16,8 +16,8 @@ Working in a marked-overgroup model — a monic squarefree $f \in \mathbb{Z}[X]$
 
 ## Directory Contents
 
-- `main.tex`: Self-contained LaTeX source (`Paper4_Final.tex`, 14 December 2026, SHA-256 `d1ca175b1267bb4122e5efa378568a9e571b3ee99f7fa29e32aefacc3ddb638b`, matching `lean/SOURCE_MANIFEST.json` and `lean/MANUSCRIPT_REFERENCE.md`).
-- `main.pdf`: Compiled 13-page PDF (`Paper4_Final.pdf`, SHA-256 `4d61239cacdaeebaa398b21a0642f56d82d3ba4e1d11cbd3c7e931c09cfdc8b6`).
+- `main.tex`: Self-contained LaTeX source (14 December 2026, SHA-256 `ba29e5f297c3b47c99a2642735f18765fdd6e3c41d28a12355f8210bb570443f`; differs from the pre-attribution `manuscript_sha256` `d1ca175b1267bb4122e5efa378568a9e571b3ee99f7fa29e32aefacc3ddb638b` recorded in `lean/SOURCE_MANIFEST.json` and `lean/MANUSCRIPT_REFERENCE.md` solely by adding `Google Gemini` to `\author` and `pdfauthor`, with zero mathematical changes).
+- `main.pdf`: Compiled 13-page PDF of the manuscript (SHA-256 `5c6e02d9c0bf12d4e21bce1dc4f81962179d5a194087a98217cdba2bdab627bd`).
 - `references.bib`: BibTeX mirror of the 7 inline `\bibitem` entries in `main.tex`.
 - `lean/`: Partial Lean 4.19.0 formalization companion (pinned Mathlib `c44e0c8ee63ca166450922a373c7409c5d26b00b`), comprising 4 mathematical modules (`Paper4/MonomialSeparation.lean`, `Paper4/CharacterTransfer.lean`, `Paper4/HereditaryRefinement.lean`, `Paper4/QuadraticSignatures.lean`; `54` explicit theorem declarations; `65` audited theorem declarations including generated helpers; `73` audited safe declarations), combined standalone source (`Paper4_Lean_Companion.lean`), automated axiom audit (`AxiomAudit.lean`), formalization map (`FORMALIZATION_MAP.md`), manuscript reference (`MANUSCRIPT_REFERENCE.md`), verification report (`Paper4_Lean_Verification.md`), verifier & bundle scripts (`verify.py`, `prepare_bundle.py`, `test_verifier_lifecycle.py`), recorded verification logs (`verification/`), `SOURCE_MANIFEST.json`, and `PACKAGE_SHA256SUMS.txt`.
 
