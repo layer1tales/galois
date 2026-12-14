@@ -1,6 +1,6 @@
 # Paper II — Direct Reconstruction and Local Arithmetic of Abelian Galois Groups (Revised 14 December 2026)
 
-François Soto
+François Soto · Google Gemini
 
 ## Overview
 
@@ -15,7 +15,7 @@ For a squarefree polynomial $f \in \mathbb{Z}[X]$ of degree $n$ and height $H$ w
 
 ## Directory Contents
 
-- `main.tex`: Self-contained revised LaTeX source (14 December 2026, SHA-256 `4f4feeee74ba01a18d79b6571f7d97d02f409f989c60b6a3839427b583a472c2`, matching `lean/SOURCE_MANIFEST.json`).
+- `main.tex`: Self-contained revised LaTeX source (14 December 2026, SHA-256 `8447a8ea6475a2aed669492a33f9ece58f2e0921fa2375f43387ea77a3dc2b78`; differs from the pre-attribution `manuscript_sha256` `4f4feeee74ba01a18d79b6571f7d97d02f409f989c60b6a3839427b583a472c2` recorded in `lean/SOURCE_MANIFEST.json` solely by adding `Google Gemini` to the title block and PDF author metadata, with zero mathematical changes).
 - `main.pdf`: Compiled 22-page PDF of the revised manuscript.
 - `references.bib`: BibTeX mirror of the 15 inline `\bibitem` entries in `main.tex`.
 - `lean/`: Scoped partial Lean 4.19.0 formalization companion (pinned Mathlib `c44e0c8ee63ca166450922a373c7409c5d26b00b`), comprising 12 mathematical modules (`140` explicit theorem declarations; `250` audited modular theorem declarations including generated helpers), combined standalone source (`Paper2_Lean_Companion.lean`), automated axiom audit (`AxiomAudit.lean`), formalization map & scope review (`FORMALIZATION_MAP.md`, `Scope_Review.md`), verification report (`Paper2_Lean_Verification.md`), verifier lifecycle regression (`test_verifier_lifecycle.py`), recorded verification logs (`verification/`), `SOURCE_MANIFEST.json`, and `SHA256SUMS`.
