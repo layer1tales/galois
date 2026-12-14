@@ -1,0 +1,994 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,enumitem,fancyhdr,xcolor,hyperref}
+\definecolor{link}{HTML}{164B62}
+\hypersetup{colorlinks=true,linkcolor=link,citecolor=link,urlcolor=link,
+ pdftitle={Polynomial Quadratic Signatures with an Abelian Normal Subgroup},
+ pdfauthor={Francois Soto}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small Paper IV: polynomial quadratic signatures}
+\fancyhead[R]{\small 14 December 2026}
+\fancyfoot[C]{\thepage}
+\setlength{\emergencystretch}{3em}
+\setlist{leftmargin=1.7em,itemsep=3pt,topsep=5pt}
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Q}{\mathbb Q}\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}\newcommand{\C}{\mathbb C}
+\newcommand{\bits}{\operatorname{bit}}
+\DeclareMathOperator{\Gal}{Gal}\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\Stab}{Stab}\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\disc}{disc}\DeclareMathOperator{\lcm}{lcm}
+\DeclareMathOperator{\sgn}{sgn}\DeclareMathOperator{\rank}{rank}
+\title{\bfseries Polynomial Quadratic Signatures\\with an Abelian Normal Subgroup\\[0.35em]
+\large Hereditary marked reconstruction, an unbounded-class family,\\and the obstruction to local Frobenius gluing}
+\author{Fran\c{c}ois Soto}
+\date{14 December 2026\\\small Research manuscript; explicit input hypotheses}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let a monic squarefree integer polynomial have its roots consistently labelled, and let its actual Galois group be contained in a supplied permutation \(2\)-group \(P\). Suppose a normal abelian subgroup \(U\triangleleft P\) is supplied, and put \(q=[P:U]\). We construct quadratic signatures for every sign character of every subgroup of \(P\), with bit complexity polynomial in the original polynomial input, the generator input, and \(q\). Fourier coordinates on the \(U\)-orbits turn the action into monomial substitutions. Distinct exponents prevent cancellation in a transfer with at most \(q\) terms. Cyclotomic coefficient extraction gives integer circuits of degree \(O(n^3)\); common Tschirnhaus substitution and certified integer recovery give nonzero signatures. Complete square-class relations then reconstruct the actual marked group after at most \(n-1\) strict cuts, without integer factorization or an analytic hypothesis. We give sharper circuits and an explicit normal-base resolvent for a family of degree \(4m\) and nilpotency class \(m\). A separate GRH-conditional Frobenius-generation theorem isolates the missing global marking interface. The results do not establish polynomial reconstruction for arbitrary finite \(2\)-groups.
+\end{abstract}
+
+\section{Problem, scope, and relation to earlier methods}
+\label{sec:scope}
+
+The reconstruction problem considered here asks for generators of the actual
+Galois group of a rational polynomial as permutations of one consistently
+labelled root set. The relevant complexity parameter is the dense input bit
+length. Polynomial time in the order of the splitting-field Galois group is
+insufficient, since that order can be exponential in the degree.
+
+We work in a \emph{marked-overgroup model}. The input includes a certified
+labelling \(\alpha_1,\ldots,\alpha_n\) of the distinct roots and permutation
+generators for \(P\le S_n\), with the promise
+\[
+G:=\Gal(f)\le P.
+\]
+The roots can be represented by certified complex isolating regions, refined
+to requested precision. The supplied permutations act on these fixed labels.
+They are not merely permutations with plausible cycle types. Constructing
+such a marked overgroup with the additional structure required below is a
+separate task.
+
+The central hypothesis is a supplied normal abelian subgroup
+\(U\triangleleft P\), with numerical index \(q=[P:U]\). Our algorithms are
+polynomial in \(q\), rather than its logarithm. Consequently they are
+polynomial in the original input on any family for which \(q\le n^c\), for
+a fixed constant \(c\). No corresponding bound is asserted for all
+permutation \(2\)-groups.
+
+Relative invariants, high-precision evaluation, Fourier expressions,
+monomial representations, and transfer are established tools in
+computational Galois theory. Fieker--Kl\"uners describe the invariant
+framework; Elsenhans develops monomial and transfer constructions, including
+cyclotomic coefficient decomposition and devices preventing cancellation
+\cite{fiekerklu,elsenhans12,elsenhansrel}. Our contribution is an explicit
+uniform construction under the stated index hypothesis, its preservation
+under every subgroup refinement, and the associated arithmetic bounds. We
+do not claim historical priority for these ingredients or for every
+consequence of their combination.
+
+The proof does not depend on companion manuscripts. In the surrounding
+project, a supplied small normal field making the remaining extension
+abelian was already a tractable interface. Section~\ref{sec:base} constructs
+such a field from the present marked group input; the direct signature
+algorithm also avoids constructing that field. Thus the additional content
+is the explicit construction and input conversion, not a claim that
+abelian extensions over a supplied base were previously inaccessible.
+
+\section{Main theorem}
+
+For a nonzero integer \(J\), write \([J]\) for its class in
+\(\Q^\times/\Q^{\times2}\). A \emph{quadratic signature} for
+\(\chi:H\to\{1,-1\}\), where \(G\le H\), is such an integer with
+\[
+\Q(\sqrt J)=L^{\ker(\chi|_G)},
+\]
+where \(L\) is the splitting field, and the right side is understood as
+\(\Q\) when the restricted character is trivial. Equivalently, the chosen
+square root in \(L\) transforms by \(\chi|_G\).
+
+\begin{theorem}[Uniform signatures and hereditary reconstruction]
+\label{thm:main}
+Let \(f\in\Z[X]\) be monic and squarefree, of degree \(n\ge2\) and
+coefficient bit bound \(h\). Supply a correct marked containment
+\(G\le P\le S_n\), where \(P\) is a \(2\)-group, and generators for a
+normal abelian subgroup \(U\triangleleft P\). Set \(q=[P:U]\).
+\begin{enumerate}[label=\emph{(\roman*)}]
+\item For every subgroup \(H\le P\) given by generators and every supplied
+sign character \(\chi\) of \(H\), there is a deterministic construction of
+integer arithmetic circuits \(F_1,\ldots,F_r\), with \(r\le n\), satisfying
+\[
+F_a(gX)=\chi(g)F_a(X)\quad(g\in H),
+\]
+with at least one \(F_a\) formally nonzero. Their degrees are at most
+\(\Delta=E n(n+1)/2\le n^2(n+1)/2\), where \(E\le n\) is a power of two.
+Circuit size is polynomial in \(n\), the generator input, and \(q\), and
+\[
+\log_2\|F_a\|_1\le \log_2 q+\Delta\log_2 n
+\]
+for nonzero components.
+\item If \(G\le H\), a Las Vegas algorithm constructs a nonzero integer
+signature for \(\chi|_G\) in expected bit complexity polynomial in
+\(n,h,q\) and the generator input. All returned values are exact.
+\item The actual marked group \(G\) is reconstructed in the same
+polynomial parameter bound after at most \(n-1\) strict subgroup cuts.
+The same original \(U\)-Fourier coordinates remain valid throughout.
+\end{enumerate}
+The theorem is unconditional and uses no integer-factorization oracle.
+\end{theorem}
+
+The hypothesis is hereditary because
+\[
+[H:H\cap U]=[HU:U]\le[P:U].
+\]
+The proof below uses a possibly larger abelian diagonal subgroup \(D\)
+containing \(U\), so the actual transfer index can be smaller still.
+
+\section{Fourier coordinates and the diagonal kernel}
+\label{sec:fourier}
+
+Let \(\Omega_1,\ldots,\Omega_t\) be the \(U\)-orbits on the root labels.
+The induced group \(A_j=U|_{\Omega_j}\) is regular: a transitive abelian
+permutation group has equal point stabilizers, and faithfulness of the
+induced action forces those stabilizers to be trivial. In particular,
+\(|A_j|=|\Omega_j|\le n\). Choose a base point on each orbit and identify
+the orbit with \(A_j\).
+
+Put \(T=\prod_j A_j\), acting independently on these orbits, and let
+\(E=\exp(T)\). Since the groups are abelian \(2\)-groups,
+\(E\) is the largest of their exponents and \(E\le n\). Work first over
+\(K_0=\Q(\zeta_E)\), with the convention \(K_0=\Q\) if \(E=1\).
+For each character \(\psi\in\widehat A_j\), form the Fourier linear form
+\[
+L_{j,\psi}=\sum_{a\in A_j}\psi(a)X_{a\omega_j}.
+\]
+There are \(n\) such forms. The character-table inverse proves that they
+are an invertible linear change of variables over \(K_0\).
+
+\begin{lemma}[Monomial action]
+\label{lem:monomial}
+Every \(g\in P\) permutes the Fourier lines, with multipliers in
+\(\mu_E\). The resulting homomorphism \(\pi:P\to S_n\) has kernel
+\[
+D=P\cap T.
+\]
+In particular \(D\) is abelian and normal in \(P\), contains \(U\), and
+\(|\pi(P)|=[P:D]\le q\).
+\end{lemma}
+\begin{proof}
+Normality of \(U\) implies that \(g\) maps a \(U\)-orbit to another
+\(U\)-orbit and conjugates the respective regular abelian actions. In
+the chosen orbit coordinates this map is an affine isomorphism of the
+regular groups. Its linear part permutes their characters and its
+translation part supplies a character value in \(\mu_E\). Thus
+\[
+gL_i=\zeta_E^{a(g,i)}L_{\pi(g)i}.
+\]
+An element in the kernel fixes every Fourier line. It preserves each
+orbit and has trivial linear part there, since the full character group
+separates points and automorphisms. Hence it is a translation on each
+orbit, so lies in \(T\). Conversely every translation is diagonal in the
+Fourier basis. Intersecting with \(P\) proves the formula for \(D\).
+\end{proof}
+
+The Fourier tables and the monomial data are constructible without
+enumerating \(U\). Each individual regular orbit group has at most \(n\)
+elements. Its abelian coordinates and characters can be found using
+integer normal forms, or directly by elementary computations with its
+finite table. All roots of unity lie in the explicitly represented ring
+\(\Z[\zeta_E]\). For \(E\ge2\), its standard integral basis has size
+\(\varphi(E)\le n\); when \(E\ge4\) its multiplication is reduction
+modulo \(Z^{E/2}+1\).
+
+\section{A transfer which cannot cancel}
+\label{sec:transfer}
+
+Fix \(H\le P\), put \(N=H\cap D\), and set
+\(d=[H:N]=|\pi(H)|\le q\). A character of a subgroup of a finite
+abelian group of exponent dividing \(E\) extends to a
+\(\mu_E\)-valued character of the whole group. This follows, for example,
+by writing the groups in cyclic coordinates and solving the resulting
+integer congruences; for a cyclic extension the required root has order
+dividing the order of the enlarged cyclic group.
+
+Extend \(\chi|_N\) to \(T\). The Fourier characters generate
+\(\widehat T\), because the Fourier tables include all characters of
+every direct factor. Consequently there are computable weights
+\(0\le w_i<E\), for \(0\le i<n\), with
+\[
+\prod_i \lambda_i(v)^{w_i}=\chi(v)\qquad(v\in N),
+\]
+where \(vL_i=\lambda_i(v)L_i\). These are linear congruences over
+\(\Z/E\), solvable by integer normal forms. Define
+\[
+e_i=w_i+Ei,\qquad M=\prod_{i=0}^{n-1}L_i^{e_i}.
+\]
+The exponents are pairwise distinct, \(vM=\chi(v)M\) for \(v\in N\),
+and \(\deg M\le\Delta\).
+
+Choose one representative \(t\) for every coset of \(N\) in \(H\), and
+form the signed transfer
+\begin{equation}\label{eq:transfer}
+\mathcal F=\sum_{t\in H/N}\chi(t)\,tM.
+\end{equation}
+
+\begin{lemma}[Covariance and noncancellation]
+\label{lem:transfer}
+The polynomial \(\mathcal F\) is nonzero and satisfies
+\(g\mathcal F=\chi(g)\mathcal F\) for every \(g\in H\).
+\end{lemma}
+\begin{proof}
+Replacing \(t\) by \(tv\), \(v\in N\), changes the two sign factors
+by the same value and leaves its summand unchanged. Multiplication by
+\(g\) permutes the cosets; the same calculation gives the covariance.
+
+Distinct representatives have distinct images in \(\pi(H)\). A
+nonidentity permutation of \(n\) coordinates cannot preserve the
+pairwise-distinct exponent vector \((e_i)\). Thus the summands of
+\eqref{eq:transfer} are nonzero scalar multiples of distinct monomials
+in the algebraically independent variables \(L_i\). They are linearly
+independent and cannot cancel.
+\end{proof}
+
+Write \(\mathcal F\) in the integral power basis of \(K_0\):
+\[
+\mathcal F=\sum_{a=0}^{\varphi(E)-1}\zeta_E^a F_a,
+\qquad F_a\in\Z[X_1,\ldots,X_n],
+\]
+with one component when \(E=1\). Since the character values are rational,
+comparison of coefficients gives \(gF_a=\chi(g)F_a\). At least one
+component is nonzero. This coefficient extraction is formal. It does
+not assume that \(K_0\) and the splitting field are disjoint, or that
+Galois automorphisms of the roots fix a numerical value of \(\zeta_E\).
+The integer components are extracted before arithmetic specialization.
+
+Each \(L_i\) has coefficient norm at most \(n\). Reduction in the
+power-of-two cyclotomic basis does not increase the coefficient
+\(\ell^1\)-norm of a product beyond the product of the norms. Therefore
+\(\|F_a\|_1\le d n^\Delta\). Repeated squaring constructs the powers
+without expanding their monomials. The common Fourier forms are built
+once; a term requires \(O(n\log(\Delta+1))\) ring multiplications.
+Expanding each ring operation into its at most \(n\) integer coordinates
+gives a polynomial circuit, for example
+\(O(qn^3\log(n+1)+n^2)\) integer gates with naive multiplication in
+the cyclotomic basis. Every intermediate has polynomial degree and
+polynomial logarithmic coefficient norm. This proves the circuit part
+of Theorem~\ref{thm:main}.
+
+\section{Exact arithmetic and every subsequent refinement}
+\label{sec:arithmetic}
+
+\subsection{Nonzero specialization and exact integer recovery}
+
+Choose independent coefficients \(u_k\) uniformly from
+\(\{0,\ldots,2\Delta\}\), and set
+\[
+p_u(X)=\sum_{k=0}^{n-1}u_kX^k,
+\qquad Y_a=F_a(p_u(\alpha_1),\ldots,p_u(\alpha_n)).
+\]
+A common substitution preserves covariance. The Vandermonde matrix
+\((\alpha_i^k)\) is invertible, so a nonzero component remains a nonzero
+polynomial of degree at most \(\Delta\) in the \(u_k\). The elementary
+finite-grid zero bound implies
+\[
+\Pr(\text{all }Y_a=0)\le\frac{\Delta}{2\Delta+1}<\frac12.
+\]
+Each square \(J_a=Y_a^2\) is fixed by \(G\) and is an algebraic integer,
+hence belongs to \(\Z\). A nonzero component square is the required
+signature. A negative integer is permitted: \(Y_a\) can be purely
+imaginary. A zero trial is rejected exactly.
+
+Here are sufficient bit bounds. Let \(H_f\ge1\) bound the absolute
+coefficients of \(f\), and put \(R=H_f+3\),
+\[
+V=2\Delta nR^{n-1},\quad
+D_p=2\Delta n^2R^{n-2},\quad
+C_0=q n^\Delta,\quad B=C_0V^\Delta.
+\]
+All roots and unit neighborhoods used for approximation lie in
+\(|z|<R\). Thus \(|p_u(z)|\le V\), \(|p'_u(z)|\le D_p\), and
+\(|Y_a|\le B\). A root error at most \(\varepsilon\) gives a value
+error at most
+\[
+\Delta C_0 V^{\Delta-1}D_p\varepsilon.
+\]
+Make this error at most \(1/(8B+4)\). The error in the square is then
+less than \(1/4\), permitting exact recovery by rounding its real part.
+The required precision has a polynomial number of bits in
+\(n,h,\log q\); the number of circuit operations is polynomial in \(q\).
+Certified root approximation \cite{panetal} and exact rational or interval circuit
+evaluation therefore give the asserted bit bound. In particular, an
+arithmetic-operation count is not being substituted for a bit count.
+
+\subsection{Complete relations among signatures}
+
+\begin{proposition}[Restriction kernel]
+\label{prop:relation}
+Let \(\chi_1,\ldots,\chi_b\) be a basis of
+\(\Hom(H,\{1,-1\})\), and let \(J_i\ne0\) be their signatures. Then
+\[
+\left\{v\in\F_2^b:\prod_iJ_i^{v_i}\in\Q^{\times2}\right\}
+=\ker\bigl(\Hom(H,C_2)\longrightarrow\Hom(G,C_2)\bigr).
+\]
+The left side is computable in polynomial time without integer
+factorization.
+\end{proposition}
+\begin{proof}
+For the chosen witnesses let \(Y=\prod_iY_i^{v_i}\ne0\). If the
+character product is trivial on \(G\), then \(Y\in\Q\), so its square
+is a rational square. Conversely, \(Y^2=r^2\) with \(r\in\Q\)
+implies \(Y=\pm r\) in a field, so the character product is trivial.
+
+For the algorithm, record the signs and form a gcd-free basis of the
+absolute integers \(|J_i|\). Repeatedly split distinct noncoprime atoms
+\(a,b\) by \(\gcd(a,b)\), and merge equal atoms, maintaining exponent
+vectors. At each nontrivial refinement the product of distinct atoms
+decreases by a factor of at least two. Its initial logarithm is at most
+the total input bit length, so there are polynomially many refinements.
+At termination the atoms \(b_j>1\) are pairwise coprime and
+\(|J_i|=\prod_jb_j^{a_{ji}}\).
+
+Discard perfect-square atoms, recognized by exact integer square root.
+Every remaining atom has some odd prime valuation, and its prime
+support is disjoint from the other atoms. Their square classes are
+therefore independent; no prime factors need be found. The kernel of
+the exponent matrix modulo two, together with the sign row, is exactly
+the desired relation space.
+\end{proof}
+
+Testing only whether each individual \(J_i\) is square is insufficient.
+For \((X^2-2)(X^2-3)(X^2-6)\), the three pair-difference signatures are
+\(8,12,24\). None is square, while their product is \(48^2\).
+
+\subsection{Group calculations do not hide an exponential enumeration}
+
+The monomial images of the supplied generators determine \(\pi(H)\).
+Breadth-first enumeration of that image visits at most \(q\) elements
+and records a lift of each. Schreier residuals give generators of
+\(N=H\cap D\). In the Fourier basis those residuals are diagonal;
+recording exponents of \(\zeta_E\) embeds \(N\) in
+\((\Z/E)^n\). Integer normal forms give cyclic coordinates, membership,
+and expression of elements in those coordinates.
+
+A polynomial-size presentation of \(H\) uses generators for \(N\),
+one lift per quotient element, the abelian relations of \(N\), lift
+conjugations on \(N\), and the \(d^2\) products of quotient lifts.
+Each lift product has a computed residual in \(N\). Assigning signs
+to these generators converts all relations into binary linear
+equations and gives exactly \(\Hom(H,C_2)\). This also validates a
+purported supplied character.
+
+Kernel cuts preserve the representation explicitly. For a character
+\(\lambda\), if \(\lambda|_N\) is trivial, retain \(N\) and the
+quotient representatives on which \(\lambda\) is trivial. Otherwise
+replace \(N\) by its index-two character kernel, choose
+\(u\in N\) with \(\lambda(u)=-1\), and replace each representative
+\(t\) with \(ut\) when \(\lambda(t)=-1\). Thus the new subgroup
+again has at most \(q\) quotient representatives and a polynomial
+abelian coordinate representation. Recollection prevents generator
+growth under repeated cuts.
+
+\begin{proof}[Completion of Theorem~\ref{thm:main}]
+At a stage \(G\le H\le P\), compute a character basis and its
+signatures, then the complete relation kernel of
+Proposition~\ref{prop:relation}. Intersect the kernels of its basis
+characters. All cuts preserve containment of \(G\).
+
+If \(G<H\), a maximal subgroup of \(H\) containing \(G\) is normal
+of index two. To recall the elementary reason, every proper subgroup
+of a finite \(p\)-group is properly contained in its normalizer; apply
+the center argument inductively. A maximal subgroup therefore is
+normal, and its simple \(p\)-group quotient has order \(p\). Hence a
+nontrivial sign character is trivial on \(G\), and the computed
+relation kernel is nonzero. If the kernel is zero, \(H=G\).
+
+Each strict cut decreases the order by at least two, while
+\[
+\log_2|P|\le v_2(n!)=\sum_{a\ge1}\lfloor n/2^a\rfloor\le n-1.
+\]
+There are at most \(n-1\) strict cuts and at most \(n-1\) basis
+characters per stage. The same Fourier system and index bound apply
+to every new subgroup. All character, arithmetic, and recollection
+steps consequently retain the stated polynomial bound.
+\end{proof}
+
+\section{Constructing a normal abelianizing field}
+\label{sec:base}
+
+\begin{theorem}[Automatic base from the marked input]
+\label{thm:base}
+In the input model of Theorem~\ref{thm:main}, an explicit defining
+polynomial and marked embedding for
+\(K=L^{G\cap D}\) can be constructed in expected polynomial time in
+\(n,h,q\). The extension \(K/\Q\) is normal, its degree is at most
+\(q\), and \(\Gal(L/K)\) is abelian.
+\end{theorem}
+\begin{proof}
+Extract the rational coefficient components \(Z_{ia}\) of \(L_i^E\)
+in the cyclotomic power basis. These are integer polynomials of degree
+\(E\), fixed by \(D\). Since
+\(gL_i^E=L_{\pi(g)i}^E\), their common stabilizer in \(P\) is exactly
+\(D\); distinct powers of the independent Fourier coordinates cannot
+be equal.
+
+Let \(q'=|\pi(P)|\le q\) and form
+\(Q_c=\sum_{i,a}c_{ia}Z_{ia}\). With indeterminate \(c_{ia}\), its
+\(q'\) quotient conjugates are distinct. The product of their pairwise
+differences is a nonzero polynomial in \(c\) and the original variables,
+of total degree at most \((E+1)q'(q'-1)/2\). After a common
+Tschirnhaus substitution it remains nonzero, by the Vandermonde
+argument. Choosing both sets of coefficients in a grid of more than
+twice that size succeeds with probability greater than one half.
+
+Compute the orbit resolvent
+\[
+R_c(T)=\prod_{t\in P/D}\bigl(T-(tQ_c)(p_u(\alpha))\bigr).
+\]
+Its coefficients are fixed by \(G\) and integral, hence integers.
+There are at most \(q\) factors, all degree and coefficient bounds
+are polynomial in the specified parameters, and the rounding method
+of Section~\ref{sec:arithmetic} recovers those coefficients exactly.
+Squarefreeness of \(R_c\) certifies that all specialized orbit values
+are distinct. Repeat if it is not squarefree. For \(q'=1\) simply
+take \(K=\Q\).
+
+The stabilizer in \(G\) of each distinct orbit value is \(G\cap D\),
+since \(D\) is normal. Each value therefore generates precisely
+\(L^{G\cap D}\). Factor the degree-at-most-\(q\) polynomial over
+\(\Q\), and choose the factor containing the marked orbit value.
+Polynomial factorization and certified root matching provide the
+explicit field and embedding; polynomial factorization over number
+fields is a standard polynomial-time primitive \cite{lenstra}.
+Normality and the abelian relative group follow from normality and
+abelianness of \(G\cap D\).
+\end{proof}
+
+This construction supplies the base field from the marked overgroup.
+It does not supply the marked overgroup from an arbitrary polynomial.
+
+\section{A sharper construction of unbounded nilpotency class}
+\label{sec:parity}
+
+Let \(m=2^k\ge2\), let
+\(A=\{a\in\F_2^m:\sum_j a_j=0\}\), and let \(C_m\) rotate the
+\(m\) coordinates regularly. Define \(P_m\) on tuples
+\((a,b,c,\rho)\in A\times\F_2\times\F_2^m\times C_m\) by
+\begin{equation}\label{eq:paritylaw}
+(a,b,c,\rho)(a',b',c',\sigma)
+=(a+\rho a',b+b',c+\rho c'+b\rho a',\rho\sigma).
+\end{equation}
+Its faithful action on \(4m\) positions is
+\[
+(j,x,t)\longmapsto(\rho j,x+a_{\rho j},t+bx+c_{\rho j}).
+\]
+The subgroup \(U_m=\{(a,0,c,1)\}\) is elementary abelian and normal,
+with \([P_m:U_m]=2m\). Thus Theorem~\ref{thm:main} already applies to
+every subgroup of \(P_m\).
+
+\begin{proposition}[Order and nilpotency class]
+\label{prop:class}
+The group \(P_m\) has order \(2^{2m}m\) and nilpotency class exactly
+\(m\).
+\end{proposition}
+\begin{proof}
+The order follows directly from the coordinates. Put
+\(V=\F_2[C_m]\simeq\F_2[t]/(t^m)\), where rotation acts as
+\(1+t\). Then \(A=tV\). Commutators with rotation give \(t^2V\)
+in the \(a\)-coordinate and \(tV\) in the \(c\)-coordinate.
+Commutation of the shear with an \(a\)-translation places that
+\(a\)-vector in the \(c\)-coordinate. The quotient by these terms
+is abelian, so
+\[
+\gamma_2(P_m)=\{(a,0,c,1):a\in t^2V,\ c\in tV\}.
+\]
+Induction gives, for \(r\ge2\),
+\[
+\gamma_r(P_m)=\{(a,0,c,1):a\in t^rV,\ c\in t^{r-1}V\}.
+\]
+Rotation supplies the next powers of \(t\), and shear supplies no
+additional larger subspace. Hence \(\gamma_m\) has order two and
+\(\gamma_{m+1}=1\).
+\end{proof}
+
+\subsection{A global character retained by a two-state circuit}
+
+The bit \(\chi_0(a,b,c,\rho)=\sum_jc_j\) is a character: the
+cross term in \eqref{eq:paritylaw} has coordinate sum
+\(b\sum_j a'_j=0\). Individual \(c_j\) need not be characters.
+Put \(z_{j,x}=X_{j,x,0}-X_{j,x,1}\). Then
+\[
+F_0=\sum_{x\in\F_2^m,\,\sum x_j=0}\prod_jz_{j,x_j}
+\]
+transforms by \((-1)^{\chi_0}\). Indeed,
+\[
+z_{j,x}(gX)=(-1)^{bx+c_{\rho j}}
+z_{\rho j,x+a_{\rho j}},
+\]
+and the parity condition both removes \(b\sum x_j\) and is preserved
+by \(x\mapsto\rho x+a\). Define \(E_0=1,O_0=0\), and successively
+\[
+E_{j+1}=E_jz_{j,0}+O_jz_{j,1},\qquad
+O_{j+1}=O_jz_{j,0}+E_jz_{j,1}.
+\]
+Then \(F_0=E_m\), with at most \(8m\) gates, degree \(m\), and
+coefficient norm \(2^{2m-1}\). This single character illustrates
+global cancellation of the local multiplication defects; the next
+result supplies every character needed after refinement.
+
+\begin{theorem}[Sharp hereditary circuits]
+\label{thm:sharp}
+For every \(H\le P_m\) and every sign character \(\chi\) of \(H\),
+one can construct at most \(2m\) integer relative invariants, not all
+zero, of degree at most \(5m-2\), with a shared circuit of
+\(O(m^2)\) gates. The construction is uniform from the subgroup and
+character data and remains valid after every subgroup cut.
+\end{theorem}
+\begin{proof}
+Let \(N=H\cap U_m\) and \(d=[H:N]\le2m\). Extend \(\chi|_N\)
+linearly to the full translation space \(\F_2^{2m}\); write its
+coefficients as \((\xi_j,\eta_j)\). The polynomial
+\[
+p=\prod_j\left(\sum_{x,t\in\F_2}
+(-1)^{\xi_jx+\eta_jt}X_{j,x,t}\right)
+\]
+is nonzero, has degree \(m\), and transforms on \(N\) by \(\chi\).
+Put \(q_j=z_{j,0}z_{j,1}\). It is fixed by \(U_m\), and
+\(gq_0=(-1)^bq_{\rho0}\). These \(2m\) formal polynomials are
+pairwise distinct, and the quotient \(P_m/U_m\) acts regularly on them.
+
+For quotient representatives \(t\in H/N\), set
+\[
+F_e=\sum_t\chi(t)\,(tp)(tq_0)^e,
+\qquad 0\le e<d.
+\]
+The transfer calculation proves covariance. If all \(F_e\) vanished,
+the Vandermonde matrix in the distinct values \(tq_0\) would annihilate
+the nonzero column \((\chi(t)tp)_t\), impossible over the rational
+function field. Thus some \(F_e\ne0\).
+
+The degree is \(m+2(d-1)\le5m-2\), and
+\(\|F_e\|_1\le d4^{m+e}\). Build the \(d\) transformed products,
+the \(d\) selectors, and all successive powers once; there are
+\(O(md+d^2)=O(m^2)\) gates. All operations on \(N\) are binary
+linear algebra, and quotient enumeration uses at most \(2m\) elements.
+The character-presentation and cut calculations in
+Section~\ref{sec:arithmetic} specialize directly to these coordinates.
+\end{proof}
+
+\subsection{An explicit normal-base resolvent of degree 2m}
+
+The selector forms also make Theorem~\ref{thm:base} concrete. After
+a common Tschirnhaus substitution put \(\beta_j=q_j(p_u(\alpha))\)
+and compute
+\[
+R(T)=\prod_{j=0}^{m-1}(T^2-\beta_j^2)\in\Z[T].
+\]
+The nonzero polynomial
+\[
+\prod_jq_j\prod_{j<k}(q_j^2-q_k^2)
+\]
+has degree \(2m^2\). A coefficient grid \(\{0,\ldots,4m^2\}\)
+therefore makes \(R\) squarefree with probability greater than one
+half; exact squarefreeness is the stopping certificate. Every root of
+\(R\) then has stabilizer \(G\cap U_m\), so every irreducible factor
+defines the same normal field \(L^{G\cap U_m}\), of degree at most
+\(2m\), and the relative Galois group is elementary abelian.
+
+\section{A polynomial prime list and the missing marking interface}
+\label{sec:frobenius}
+
+The following alternative route is independent of the abelian-index
+hypothesis. Its analytic input is stated explicitly and is not required
+for Theorem~\ref{thm:main}.
+
+\begin{theorem}[Frobenius generation under Dirichlet GRH]
+\label{thm:primes}
+Let \(f\in\Z[X]\) be monic and squarefree and let its actual marked
+group \(G\) be a \(2\)-group. Set
+\[
+D_0=8|\disc(f)|,\qquad B_0=3\bits(D_0)^2.
+\]
+Assume Dirichlet GRH. For each prime \(p\le B_0\), \(p\nmid D_0\),
+choose any representative \(\sigma_p\) of the \emph{actual global}
+Frobenius conjugacy class in \(G\). Then
+\[
+G=\langle\sigma_p:p\le B_0,\ p\nmid D_0\rangle.
+\]
+Independent conjugation by elements of \(G\) is allowed.
+\end{theorem}
+\begin{proof}
+The splitting field is unramified outside the equation discriminant.
+Every quadratic subfield has fundamental discriminant dividing
+\(D_0\): odd exponents are at most one and the exponent at two is at
+most three. Its quadratic character induces a nontrivial character of
+\((\Z/D_0)^\times\).
+
+The coprime form of Bach's GRH bound supplies a prime outside any
+proper subgroup of this unit group with
+\(p<3(\log D_0)^2\); this precise distinction from the nonunit bound
+is recorded in \cite[Section 1.1]{lls}. Hence every nontrivial quadratic
+character of \(G\) is nontrivial on some selected Frobenius class.
+If the selected elements generated a proper subgroup, a maximal
+subgroup containing it would supply a nontrivial character killing
+all of them, a contradiction. Characters are constant on conjugacy
+classes, proving the independence assertion.
+\end{proof}
+
+The cutoff and the number of primes are polynomial in the original
+input length. Computing \(D_0\), enumerating this prime range, and
+testing coprimality require no factorization of \(D_0\).
+
+At each selected prime, the factor degrees of \(f\bmod p\) are powers
+of two, so the finite-field splitting degree is their maximum and is
+at most \(n\). The local roots and their Frobenius permutation can be
+constructed in polynomial time in \(n\) and the numerical value of
+\(p\), which is permitted here. For completeness, if
+\(k=\F_{p^d}\) is supplied by a maximum-degree factor, the algebra
+\(k[X]/(f)\) has \(\F_p\)-dimension \(nd\). Its fixed space under
+\(a\mapsto a^p\) is \(\F_p^n\). A basis separates the \(n\) product
+components, and gcds with its basis elements minus constants in
+\(\F_p\) split \(f\) over \(k\). No enumeration of \(p^d\) elements
+is needed. On unramified characteristic-zero lifts, Frobenius is the
+unique lifted automorphism, not literal \(p\)-th powering.
+
+The missing primitive is transport from these local labels to a
+permutation in the actual globally marked Frobenius class. Local
+splitting degree does not bound the global splitting-field degree or
+construct that transport. The next section makes the class condition
+more precise.
+
+\section{An arithmetic obstruction to separate Frobenius gluing}
+\label{sec:counterexample}
+
+The next example separates three requirements: being an automorphism of
+the global field, having correct conjugacy data on smaller normal fields,
+and belonging to the actual global Frobenius class. Even the first two
+together do not imply the third.
+
+\begin{theorem}[Proper-subfamily conjugacy is insufficient]
+\label{thm:counter}
+Let
+\[
+f=(X^4-2X^2-1)(X^4-2X^2-7)(X^4-50X^2+175),
+\]
+let \(E_1,E_2,E_3\) be the respective splitting fields, and let
+\(L=E_1E_2E_3\). Each \(E_i\) has Galois group \(D_8\), every
+pairwise intersection is \(\Q(\sqrt2)\), and \([L:\Q]=64\).
+There are actual global Frobenius representatives at
+\(11,13,19,29\) generating \(\Gal(L/\Q)\), and altered representatives
+\(\tau_p\in\Gal(L/\Q)\), differing only at \(13\), such that:
+\begin{enumerate}[label=\emph{(\roman*)}]
+\item on every nonempty proper-subfamily compositum
+\(E_S=\prod_{i\in S}E_i\), the altered and actual restrictions are
+conjugate in \(\Gal(E_S/\Q)\);
+\item the altered representatives generate only
+\(\Gal(L/\Q(\sqrt5))\), of order \(32\).
+\end{enumerate}
+In particular, global automorphism membership, intersection agreement,
+and all those separate conjugacy comparisons do not certify global
+Frobenius-class membership.
+\end{theorem}
+
+\begin{proof}
+Write \(s=\sqrt2>0\), and choose
+\[
+u^2=1+s,\quad v^2=1+2s,\quad t=\sqrt5,\quad\gamma=tuv.
+\]
+Then \(\gamma^2=25+15s\). With
+\[
+u'=i/u,\qquad v'=i\sqrt7/v,\qquad\gamma'=tu'v',
+\]
+the marked root blocks are
+\((u,-u,u',-u')\), \((v,-v,v',-v')\), and
+\((\gamma,-\gamma,\gamma',-\gamma')\). Their branch products satisfy
+\begin{equation}\label{eq:kapparelation}
+\kappa_1=uu'=i,\qquad \kappa_2=vv'=i\sqrt7,\qquad
+\kappa_3=\gamma\gamma'=-5\sqrt7=5\kappa_1\kappa_2.
+\end{equation}
+
+Over \(\Q(s)\), the three radicands have rational norms
+\(-1,-7,175\). They are nonsquares. For a radicand \(\delta\) with
+norm \(N\), its normal closure is
+\(\Q(s)(\sqrt\delta,\sqrt N)\). In each case neither \(N\) nor
+\(N/\delta=\delta'\) is square in \(\Q(s)\): for the rational \(N\)
+its class is neither \(1\) nor \(2\), and the norm of \(\delta'\)
+is a nonsquare rational number. Thus the normal closure has degree
+eight and its faithful quartic action is dihedral.
+
+The respective lists of quadratic subfields are represented by
+\[
+\{2,-1,-2\},\qquad\{2,-7,-14\},\qquad\{2,7,14\}.
+\]
+Only \(\Q(s)\) occurs in each pair. A normal intersection of degree
+four between dihedral degree-eight fields would have group \(C_2^2\)
+and would give additional common quadratic subfields; equality of the
+fields would also contradict the lists. The pairwise intersections are
+therefore precisely \(\Q(s)\), and \([E_1E_2:\Q]=32\).
+
+The first two quartics have discriminants \(-1024\) and \(-114688\),
+so \(E_1E_2\) is unramified at five. The field \(\Q(\sqrt5)\) is
+ramified there and is not contained in that compositum. The identities
+for \(\gamma,\gamma'\) give
+\[
+L=E_1E_2(t),\qquad [L:\Q]=64,\qquad t=\gamma/(uv).
+\]
+
+Within each block write a root as \((x,z)\in\F_2^2\), recording its
+branch and sign. All actual automorphisms have the form
+\[
+(x,z)\longmapsto(x+a,z+b_ix+c_i),
+\qquad a\in\F_2,\quad b,c\in\F_2^3,\quad\sum_i b_i=0.
+\]
+The common \(a\) is the action on \(s\); \(b_i\) records the action
+on \(\kappa_i\), with its parity condition supplied by
+\eqref{eq:kapparelation}. There are \(64\) such permutations, so the
+degree calculation proves that they are exactly the actual group.
+Multiplication is
+\[
+(a,b,c)(a',b',c')=(a+a',b+b',c+c'+ba').
+\]
+The character of \(t=\sqrt5\) is \(\chi_5=\sum_i c_i\).
+Both the derived and Frattini subgroups are the four-element group
+\[
+\Phi(G)=\{(0,0,c):\sum_i c_i=0\}.
+\]
+For \(a=1\), conjugation changes \(c\) by any even vector and cannot
+change its parity. Thus \((a,b,\chi_5)\) completely specifies the
+conjugacy class in this case.
+
+The absolute discriminant of the degree-twelve product is
+\(2^{86}3^{12}5^6 7^6 17^4 23^4\), so the four primes below are good.
+Their Legendre symbols in the four quadratic classes
+\(2,-1,-7,5\) give the following exact character bits, with a bit one
+denoting the value minus one:
+\begin{center}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+\(p\)&bits for \((2,-1,-7,5)\)&\(b\)&chosen \(c\)\\
+\midrule
+11&\((1,1,0,0)\)&\((1,0,1)\)&\((0,0,0)\)\\
+13&\((1,0,1,1)\)&\((0,1,1)\)&\((0,0,1)\)\\
+19&\((1,1,1,0)\)&\((1,1,0)\)&\((0,0,0)\)\\
+29&\((1,0,0,0)\)&\((0,0,0)\)&\((0,0,0)\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+Every row has \(a=1\); the class characterization just proved identifies
+the displayed elements as actual Frobenius representatives, without
+guessing from cycle types. The four character rows have rank four,
+so their images generate \(G/\Phi(G)\) and hence \(G\).
+
+Change only \(c\) at \(13\) to \((0,0,0)\). All four altered elements
+kill \(\chi_5\). Their \((a,b)\)-images span a three-dimensional
+space and their commutators generate \(\Phi(G)\), so they generate
+the entire order-32 kernel of \(\chi_5\). The altered element at
+\(13\) fixes \(t\), whereas \((5/13)=-1\), certifying that it is
+not global Frobenius at \(13\).
+
+It remains to verify the stronger local comparisons. The two elements
+at \(13\) differ by \(e_3\) in their \(c\)-coordinates. If
+\(3\notin S\), their restrictions agree. If \(3\in S\) and \(S\)
+is proper, choose \(j\notin S\). Conjugation by the actual global
+element \((0,e_3+e_j,0)\) changes \(c\) by \(e_3+e_j\); on
+\(E_S\) this is exactly the required change. The conjugator depends
+on \(S\). A common global conjugator cannot exist because it would
+change \(\chi_5\).
+\end{proof}
+
+The four primes constitute an actual generating set. The theorem does
+not assert that every prime in the full cutoff of
+Theorem~\ref{thm:primes} can be corrupted in this way for this fixed
+input. It disproves the proposed certificate for each transported
+element. The example is of class two, and its missing quadratic class
+has the short expression \(\gamma/(uv)=\sqrt5\); it is therefore
+not a lower bound for reconstruction by another method.
+
+The accompanying expanded note supplies the analogous group
+\(\{(a,b,c):\sum b_i=0\}\) with arbitrarily many normal covers,
+and an arithmetic realization under explicit independent-squareclass
+parameters. The same conjugacy ambiguity survives on every proper
+subfamily. Its role is to delimit separate local comparisons, without
+claiming that every compact global compatibility test must fail.
+
+
+\section{Why the universal conclusion still does not follow}
+\label{sec:boundary}
+
+Theorem~\ref{thm:main} closes the refinement problem under a fixed
+small abelian-index hypothesis. That hypothesis genuinely fails in
+general. For example, \(P=D_8^r\) has its faithful action on \(4r\)
+letters. The projection of any abelian subgroup into each factor has
+order at most four, so every abelian subgroup has order at most
+\(4^r\) and index at least \(2^r\). This includes every normal abelian
+subgroup. These groups already have class two: the present criterion
+and a class-two theorem are different tractable families, rather than
+nested classifications by nilpotency class.
+
+The transfer can still have exponentially many terms when \([P:U]\)
+is large. Changing the
+name of those terms to compressed states does not give an algorithm
+unless their construction and exact evaluation are also bounded.
+
+There is a concrete reason to avoid a universal claim for a prescribed
+orbit-sum construction. For a binary linear code \(C\le\F_2^m\),
+the polynomial
+\[
+W_C(z)=\sum_{c\in C}\prod_{j=1}^m z_{j,c_j}
+\]
+specializes under \(z_{j,0}=1,z_{j,1}=T\) to the code weight
+enumerator. At \(T=2^{m+1}\), all its coefficients can be recovered
+as digits of an integer of \(O(m^2)\) bits. Thus a uniform polynomial
+evaluator for these prescribed sums would also compute exact weight
+enumerators, a problem with a strong counting-complexity obstruction
+\cite{vyalyi}. This observation is about that evaluator. It is not a
+hardness proof for quadratic signatures, for another choice of
+relative invariant, or for the original Galois reconstruction problem.
+
+Two precise sufficient statements remain unproved in the unrestricted
+setting:
+\begin{enumerate}
+\item A polynomial-time signature constructor for every sign character
+of every correctly marked \(2\)-group overgroup, with a bound preserved
+under every subgroup cut, without the parameter \(q\).
+\item Alternatively, a polynomial-time constructor of an element of
+each selected \emph{global} Frobenius conjugacy class in the original
+root marking, with coherent arithmetic prime data.
+\end{enumerate}
+Either statement would complete the corresponding reduction. No
+claim of either is made here. In particular, unbounded nilpotency
+class in one family does not mean coverage of all finite
+\(2\)-groups, and the finite-\(2\)-group question does not exhaust
+universal Galois reconstruction for arbitrary groups.
+
+\section{Exact verification and implementation scope}
+\label{sec:verification}
+
+Four independent diagnostic modules accompany the proofs. They use
+exact integers, rational field coordinates, finite fields, and
+permutations; no tolerance-based numerical equality is used.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.24\textwidth}X@{}}
+\toprule
+Diagnostic & Verified content\\
+\midrule
+Parity-shear subgroups & All 110 subgroups and all 483 sign characters
+of \(P_2\), with formal covariance and every character cut; 113
+additional signatures and 35 successive cuts inside \(P_4\).\\
+Compact larger group & For \(P_{16}\), degree 64 and order \(2^{36}\),
+24 signature circuits and eight cuts using at most 32 quotient
+representatives, with no enumeration of the ambient group.\\
+Cyclotomic transfer & All ten subgroups and 25 sign characters of
+\(D_8\) in degree four, 279 exact covariance checks, and 22 exact
+arithmetic component checks, including a character requiring a
+\(\mu_4\)-valued extension.\\
+Global Frobenius class & The degree-twelve example of
+Theorem~\ref{thm:counter}: exact discriminants, modular factorizations,
+Legendre symbols, 4096 group identities, 24 proper-subfamily conjugacy
+comparisons, and generated orders 64 and 32.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+There is also an actual arithmetic test of the automatic normal-base
+construction. For
+\[
+f=(X^4-6X^2+7)(X^4-10X^2+7),\qquad p(X)=X+X^3,
+\]
+the correctly marked \(P_2\)-selectors evaluate to
+\(56\sqrt7\) and \(72\sqrt7\). The exact resolvent is
+\[
+T^4-58240T^2+796594176
+=(T^2-21952)(T^2-36288).
+\]
+It constructs \(\Q(\sqrt7)\); in the supplied degree-eight splitting
+field, the remaining group is the elementary abelian group of order
+four. All radical identities and marked automorphisms are checked in
+exact field coordinates.
+
+The additional local-frame diagnostic constructs a genuine degree-64
+integer polynomial with group \(I^3\rtimes(C_2)^5\), where \(I\)
+is the augmentation ideal of \(\F_2[(C_2)^5]\). At the good prime
+271, a wrong even frame change preserves all relations supported on
+at most seven root pairs, block-coefficient data, and whole-polynomial
+orientation, but sends the local Frobenius permutation outside the
+actual marked group. Its full proof, seed construction, and exact
+arithmetic data are in the supplement. This example has abelian
+normal index 32 and is within the supplied-input scope of
+Theorem~\ref{thm:main}; it isolates the weakness of bounded-support
+frame certificates, not a failure of that theorem. No inference about
+arbitrary high-support compact constraints is made.
+
+The implemented hereditary compiler is specialized to the parity-shear
+family. The general Fourier construction is proved and has an
+exponent-four diagnostic; a production implementation for every
+admissible overgroup is not included. General root isolation and an
+end-to-end command from an arbitrary integer polynomial are likewise
+not claimed as implemented. The large-group tests use exact formal
+variable assignments; they are not an assertion that an arithmetic
+polynomial with actual Galois group \(P_{16}\) was reconstructed.
+
+
+\section*{Reproducibility and authorship note}
+
+The accompanying source package contains the complete proofs in
+expanded notes, exact Python diagnostics, their machine-readable
+results, and a manifest. These tests check specific instances and
+implementation interfaces; the universal quantifiers in the stated
+theorems are supported by the mathematical proofs above. No Lean
+formalization or machine-checked proof of the manuscript is claimed.
+AI assistance was used for proof exploration, drafting, and diagnostic
+code. This manuscript is prepared for independent mathematical review.
+
+\appendix
+\section{Rational input normalization}
+
+After clearing denominators, write a squarefree input as
+\(f(X)=aX^n+a_{n-1}X^{n-1}+\cdots+a_0\), with \(a\ne0\).
+The polynomial
+\[
+a^{n-1}f(Y/a)
+=Y^n+a_{n-1}Y^{n-1}+a_{n-2}aY^{n-2}+\cdots+a_0a^{n-1}
+\]
+is monic integral and has roots \(a\alpha_i\). Its coefficient
+length is polynomial in the original dense input, and this common
+rational rescaling preserves the marked permutation action. Degree
+one and the trivial group can be handled directly.
+
+\begin{thebibliography}{9}
+\bibitem{fiekerklu}
+C. Fieker and J. Kl\"uners,
+\emph{Computation of Galois groups of rational polynomials},
+LMS Journal of Computation and Mathematics \textbf{17} (2014), 141--158.
+\href{https://arxiv.org/abs/1211.3588}{arXiv:1211.3588};
+doi:10.1112/S1461157013000302.
+
+\bibitem{elsenhans12}
+A.-S. Elsenhans,
+\emph{Invariants for the computation of intransitive and transitive
+Galois groups}, Journal of Symbolic Computation \textbf{47} (2012),
+315--326.
+\href{https://math.uni-paderborn.de/fileadmin-eim/mathematik/AG-Computeralgebra/Publications-elsenhans/invar5a.pdf}{Author's manuscript}.
+
+\bibitem{elsenhansrel}
+A.-S. Elsenhans,
+\emph{On the construction of relative invariants}, author's manuscript,
+especially Sections 5--6.
+\href{https://math.uni-paderborn.de/fileadmin-eim/mathematik/AG-Computeralgebra/Preprints-elsenhans/inv_transfer_4_homepage.pdf}{Primary source}.
+
+\bibitem{lenstra}
+A. K. Lenstra,
+\emph{Factoring polynomials over algebraic number fields},
+EUROCAL '83, Lecture Notes in Computer Science \textbf{162} (1983),
+245--254.
+\href{https://ir.cwi.nl/pub/2541/2541D.pdf}{Author's paper}.
+
+\bibitem{lls}
+Y. Lamzouri, X. Li, and K. Soundararajan,
+\emph{Conditional bounds for the least quadratic non-residue and
+related problems}, Mathematics of Computation \textbf{84} (2015),
+2391--2412; revised manuscript 2016.
+\href{https://arxiv.org/abs/1309.3595}{arXiv:1309.3595}.
+
+\bibitem{vyalyi}
+M. N. Vyalyi,
+\emph{Hardness of approximating the weight enumerator of a binary
+linear code}.
+\href{https://arxiv.org/abs/cs/0304044}{arXiv:cs/0304044}.
+
+\bibitem{panetal}
+V. Y. Pan, E. P. Tsigaridas, V. Zaderman, and L. Zhao,
+\emph{Accelerated approximation of the complex roots and factors
+of a univariate polynomial}, revised manuscript (2016).
+\href{https://arxiv.org/abs/1501.05392}{arXiv:1501.05392}.
+\end{thebibliography}
+\end{document}

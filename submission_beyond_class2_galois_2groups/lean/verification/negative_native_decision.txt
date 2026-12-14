@@ -1,0 +1,6 @@
+THEOREM Paper4.HereditaryRefinement.strict_cut_chain_log_bound AXIOMS=[Quot.sound, Classical.choice, propext]
+THEOREM Paper4.QuadraticSignatures.product_square AXIOMS=[Quot.sound, Classical.choice, propext]
+THEOREM Paper4.CharacterTransfer.exists_nonzero_weighted_transfer AXIOMS=[Quot.sound, Classical.choice, propext]
+THEOREM Paper4.CharacterTransfer.sectionResidual_product AXIOMS=[Quot.sound, Classical.choice, propext]
+THEOREM Paper4.MonomialSeparation.permutedExponent_injective AXIOMS=[Quot.sound, Classical.choice, propext]
+/workspace/scratch/6496a15387dd/output/paper4_lean/Paper4_Lean_Package/paper4_audit_probes_8qe2g5oq/native_decision.lean:94:0: error: AXIOM_AUDIT_FAILED: Paper4.AuditProbe.native._proof_1 depends on forbidden axioms [Lean.ofReduceBool]

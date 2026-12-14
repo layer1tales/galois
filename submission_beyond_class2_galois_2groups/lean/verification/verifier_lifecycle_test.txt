@@ -1,0 +1,1 @@
+VERIFIER_LIFECYCLE_OK: stale PASS replaced by a fresh FAIL on source tampering.
