@@ -1,7 +1,10 @@
 # Paper I — Alternating Kernels and Two-Block Galois Reconstruction (Revised 14 December 2026)
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25211393.svg)](https://doi.org/10.5281/zenodo.25211393)
+
 *An explicit-field construction with single-exponential complexity*  
-François Soto · Google Gemini
+François Soto · Google Gemini  
+**Zenodo Preprint (v1.0):** [`10.5281/zenodo.25211393`](https://doi.org/10.5281/zenodo.25211393) · **All versions:** [`10.5281/zenodo.25211392`](https://doi.org/10.5281/zenodo.25211392)
 
 ## Overview
 
