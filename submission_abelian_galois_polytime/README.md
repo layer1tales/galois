@@ -1,6 +1,9 @@
 # Paper II — Direct Reconstruction and Local Arithmetic of Abelian Galois Groups (Revised 14 December 2026)
 
-François Soto · Google Gemini
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25212047.svg)](https://doi.org/10.5281/zenodo.25212047)
+
+François Soto · Google Gemini  
+**Zenodo Preprint (v1.0):** [`10.5281/zenodo.25212047`](https://doi.org/10.5281/zenodo.25212047) · **All versions:** [`10.5281/zenodo.25212046`](https://doi.org/10.5281/zenodo.25212046)
 
 ## Overview
 
