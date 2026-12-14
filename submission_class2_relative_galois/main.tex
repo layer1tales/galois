@@ -1,0 +1,2351 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,lmodern}
+\usepackage{booktabs,array,enumitem,fancyhdr,xcolor,hyperref}
+\urlstyle{same}
+\definecolor{ink}{HTML}{111111}
+\definecolor{link}{HTML}{173751}
+\hypersetup{colorlinks=true,linkcolor=link,citecolor=link,urlcolor=link,
+ pdftitle={Deterministic Galois Reconstruction for Class-Two Groups and Structured Relative 2-Extensions},
+ pdfauthor={Francois Soto}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{ink}\footnotesize\sffamily Class-two Galois reconstruction}
+\fancyhead[R]{\color{ink}\footnotesize\sffamily Arithmetic and relative structure}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\emergencystretch}{2em}
+\setlist{leftmargin=1.65em,itemsep=3pt,topsep=5pt}
+\raggedbottom
+\clubpenalty=9000\widowpenalty=9000\displaywidowpenalty=9000
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\C}{\mathbb C}
+\newcommand{\OO}{\mathcal O}
+\newcommand{\m}{\mathfrak m}
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\Norm}{N}
+\DeclareMathOperator{\poly}{poly}
+\DeclareMathOperator{\disc}{disc}
+\DeclareMathOperator{\core}{core}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\Frob}{Frob}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\texttt{#1}}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+
+
+\title{\color{ink}\bfseries Deterministic Galois Reconstruction for Class-Two Groups and Structured Relative \(2\)-Extensions}
+\author{Fran\c{c}ois Soto}
+\date{\small 14 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove deterministic polynomial bit-complexity bounds for labelled Galois reconstruction under an absolute class-two promise and two relative \(2\)-group promises over an explicit normal base. A common arithmetic engine reconstructs a compatible group from a supplied central quotient: one persistent projector controls every coordinate of each event, including over a product of base fields, with explicit composite-support and trace-precision bounds. The absolute algorithm computes its first quotient by an abelian measurement. Height-controlled square-class descent gives an independent relative-abelian algorithm through complete marked Kummer relations and compatible base lifts. A further theorem permits a nonabelian relative kernel \(R\) whenever \([G,R]\subseteq Z(G)\). Its normal local fields have degree at most \(D|S^{\mathrm{ab}}|n^2\), where \(D=[E:\mathbb Q]\) and \(S=\operatorname{Gal}(E/\mathbb Q)\). A degree-twelve polynomial has absolute class three, nonabelian relative kernel, and \([G,R]\not\subseteq R'\), separating the new hypothesis from the stronger trivial-action condition. Conjugate-pair product-square algorithms, an obstruction to one general Frattini evaluator, and exact companion computations delimit the scope. Arbitrary relative class-two reconstruction remains open in this work.
+\end{abstract}
+\begin{center}\small
+\textit{2020 Mathematics Subject Classification:} Primary 11Y16;
+Secondary 11R32, 68W30.\\
+\textit{Keywords:} Galois groups, deterministic algorithms, bit complexity,
+nilpotent groups, Kummer theory.
+\end{center}
+
+\section{Results, input model, and scope}\label{sec:introduction}
+
+Let \(f(X)=a_0X^n+\cdots+a_n\in\Z[X]\) be squarefree, with \(a_0\ne0\), and write
+\[
+ h_f=\log_2\bigl(2\max_i|a_i|\bigr),\qquad
+ K=\Q(\alpha_1,\ldots,\alpha_n),\qquad G=\Gal(K/\Q)\le S_n.
+\]
+The principal input is the polynomial \(f\). The algorithm computes pairwise disjoint certified complex isolating disks of polynomial encoding length and uses them to label \(\alpha_1,\ldots,\alpha_n\). A labelled output is a list of permutations of these computed disks. If a particular external labelling is supplied instead, its total encoding length \(b_{\rm lab}\) is included in the runtime for reading and matching that labelling. All theorem bounds below use the principal convention; the supplied-label variant adds \(b_{\rm lab}\) to their polynomial parameters. Dense coefficients, rational coordinates, exponents, and field maps are encoded in binary. The case \(n\le1\) is immediate.
+
+The results established here have the following distinct scopes.
+\begin{center}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.43\textwidth}>{\raggedright\arraybackslash}p{0.47\textwidth}}
+\toprule
+Input promise or query & Conclusion \\
+\midrule
+\(G\) nilpotent of class at most two & Full labelled reconstruction in \(\poly(n,h_f)\); Theorem~\ref{thm:abs}. \\
+Supplied normal \(E\subset K\), \(G\) a \(2\)-group, \(\Gal(K/E)\) abelian & Full labelled reconstruction in \(\poly(n,h_f,D,b_E)\); Theorem~\ref{thm:relab}. \\
+Supplied normal \(E\subset K\), \(G\) a \(2\)-group, \(R=\Gal(K/E)\) with \([G,R]\subseteq Z(G)\) & Full labelled reconstruction in \(\poly(n,h_f,D,b_E)\); Theorem~\ref{ca:theorem}. \\
+Constant-norm conjugate-pair product query & Polynomial product-square test over a degree-at-most-four base; Theorem~\ref{thm:ultimate-fixed}. \\
+Shifted-norm conjugate-pair product query & Product-square test polynomial in the explicit multiquadratic base degree and input length; Theorem~\ref{thm:ring-fixed}. \\
+Arbitrary relative class-two kernel & Exact reconstruction polynomial in the full splitting-field degree; the stronger polynomial-in-\(D\) claim remains unresolved. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For a supplied base \(E\), let \(D=[E:\Q]\) and let \(b_E\) denote the total bit length of its integral defining polynomial, embedding certificate, and supplied coordinate and inclusion data. The promise \(E\subset K\) is part of the relative problem. Normality can be checked by factoring the defining polynomial over \(E\). No input-size bound is silently inferred from the word ``explicit'': every relative complexity bound includes \(b_E\). A field constructed by our algorithms comes with its exact transition maps and marked complex embedding, and those data have the bounds proved below.
+
+Number-field computations use dense power bases or explicitly given multiplication tables. We use deterministic polynomial-time polynomial factorization over number fields~\cite{landau,lenstra83}, certified root isolation~\cite{msw}, lattice reduction~\cite{lll}, order approximation~\cite{bl94}, coprime-base refinement~\cite{bernstein}, integer Hermite and Smith normal forms, and permutation-group algorithms~\cite{seress}. Polynomial time always means bit complexity in the stated input parameters. It does not mean polynomially many operations on field elements of unbounded size.
+
+\subsection*{Related work and the specific algorithmic contribution}
+
+Lenstra's survey~\cite[Theorem~3.2 and Problem~3.4]{lenstra92} distinguishes reconstruction polynomial in the group order from reconstruction polynomial in the polynomial input length. It also identifies simultaneous square-class relations over a supplied number field as a central special case, noting the known rational-base algorithm and the difficulty over general number fields. Proposition~\ref{prop:sqtower} treats explicit quadratic towers and charges their actual degree and complete presentation. It does not assert an algorithm polynomial in the logarithm of that degree or settle the problem over arbitrary number fields.
+
+Arvind--Kurur~\cite{ak03} prove randomized polynomial-time abelian Galois reconstruction under the generalized Riemann hypothesis, including reducible inputs. Their later deterministic algorithm~\cite{ak} recognizes nilpotence and constructs polynomials for the Sylow factors. Fern\'andez-Ferreir\'os--G\'omez-Molleda~\cite{fg04} compute central actions in a nilpotent-group algorithm whose worst-case complexity depends on the group order, as discussed in~\cite{ak}. Thus earlier work includes reconstruction as well as recognition. The absolute theorem here gives an unconditional deterministic input-polynomial bound under the class-two promise, without listing the full group or constructing its splitting field.
+
+The relative proofs use classical Kummer duality~\cite{milneFT}. Explicit Kummer computations and cyclotomic intersections for multiquadratic and cyclic quartic fields also occur in~\cite{pp22}. Our specific arithmetic claims are a bounded-exponent relation lattice over an explicit quadratic tower, controlled bit lengths, and simultaneous equations that make local maps compatible when the base moves. The central-commutator theorem adds a normal-core bound through the abelianization of the base group. The absolute and central-commutator reconstruction arguments use the same proved relative-trace and common-sheet arithmetic engine. The relative-abelian marked-Kummer argument is independent of that engine and supplies the first quotient required by the central-commutator argument. These are worst-case complexity results for stated promises; they make no practical performance claim against invariant-based methods such as~\cite{fk14} and no unqualified priority claim.
+
+Recursive square-root extraction in multiquadratic fields and quadratic-character kernel computations have substantial precedents. Bauch--Bernstein--de Valence--Lange--van Vredendaal~\cite[Sections~3.7 and~4]{multiquad17} credit Wada's earlier recursive method and use a heuristic sampling procedure, \texttt{EnoughCharacters}, for simultaneous square detection. Proposition~\ref{prop:sqtower} concerns complete deterministic relations in arbitrary explicitly supplied quadratic towers, with uniform worst-case height and bit bounds. Neither the individual square-root operation nor character-kernel linear algebra is claimed to be new. Polynomial-time operations on commutative rational algebras, including their primitive idempotents, have an independent algorithmic treatment in~\cite{lenstraSilverberg}; factorization-free order computations are discussed in~\cite{bl94,vanGent}.
+
+G\"une\c{s}~\cite[Theorems~1.1--1.2]{gunes21} gives a polynomial-time reconstruction theorem for primitive permutation Galois groups and a single-exponential theorem for arbitrary irreducible inputs. The general lifting bounds in~\cite[Proposition~B.22 and Theorems~B.32, B.34]{gunes21} retain parameters that need not be polynomial under the class-two promise alone. Primitivity is stronger than transitivity: a faithful nontrivial primitive nilpotent group is cyclic of prime order in prime degree. Indeed, a central subgroup of prime order has an invariant orbit partition, so it is transitive and regular; its centralizer in the symmetric group is itself. The nonabelian class-two and reducible regimes of Theorem~\ref{thm:abs} therefore require a different complexity guarantee. This comparison concerns the stated bounds and makes no claim of exhaustive priority.
+
+For comparison with Dedekind-ERH-based approaches, effective Chebotarev bounds~\cite{grenieMolteni} supply a conditional route to separating square classes over an explicit number field. For a fixed finite list of represented elements, the quadratic extensions attached to their binary products have uniformly bounded degree and logarithmic discriminant. Under the corresponding Dedekind-zeta GRH, sufficiently small prime-ideal character rows separate all nontrivial classes; their common kernel gives the complete relation space. Thus, even when that analytic hypothesis is taken as available, the contributions here concern the direct tower construction and the subsequent compatible reconstruction bounds. The proofs below do not use an analytic hypothesis.
+
+We use \([x,y]=x^{-1}y^{-1}xy\). In the common arithmetic engine, intermediate groups act on a disjoint union of small local embedding sets. Only the final compatible group is transferred to the original root labels. In the relative-abelian proof, base-moving maps are constructed through the actual field \(E(\zeta_e)\), retaining its cyclotomic intersection. The common arithmetic engine instead retains the formal algebra \(E\otimes\Q(\zeta_e)\) so that one projector controls every compatible base and cyclotomic sheet.
+
+\paragraph{Scope.}
+The relative results require either an abelian kernel or the central-commutator condition in Theorem~\ref{ca:theorem}. Appendix~\ref{sec:limitations} gives an exact obstruction to one proposed evaluator for the unrestricted class-two case. The product-square applications are separate decision problems. The computational section distinguishes complete special-case reconstruction from component implementations of the general proofs.
+
+\section{Small local normal closures and short field presentations}\label{sec:closures}
+
+\subsection{Uniform height reset without integer factorization}
+
+We first record the uniform field-height reset needed to prevent exponential bit growth across recursive tower operations.
+
+\begin{lemma}[Certified reduction in the general Minkowski form]
+\label{lem:complex-gram}
+Let \(M=\Q(\eta)\) have degree \(d\), with \(\eta\) integral and
+monic defining polynomial \(g\), and let
+\(a_0,\ldots,a_{d-1}\) be a supplied integral basis of an order
+\(B\), expressed rationally in \(1,\eta,\ldots,\eta^{d-1}\).
+Put
+\[
+ R=1+\max_{k<d}|g_k|,\qquad
+ U=\max\left(1,\max_j\sum_{k<d}|a_{jk}|R^k\right),\qquad
+ H=\left\lceil d^2U^2\right\rceil,
+ \quad a_j=\sum_{k<d}a_{jk}\eta^k.
+\]
+For the real symmetric Minkowski Gram matrix
+\[
+ G_{ij}=\sum_{\sigma:M\hookrightarrow\C}
+              \sigma(a_i)\overline{\sigma(a_j)},
+\]
+one can compute a symmetric positive-definite rational matrix \(Q\)
+with
+\[
+ \tfrac34G\ \preceq\ Q\ \preceq\ \tfrac54G
+\]
+and entry bit lengths \(O(d\log(2H)+\log(d+1))\).
+Exact LLL reduction with this rational inner product returns a full
+\(\Z\)-basis \(b_0,\ldots,b_{d-1}\) of \(B\) satisfying
+\[
+ \max_{\sigma,j}|\sigma(b_j)|
+ \le 2^{d^2+2d}|\Delta_B|^{1/2}.
+\]
+The computation and both integral change-of-basis matrices have bit
+complexity polynomial in \(d\) and the supplied presentation length.
+No assumption that \(M\) is totally real is made.
+\end{lemma}
+\begin{proof}
+The Cauchy root bound gives \(|\sigma(a_j)|\le U\), so
+\(\lambda_{\max}(G)\le\operatorname{Tr}(G)\le H\).
+If \(V=(\sigma(a_j))_{\sigma,j}\), then
+\(G=V^{\mathsf T}\overline V\) and
+\(\det G=|\det V|^2=|\Delta_B|\ge1\).
+Consequently
+\[
+ \lambda_{\min}(G)\ge H^{1-d}.
+\]
+It suffices to approximate each entry, symmetrically, with error at
+most
+\[
+ \varepsilon=\frac1{4dH^{d-1}}.
+\]
+Indeed \(\|Q-G\|_2\le d\varepsilon\le
+\lambda_{\min}(G)/4\), which proves the two quadratic-form
+inequalities.
+
+This precision is effective in the incoming coordinates.  For example,
+set
+\[
+ L=\max\left(1,\max_j\sum_{k=1}^{d-1}
+                   k|a_{jk}|(R+1)^{k-1}\right).
+\]
+Certified enclosures for every conjugate of \(\eta\), of radius at
+most \(\varepsilon/(16d(U+1)(L+1))\), suffice to evaluate the real
+part of each Gram entry with error less than \(\varepsilon/4\).
+Here the derivative bound \(L\) controls the error in evaluating
+each \(a_j\); a product entry has error at most
+\(d(2UL\delta+L^2\delta^2)\) when the root error is \(\delta\).
+Round the upper-triangular entries to a common dyadic denominator
+\(2^t\), where \(t=\lceil\log_2(2/\varepsilon)\rceil\), and reflect them across
+the diagonal.  The resulting entry error is at most \(\varepsilon\).
+Both \(t\) and the requested root precision are polynomial in the
+supplied bit lengths; certified root approximation therefore has
+polynomial bit cost~\cite{msw}.  The displayed entry-size bound follows
+from \(|G_{ij}|\le H\) and \(t=O(d\log(2H)+\log(d+1))\).
+
+Apply rational-Gram LLL with parameter \(3/4\)~\cite{lll}.
+Write \(\beta_j\) for the squared Gram--Schmidt lengths in \(Q\).
+For a nonzero integral element \(x\),
+\(\sum_\sigma|\sigma(x)|^2\ge1\), since its nonzero norm is an
+integer.  Thus \(\beta_0\ge3/4\).  Size reduction and the Lov\'asz
+inequality give
+\[
+ \beta_j\ge2^{-j}\beta_0\ge\tfrac34\,2^{-j},\qquad
+ \prod_j\beta_j=\det Q\le(5/4)^d|\Delta_B|.
+\]
+It follows, for every \(j\), that
+\[
+ \beta_j\le (5/4)^d(4/3)^{d-1}
+                 2^{d(d-1)/2}|\Delta_B|
+          \le2^{d(d+1)/2}|\Delta_B|.
+\]
+The size-reduced coefficients have absolute value at most \(1/2\),
+so \(\|b_j\|_Q^2\le d\max_k\beta_k\).  Transferring back to
+\(G\) yields
+\[
+ \max_\sigma|\sigma(b_j)|
+ \le\|b_j\|_G
+ \le\sqrt{4d/3}\,2^{d(d+1)/4}|\Delta_B|^{1/2}
+ \le2^{d^2+2d}|\Delta_B|^{1/2}.
+\]
+Rational-Gram LLL uses exact rational scalar products and outputs a
+unimodular integral transformation of polynomial bit length.  Its
+inverse, and the coordinates in the original power basis, are obtained
+by exact rational linear algebra with the same polynomial bound.
+\end{proof}
+
+\begin{lemma}[Factorization-free height reset]\label{lem:reset}
+Let \(R_0\ge1\) be an integer, and let \(M/\Q\) be an explicit number field of degree \(d\) presented by an integral primitive element and unramified outside the prime divisors of~\(R_0\). In deterministic time polynomial in \(d\), \(\log(2R_0)\), and the incoming presentation size, one can compute an integral order \(B\subseteq\OO_M\) satisfying \(R_0\OO_M\subseteq B\subseteq\OO_M\) and an integral primitive element \(\theta\) of \(M\) (with exact change-of-basis maps) whose defining polynomial has coefficient bit length \(O(d^3\log(d+1)+d^2\log(2R_0))\), independent of the incoming height. The algorithm also returns the full reduced \(\Z\)-basis \(b_0,\ldots,b_{d-1}\) of \(B\), with
+\[
+ \max_{\sigma,j}|\sigma(b_j)|\le 2^{O(d^2)}|\Delta_B|^{1/2},
+\]
+and its exact coordinates in the incoming presentation.
+\end{lemma}
+\begin{proof}
+Start with the equation order \(A\) of the incoming integral primitive element. First, for every prime \(q\le d\) explicitly (found by trial division in \(O(d^2)\) time), apply the deterministic Pohst--Zassenhaus Round~2 algorithm~\cite{pz,bl94} to enlarge \(A\) to an overorder \(A_1\) that is \(q\)-maximal at all primes \(q\le d\). Every remaining prime \(q>d\) satisfies \(q\nmid e_{\mathfrak P}\) for every ramification index \(e_{\mathfrak P}\le d\), so \(M\) is at most tamely ramified at every prime \(q>d\).
+
+Let \(R_1\) be obtained from \(R_0\) by dividing out all prime factors \(q\le d\). Strip from \(|\Delta_{A_1}|\) the full part supported on \(R_0\) by repeated gcds, leaving \(s\) coprime to \(R_0\). Since \(M\) is unramified outside \(R_0\), \(\gcd(s,\Delta_{\OO_M})=1\), so Buchmann--Lenstra~\cite[Corollary~6.8]{bl94} enlarges \(A_1\) deterministically to an overorder \(A_2\) maximal at~\(s\) (hence maximal at all primes outside \(R_1\)). Now apply~\cite[Algorithm~6.6 and Theorem~6.7]{bl94} to \(A_2\) at the integer \(R_1\). The algorithm returns an overorder \(B\) and a set \(\mathcal Q\) of pairwise coprime divisors of \(R_1\). The order is \(q\)-tame for each returned \(q\in\mathcal Q\), and maximal at primes of \(R_1\) outside their support. All these primes exceed \(d\). For \(p\mid q\), Proposition~4.4 of~\cite{bl94} gives
+\[
+ v_p\bigl(\exp(\OO_M/B)\bigr)<v_p(q)\le v_p(R_1).
+\]
+Together with maximality at the remaining primes, this implies \(R_0\OO_M\subseteq B\subseteq\OO_M\) and \([\OO_M:B]\le R_0^d\).
+
+For any completion at \(p\mid R_0\), passing to the maximal
+unramified subfield gives an Eisenstein uniformizer of degree
+\(e\le d\) whose derivative has valuation at most
+\(e-1+e v_p(e)\).  Summing
+\(f_i(e_i-1+e_i v_p(e_i))\) gives
+\[
+ |\Delta_{\OO_M}|\le(R_0d!)^d,\qquad
+ |\Delta_B|\le R_0^{3d}(d!)^d.
+\]
+Apply Lemma~\ref{lem:complex-gram} to the computed order \(B\).
+It returns its full reduced basis with the required conjugate bound
+and exact coordinates in the incoming presentation.
+
+For two distinct embeddings \(\sigma,\tau\), the polynomial
+\(\sum_{j=0}^{d-1}(\sigma(b_j)-\tau(b_j))T^j\) is nonzero, since
+the \(b_j\) span \(M\).  It has at most \(d-1\) roots.  Therefore
+some integer
+\[
+ 0\le c\le C_d:=(d-1)\binom d2
+\]
+separates every pair of embeddings through
+\(\theta=\sum_{j=0}^{d-1}c^j b_j\).  Testing these candidates by the
+rank of \(1,\theta,\ldots,\theta^{d-1}\) finds a primitive one in
+polynomial time.  It is integral, and
+\[
+ \max\left(1,\max_\sigma|\sigma(\theta)|\right)
+ \le d\max(1,C_d)^{d-1}
+          2^{d^2+2d}|\Delta_B|^{1/2}.
+\]
+The logarithm of this bound is
+\(O(d^2\log(d+1)+d\log(2R_0))\).  Expanding
+\(\prod_\sigma(X-\sigma(\theta))\) gives coefficient bit length
+\(O(d^3\log(d+1)+d^2\log(2R_0))\), as claimed.  Exact rational
+linear algebra supplies both change-of-presentation maps; their bit
+lengths are polynomial in the incoming presentation size and the
+displayed parameters.
+
+\end{proof}
+
+\begin{lemma}[Coordinates after height shortening]\label{lem:coordinates}
+Fix an integral primitive presentation \(F=\Q(\theta)\), of degree \(d\) and coefficient bit size \(B\). An integral \(x\in F\) whose conjugates have absolute value at most \(X\) has coordinates in \(1,\theta,\ldots,\theta^{d-1}\) of bit size polynomial in \(d,B,\log(2X)\).
+\end{lemma}
+\begin{proof}
+The trace equations for the coordinates have integral coefficient matrix with determinant \(\disc(\theta)\ne0\) and integral right-hand side. Thus the coordinate denominators divide that discriminant. Let \(R=1+\max|\text{coefficient of the polynomial of }\theta|\). Inverting the embedding Vandermonde matrix bounds every coordinate in absolute value by \(d!R^{d(d-1)/2}X\), because its determinant has absolute value \(\sqrt{|\disc(\theta)|}\ge1\). Both the discriminant and this bound have logarithms polynomial in the stated parameters. The same argument applies after multiplying a nonintegral element by an explicitly supplied common denominator.
+\end{proof}
+
+\subsection{Central-character splitting into small local normal closures}
+
+\begin{proposition}[Small local normal closures]\label{prop:closures}
+Let \(E\subset K\) be an explicit subfield of degree \(D=[E:\Q]\) such that \(R=\Gal(K/E)\) is nilpotent of class at most two. In deterministic \(\poly(n,h_f,D,b_E)\) bit operations one can construct a list of explicit Galois extensions \(L_1,\ldots,L_m\) of \(E\) inside \(K\) with \(P_i=\Gal(L_i/E)\) such that:
+\begin{enumerate}[label=(\roman*)]
+\item each \(L_i/E\) is a \(p_i\)-extension for some prime \(p_i\mid|R|\) with \([L_i:E]\le n^2\);
+\item the compositum of \(L_1,\ldots,L_m\) is \(K\), so \(R\hookrightarrow\prod_{i=1}^m P_i\), and each original root field has an explicit generating tuple of subfield elements assigned to the \(L_i\), retained with exact coordinate maps;
+\item writing \(L_i=K^{N_i}\), the quotient \(Z(R)/(N_i\cap Z(R))\) is cyclic;
+\item if \(E/\Q\) is normal with \(S=\Gal(E/\Q)\), the list can be closed under \(S\)-conjugates with \(m\le D n^2\) while retaining marked field identifications; if free \(S\)-indexing is required, equal fields are retained as separate indexed copies.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Scale \(f\) to a monic integral polynomial \(g\) and factor it over \(E\). For every height reset in this construction use \(R_0=|\disc(g)|\), which has polynomial bit length. Every field constructed below is a subfield of \(K\), hence unramified outside the prime divisors of this support. For each irreducible factor with root field \(F=E(\alpha)\) of relative degree \(d\le n\), decompose \(F/E\) into its primary components \(F_p\) for each prime \(p\mid d\): because \(R=\prod_p R_p\) is nilpotent, a stabilizer \(J\le R\) splits as \(\prod_p J_p\), so whenever a prime \(q\ne p\) divides \([F:E]\), the normalizer condition in \(R_q\) guarantees an \(E\)-automorphism of \(F\) of order \(q\) (found by factoring over \(F\)). Taking fixed fields iteratively removes all \(q\)-parts, leaving \(F_p\) corresponding to keeping \(J_p\) and adjoining all \(R_q\) (\(q\ne p\)). The \(F_p\) generate \(F\).
+
+Fix one \(F_p\) of degree \(d_p\le d\) over \(E\), and let \(P\) be the Galois group of its normal closure over \(E\) and \(J\le P\) its core-free stabilizer. Since \(P\) has class at most two, \(P'\le Z(P)\) and \(J\cap Z(P)=1\), so \(J\) is abelian. The image of \(P'\) embeds into the explicitly computable finite abelian group
+\[
+C = Z(\Aut_E(F_p)) = Z(N_P(J)/J).
+\]
+Choose characters \(\theta\) generating \(C^*\) (taking the trivial character if \(C=1\)) and compute the fixed fields \(F_\theta=F_p^{\ker\theta}\). They generate \(F_p\) because their kernels intersect trivially. Let \(T\le N_P(J)\) be the preimage of \(\ker\theta\), and set
+\[
+J_0 = \{j\in J : \theta([j,x])=1 \text{ for all } x\in P\}.
+\]
+For every \(j\in J_0\) and \(x\in P\), \(x^{-1}jx=j[j,x]\in T\), so \(J_0\le\core_P(T)\). Centrality of \(P'\) and abelianness of \(J\) make \(j\mapsto (x\mapsto\theta([j,x]))\) an injection \(J/J_0\hookrightarrow\Hom(P/(J P'),\C^\times)\). Hence
+\[
+[P:\core_P(T)]\le [P:J_0]=[P:J][J:J_0]\le d_p\cdot[P:J P']\le d_p^2\le n^2.
+\]
+Thus the normal closure \(L_\theta/E\) of \(F_\theta\) has relative degree at most \(n^2\), constructed by adjoining conjugates successively via polynomial factorization over explicit fields of absolute degree at most \(D n^2\). Short presentations are maintained at every subfield step using traces of powers of the integral root and Lemma~\ref{lem:reset}. When \(E/\Q\) is normal, adjoining all \(\sigma\)-translates of each defining polynomial over \(E\) for \(\sigma\in S\) closes the family under \(S\) and supplies explicit root-tuple identifications by certified complex matching.
+
+
+The same construction supplies the claimed cyclic central quotient.
+The image of \(Z(R)\) in \(P\) lies in \(Z(P)\), which embeds in
+\(C=Z(N_P(J)/J)\) because \(J\cap Z(P)=1\).
+For \(N=\core_P(T)\), centrality gives
+\(N\cap Z(P)=T\cap Z(P)\).  Thus
+\(Z(P)/(N\cap Z(P))\) embeds through \(\theta\) in a cyclic
+group of roots of unity.  Pulling back to \(R\) proves that
+\(Z(R)/(N_i\cap Z(R))\) is cyclic, including when the initial
+root-field action of \(R\) has a kernel.
+
+All the field inclusions used here are retained as exact coordinate maps. In a fixed-field step, traces of powers of the current integral primitive element span the fixed field; rational linear algebra chooses generators and records their expressions in the old field. A height reset also records both change-of-presentation maps. Degrees never exceed \(Dn^2\), and the short conjugate bounds together with Lemma~\ref{lem:coordinates} bound the stored coordinates polynomially in the original presentation sizes. Thus, for each original relative root field \(E(\alpha)\), the output includes elements \(\beta_1,\ldots,\beta_t\) that generate it over \(E\), their expressions in \(\alpha\) and the supplied base, and their marked images in the assigned local fields. These data permit evaluation on every conjugate root. No expression for \(\alpha\) in an exponentially large tensor basis is needed. In the absolute case \(E=\Q\), the tuple of these subfield elements separates precisely the original root embeddings, which is the reconstruction information used in Theorem~\ref{thm:abs}.
+\end{proof}
+
+\section{Coherent arithmetic and reconstruction from a central quotient}
+\label{sec:arithmetic}
+
+This section supplies the arithmetic used by both reconstruction
+theorems.  Its input consists of small normal fields and, for the final
+reconstruction, a known quotient image.  Computing that first image
+is a separate task: the absolute theorem uses an abelian measurement,
+whereas the relative theorem uses marked Kummer relations.
+
+Fix a prime \(p\).  Let \(M_1,\ldots,M_m\) be explicit normal
+\(p\)-extensions of \(\mathbb Q\), with compatible marked complex
+embeddings, and let \(E/\mathbb Q\) be an explicit common normal
+subfield.  Write
+\[
+ K=M_1\cdots M_m,\quad G=\operatorname{Gal}(K/\mathbb Q),\quad
+ R=\operatorname{Gal}(K/E),\quad
+ \Gamma_i=\operatorname{Gal}(M_i/\mathbb Q),\quad
+ P_i=\operatorname{Gal}(M_i/E).
+\]
+The fields, their inclusions of \(E\), and their automorphisms are
+given explicitly; the potentially large compositum \(K\) is used
+only in the proof.  Suppose explicit subgroups \(Z_i\) satisfy
+\begin{equation}\label{ar:local-condition}
+ [\Gamma_i,P_i]\subseteq Z_i\subseteq P_i\cap Z(\Gamma_i).
+\end{equation}
+Choose a \(p\)-power \(e\) divisible by every local exponent, and put
+\[
+ B=\mathbb Q(\zeta_e),\qquad C=E\otimes_{\mathbb Q}B,\qquad
+ \mathcal A_i=M_i\otimes_{\mathbb Q}B.
+\]
+The \(B\)-factor is retained formally.  In particular, \(C\) and
+\(\mathcal A_i\) can be products of fields.  Factoring the cyclotomic
+polynomial over \(E\) computes the components of \(C\), their
+idempotents, and their maps from both formal factors.  If
+\(D=[E:\mathbb Q]\) and \(N_i=[M_i:\mathbb Q]\), their rational
+dimensions are at most \(De\) and \(N_i e\).
+
+\begin{proposition}[Reconstruction from a supplied central quotient]
+\label{ar:recovery}
+In this setup, suppose the subgroup
+\[
+ A=\operatorname{im}\left(G\longrightarrow
+                  \prod_i\Gamma_i/Z_i\right)
+\]
+is supplied with its local quotient labels.  One can compute generators
+of \(G\), in the product of the local actions, deterministically in
+time polynomial in \(e\) and the total explicit input length.
+The algorithm does not construct \(K\).
+\end{proposition}
+
+The subgroup \(A\), with its exact quotient labels, is part of the
+input to this proposition.  Corollary~\ref{ar:abelian-first} computes it independently
+when all \(\Gamma_i/Z_i\) are abelian.
+
+Choose integral primitive elements \(\alpha_i\) of the \(M_i\).
+Let \(R_{\mathrm{disc}}\) be the product of the absolute discriminants
+of these monic integral models, with its \(p\)-part removed.
+Every prime other than \(p\) ramifying in \(K\) divides this integer.
+We normalize valuations by \(v_q(q)=1\), and write
+\(\mathfrak m_q\) for the ideal of positive valuation in an algebraic
+closure.  A selector below is a rational algebra element approximating
+a Boolean function at these embeddings; it need not be an exact
+idempotent in characteristic zero.
+
+\subsection{Support refinement and approximate Boolean functions}
+
+\begin{lemma}[Primitive support blocks and valuation controls]
+\label{ar:controls}
+An integer \(R_{\mathrm{disc}}>1\), not divisible by \(p\), can be maintained as a
+product of powers of pairwise coprime integers \(m>1\), each of which is
+not a proper integer power. Given finitely many nonzero rational
+controls \(c\), the blocks can be refined deterministically, without
+factoring \(R_{\mathrm{disc}}\), so that for every resulting block \(m\) there are
+explicit integers \(\nu_m(c)\) satisfying
+\[
+ v_q(c)=\nu_m(c)d_q\quad(q\mid m),\qquad d_q=v_q(m),
+ \qquad\gcd_{q\mid m}d_q=1.
+\]
+Every nontrivial refinement increases the number of nonempty prime
+supports. Over the entire computation there are at most
+\(\log_2 R_{\mathrm{disc}}\) such increases.
+\end{lemma}
+\begin{proof}
+Apply coprime-base refinement~\cite{bernstein} to the current blocks and the absolute
+numerators and denominators of the controls. It expresses each input
+integer as a monomial in pairwise coprime positive integer bases.
+Discard bases whose support does not occur in \(R_{\mathrm{disc}}\). Replace each
+remaining base by its largest exact integer root and multiply the
+corresponding exponent column accordingly. Exact perfect-power tests
+and integer roots take polynomial time. The remaining bases are the
+new primitive blocks, and the differences of numerator and denominator
+exponents give \(\nu_m(c)\).
+
+Each new block is supported inside a single old block, because the old
+blocks themselves were inputs to the coprime-base refinement. If an
+old primitive block is not split into distinct supports, its expression
+as a power of the sole new block forces that power to be one.
+Thus a change strictly increases the number of supports, which cannot
+exceed the number of distinct prime divisors of \(R_{\mathrm{disc}}\). There is no need
+to identify those primes. All bounds are polynomial in the bit lengths
+of the integers supplied to this procedure.
+\end{proof}
+
+All nonzero rational controls are kept in one persistent set
+\(\mathcal C_{\rm rat}\).  Whenever a new characteristic polynomial
+is needed below, its nonzero coefficients are added to this set and
+Lemma~\ref{ar:controls} is applied with the current blocks as inputs.
+If the partition changes, discard all event records and running
+projectors from the current attempt and restart the support runs on
+the refined partition.  Recompute the valuation tables, slope lists,
+selectors, and event-dependent character data from the original field
+data and the new blocks.  Retain the entire control set, the refined
+blocks, and the fixed field and group data.  In particular, an old
+projector is never an input to a new selector.  The old controls remain
+uniform on every refined block, and the number of strict refinements
+is at most \(\log_2R_{\mathrm{disc}}\).  This global restart convention
+is used in the explicit procedure below.
+
+\begin{lemma}[Positivity selector]
+\label{ar:positive}
+Let \(\mathcal A\) be one of the algebras \(\mathcal A_i\) or \(C\),
+and let \(u\in\mathcal A\). Add all nonzero coefficients of its rational
+characteristic polynomial
+\(g_u(T)=\sum_{j=0}^N c_jT^j\) as controls. On a stable primitive block
+\(m\), its normalized multiset of finite valuations
+\(v_q(u(\eta))/d_q\), over the geometric embeddings \(\eta\), is
+independent of \(q\mid m\). Each such valuation belongs to
+\((1/e)\mathbb Z\). Let \(b\) be the number of positive-valuation
+roots, counting zero roots. Then \(c_b\ne0\), and
+\[
+ \mathcal P_m(u)=\sum_{j\ge b}(c_j/c_b)u^{j-b}
+\]
+satisfies, at every \(q\mid m\) and every geometric embedding,
+\[
+ \mathcal P_m(u)\equiv
+ \begin{cases}1,&v_q(u)>0,\\0,&v_q(u)\le0,
+ \end{cases}
+ \qquad\text{with error valuation at least }d_q/e.
+\]
+Here a zero value has valuation \(+\infty\). The map
+\(v\mapsto3v^2-2v^3\) doubles the valuation of the error from either
+Boolean value. The same construction at a specified prime \(r\ne p\)
+uses its ordinary rational valuations and needs no support refinement.
+\end{lemma}
+\begin{proof}
+The controlled coefficient valuations determine a common normalized
+Newton polygon, hence a common multiset of normalized root valuations;
+zero roots are detected by the initial zero coefficients. At \(q\ne p\),
+\(B\) is unramified and the ramification indices of \(M_i\) divide
+\(e\), because tame inertia is a cyclic subgroup of \(\Gamma_i\).
+Thus each finite common value \(a\) satisfies \(ed_qa\in\mathbb Z\)
+for every \(q\mid m\). Primitivity of \(m\) gives \(ea\in\mathbb Z\).
+
+Put \(\delta=d_q/e\). Among the elementary symmetric products defining
+\(c_b\), the product of all nonpositive-valuation roots is the unique
+term of smallest valuation. It follows that \(c_b\ne0\), that
+\(v_q(c_j/c_b)\ge0\) for \(j>b\), and that
+\(v_q(c_j/c_b)\ge(b-j)\delta\) for \(j<b\). At a positive-valuation
+root, the displayed selector is \(1\) plus terms of valuation at
+least \(\delta\). At a nonpositive root use its characteristic equation
+in the form
+\[
+ \mathcal P_m(u)=-\sum_{j<b}(c_j/c_b)u^{j-b};
+\]
+each term has valuation at least \(\delta\). A zero root is handled
+directly by the original polynomial expression. Finally,
+\(3v^2-2v^3\) vanishes to order two at \(0\), while
+\(3(1+w)^2-2(1+w)^3-1=-3w^2-2w^3\). This proves amplification.
+\end{proof}
+
+Products, sums, and differences of these approximations implement the
+corresponding Boolean predicates whenever the indicated Boolean
+identity is valid. All values used as Boolean approximations are
+integral at the embeddings in question. In particular, multiplying
+polynomially many such factors loses no valuation precision.
+
+A product \(P\in C\) of Boolean approximations selects a set of
+geometric embeddings of \(C\). Its characteristic polynomial has a
+valuation-zero root exactly when the selected set is nonempty.
+Adding its nonzero rational coefficients as controls therefore makes
+nonemptiness uniform over a support block. This test does not choose,
+factor, or explicitly construct a residue-field embedding.
+
+\subsection{Local tame-inertia and Frobenius selectors}
+
+For a stable primitive block \(m\), let \(d_q=v_q(m)\). For each
+\[
+ 0\le j\le J:=\left\lceil\log_p(1+\log_2 R_{\mathrm{disc}})\right\rceil
+\]
+and each \(u\in \Gamma_i\), define the local predicate by testing
+\begin{equation}\label{ar:inertia-test}
+ \frac{u(x)}x\equiv\zeta_e^{\,p^j e a}\pmod{\mathfrak m_q},
+ \qquad a=\frac{v_q(x)}{d_q},
+\end{equation}
+for every nonzero difference \(x\) of conjugates of \(\alpha_i\).
+All roots of unity in this expression belong to the formal second
+factor \(B\).
+
+Here is an explicit construction of its approximate indicator. For
+each difference \(x\), the controls of its characteristic polynomial
+give a list \(\mathcal V_x\subset(1/e)\mathbb Z\) of possible normalized
+valuations. For \(a\in\mathcal V_x\), put
+\[
+ S_{x,a}=\mathcal P_m\left(x^e/m^{ea-1}\right)
+          -\mathcal P_m\left(x^e/m^{ea}\right),
+ \qquad
+ V_{x,u,a}=\mathcal P_m\left(u(x)/x-\zeta_e^{p^j ea}\right).
+\]
+The first expression selects exactly the valuation \(a\): the possible
+valuations have step \(1/e\). The second selects its residue test.
+Thus
+\begin{equation}\label{ar:raw-indicator}
+ I^{(0)}_{i,u}=\prod_x\left(\sum_{a\in\mathcal V_x}S_{x,a}V_{x,u,a}\right)
+\end{equation}
+approximates the predicate \eqref{ar:inertia-test} to error valuation
+at least \(d_q/e\). Amplifying it
+\(\lceil\log_2(e\kappa)\rceil\) times gives an indicator
+\(I_{i,u}^{[\kappa]}\) with error valuation at least \(\kappa d_q\).
+All new arguments and products are formed in one algebra
+\(\mathcal A_i\); their characteristic-polynomial coefficients are
+supplied to Lemma~\ref{ar:controls} as needed.
+
+\begin{lemma}[Uniqueness, a witness, and coverage]
+\label{ar:inertia}
+Fix \(q\mid m\), an embedding \(b:B\hookrightarrow\overline{\mathbb Q}_q\),
+and write \(d_q=p^kw\) with \(p\nmid w\). Let \(\rho_{q,b}\) be a tame
+inertia element acting on \(q^{1/e}\) by multiplication by
+\(b(\zeta_e)\).
+\begin{enumerate}
+\item At each embedding of \(M_i\), at most one \(u\in \Gamma_i\) passes
+\eqref{ar:inertia-test}.
+\item If \(j\ge k\), this unique element exists and is the local
+restriction of \(\rho_{q,b}^{\,p^{j-k}w^{-1}}\), where the exponent is
+read modulo \(e\). At \(j=k\) it generates the tame-inertia image.
+\item Each primitive block has a prime \(q_0\) with \(p\nmid d_{q_0}\).
+At that prime, for every \(j\ge0\) and every \(b\), the local selectors
+therefore describe one genuine simultaneous event in \(G\).
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Suppose \(u_1,u_2\) pass at a fixed embedding. For every conjugate
+difference \(x\), their leading-term ratios agree, so
+\(u_1(x)/u_2(x)\equiv1\). Set \(h=u_1u_2^{-1}\). Substituting
+\(x=u_2^{-1}(y)\), which is another conjugate difference, gives
+\(h(y)/y\equiv1\) directly. No automorphism has been applied to a
+congruence at a possibly different prime. If \(h\ne1\), set
+\(\beta=h(\alpha_i)-\alpha_i\ne0\). Every \(h^t\beta\) is a
+conjugate difference and has the same leading term as \(\beta\).
+Their sum over an orbit of length \(\operatorname{ord}(h)\) is zero
+by telescoping, but after division by \(\beta\) has residue
+\(\operatorname{ord}(h)\ne0\), because this order is a \(p\)-power
+and \(q\ne p\). This proves uniqueness.
+
+Tame local expansions give
+\(\rho_{q,b}(x)/x\equiv b(\zeta_e)^{e v_q(x)}\).
+For \(j\ge k\), multiplication of this exponent by
+\(p^{j-k}w^{-1}\) gives \(p^j ea\) modulo \(e\).
+At \(j=k\), the power is prime to \(p\), proving the generator
+assertion. Finally \(\gcd_{q\mid m}d_q=1\) implies the existence
+of a prime \(q_0\) with \(p\nmid d_{q_0}\). Restrict a single tame
+inertia element of \(\overline{\mathbb Q}_{q_0}\) through compatible
+embeddings of all the local fields to obtain the simultaneous event.
+\end{proof}
+
+At a specified prime \(r\nmid pR_{\mathrm{disc}}\), replace the inertia predicate by
+\begin{equation}\label{ar:frobenius-test}
+ u(\alpha_i)-\alpha_i^r\equiv0\pmod{\mathfrak m_r}.
+\end{equation}
+The discriminant condition makes the conjugates of \(\alpha_i\)
+distinct modulo \(r\). Thus the predicate selects exactly the local
+Frobenius for every embedding. Its indicator is
+\(\mathcal P_r(u(\alpha_i)-\alpha_i^r)\), amplified in the same way.
+The procedure works in characteristic zero at finite \(r\)-adic
+precision, so eigenvectors need not be units modulo \(r\). This
+avoids a division by a vanishing residue and avoids any additional
+finite-field construction.
+
+\subsection{One central excess kernel and a relative trace identity}
+
+Let \(H\) be the full preimage of the supplied \(A\) in
+\(\prod_i\Gamma_i\), and put \(Z=\prod_iZ_i\).  Then
+\begin{equation}\label{ar:central-extension}
+ H=GZ,\qquad Z\subseteq Z(H),\qquad H'=G'.
+\end{equation}
+Indeed, an element of \(H\) differs from an element of \(G\) by a
+central element of \(Z\).  Central multiplication does not change
+commutators.  Thus the image of \(G\) in the single abelian quotient
+\(H/H'\) determines \(G\) exactly.
+
+Use the disjoint union of the regular \(\Gamma_i\)-sets as an
+auxiliary faithful permutation action.  Its degree is \(\sum_iN_i\),
+not the order of the product group.  Coordinatewise lifts of generators
+of \(A\), together with generators of \(Z\), generate \(H\).
+Strong generating sets, constructive quotient presentations~\cite{kl90},
+and integer Smith normal form compute \(H'\), \(H/H'\), a basis
+of its dual, and the quotient-coordinate maps in polynomial
+time~\cite{seress}.
+
+The quotient tuple of an event is read before its character values.
+For \(c\in\Gamma_i/Z_i\), define
+\[
+ Q_{i,c}=\frac1{|P_i|}\operatorname{Tr}_{\mathcal A_i/C}
+             \left(\sum_{uZ_i=c}I_{i,u}^{[1]}\right).
+\]
+At a geometric point of \(C\), the relative embeddings differ by
+\(P_i\).  Conjugation by \(P_i\) fixes each coset in
+\(\Gamma_i/Z_i\) by \eqref{ar:local-condition}.  Thus on a genuine
+event sheet \(Q_{i,c}\) approximates its coset indicator to error
+valuation at least \(d_q\), or one at the specified good prime.
+The trace normalization is a unit because \(|P_i|\) is a \(p\)-power.
+The selector \(\mathcal P_m(Q_{i,c}-1)\) therefore reads that coset.
+
+\begin{lemma}[Character functions and finite-precision relative traces]
+\label{ar:trace}
+Suppose a simultaneous arithmetic event \(s=(s_i)\in G\) has
+quotient tuple \(\bar s\in A\), and choose a lift \(s_0\in H\).
+For a character \(\lambda:H\to\mu_e\), put
+\[
+ \lambda_i=\lambda|_{Z_i},\qquad
+ \chi_i(x)=\lambda_i([s_{0i},x])\quad(x\in P_i).
+\]
+There are computable invertible elements
+\[
+ y_i\in(\mathcal A_i^{Z_i})^\times,\qquad
+ x(y_i)=\chi_i(x)y_i,\qquad a_i=y_i^e\in C^\times,
+ \qquad Y:=\prod_i y_i\in C^\times.
+\]
+The product is taken through the natural maps into \(K\otimes B\).
+At a geometric point \(b:C\to\overline{\mathbb Q}_q\), the function
+\[
+ \frac{\lambda_i(s_{0i}^{-1}s_i(\eta))}{y_i(\eta,b)}
+\]
+is constant over the relative embeddings \(\eta\), provided their
+event coset is \(\bar s_i\).  If its value is \(t_i\), then
+\begin{equation}\label{ar:geometric-identity}
+ b(\lambda(s))=b(\lambda(s_0)Y)\prod_i t_i.
+\end{equation}
+This is an identity of geometric functions, not an assertion that
+exact event indicators belong to the characteristic-zero algebras.
+
+For its arithmetic realization, form
+\[
+ J_i=\sum_{uZ_i=\bar s_i}\lambda_i(s_{0i}^{-1}u)I_{i,u}^{[\kappa]},
+ \quad T_i=\frac1{|P_i|}\operatorname{Tr}_{\mathcal A_i/C}(J_i/y_i),
+ \quad F_\lambda=\lambda(s_0)Y\prod_iT_i\in C.
+\]
+Let \(b_i,b_Y\) be nonnegative integer bounds for the base-two
+logarithms of common rational denominators of \(y_i^{-1}\) and
+\(Y\) in their integral tensor power bases.  Taking
+\(\kappa=2+b_Y+\sum_i b_i\) gives
+\begin{equation}\label{ar:trace-error}
+ v_q\bigl(F_\lambda(b)-b(\lambda(s))\bigr)\ge2d_q
+\end{equation}
+on every selected genuine sheet.  At the specified good prime the
+same statement holds with \(d_q=1\).
+\end{lemma}
+\begin{proof}
+Condition~\eqref{ar:local-condition} makes \(\chi_i\) a character,
+trivial on \(Z_i\).  For \(r=(r_i)\in R\),
+\[
+ \prod_i\chi_i(r_i)=\lambda([s_0,r])=1.
+\]
+Over each field component of \(C\), \(\mathcal A_i\) is a
+\(P_i\)-Galois algebra: its geometric points form a simply transitive
+\(P_i\)-set.  Each character eigenspace is one-dimensional over that
+component.  A nonzero eigenvector has nonzero value at every point,
+since the action multiplies its values by nonzero roots of unity;
+it is therefore a unit.  Fourier projection of
+\(1,\alpha_i,\ldots,\alpha_i^{|P_i|-1}\), which span \(M_i/E\),
+finds such a vector on each component.  Patch with the computed
+idempotents.  Choosing a nonzero vector on every component is essential:
+nonzero alone would not imply invertibility in a product algebra.
+
+The eigenvector's \(e\)-th power is in \(C^\times\).  The displayed
+cancellation makes \(Y\) invariant under \(R\), so
+\(Y\in(K\otimes B)^R=C\).  On each component of \(C\), factor
+\(T^e-\prod_i a_i\) and select the root matching the marked product
+of the eigenvectors.  Each component has a complex embedding whose
+restriction to \(E\) is its distinguished embedding and whose
+restriction to the formal \(B\)-factor is a suitable embedding of
+\(B\).  The compatible marks of the \(M_i\) thus suffice; no
+unknown simultaneous extension of an automorphism of \(E\) is used.
+The candidate roots belong to explicit fields of polynomial degree
+and height.  Root separation and multiplication of the marked local
+values consequently require polynomial precision~\cite{msw}.
+
+Replacing \(\eta\) by \(\eta\circ x\), with \(x\in P_i\),
+replaces its event by \(x^{-1}s_i(\eta)x\).  Its coset is unchanged.
+Writing \(s_i(\eta)=s_{0i}z_i\) with \(z_i\in Z_i\), its central
+correction becomes \(z_i[s_{0i},x]\).  The numerator and denominator
+in the lemma are therefore multiplied by the same
+\(b(\chi_i(x))\).  Their ratio is constant on the relative fiber.
+Evaluate these constants at compatible embeddings coming from one
+embedding of \(K\).  Their denominator product is \(b(Y)\), and
+their numerator product is \(b(\lambda(s_0^{-1}s))\).  This proves
+\eqref{ar:geometric-identity}, including events that move \(E\).
+
+Evaluation of the relative trace is the sum over that fiber.  It can
+also be computed as the sum of the \(P_i\)-actions and then expressed
+in the retained \(C\)-coordinates; no linear-disjointness assumption
+is made.  The amplified indicators approximate the numerator function
+to valuation at least \(\kappa d_q\).  Since the tensor basis elements
+are integral, the denominator bounds imply
+\[
+ v_q(t_i)\ge-b_i,\quad
+ v_q(T_i(b)-t_i)\ge\kappa d_q-b_i,\quad
+ v_q(Y(b))\ge-b_Y.
+\]
+The trace normalization is a \(q\)-adic unit.  On expanding the
+difference of products, every error term has valuation at least
+\(\kappa d_q-b_Y-\sum_i b_i\ge2d_q\).  This proves
+\eqref{ar:trace-error}, also at the good prime.
+\end{proof}
+
+Distinct \(e\)-th roots of unity remain distinct modulo \(q\ne p\).
+Thus \(\mathcal P_m(F_\lambda-\zeta_e^a)\) is the correct Boolean
+phase reading on a genuine sheet, up to positive selector precision.
+This remains valid when an eigenvector vanishes modulo \(q\): its
+inverse denominator has already been paid for in \(\kappa\).
+
+\subsection{One common sheet, validity, and coverage}
+
+For a block \(m\) and index \(j\), initialize one running projector
+\(P=1\in C\).  For each local factor \(i\), inspect the cosets
+\(c\in\Gamma_i/Z_i\).  Control the characteristic polynomial of
+\(P\mathcal P_m(Q_{i,c}-1)\), and accept a candidate precisely when
+this polynomial has a valuation-zero root.  Replace \(P\) by that
+product and continue through every local coordinate.  The result is
+one quotient tuple \(\bar s\) and a nonempty common set of sheets.
+Any new control that refines the support partition restarts the run.
+
+With the supplied \(A\), construct a lift \(s_0\in H\) of the
+completed tuple.  Continue with this same projector while reading an
+invariant-factor basis of characters of \(H/H'\).  For each
+\(\lambda\), construct \(F_\lambda\) from Lemma~\ref{ar:trace}.
+Accept a candidate \(\zeta_e^a\) only when
+\[
+ P\mathcal P_m(F_\lambda-\zeta_e^a)
+\]
+has a valuation-zero root after its coefficients have been controlled,
+and replace \(P\) by this product.  The projector is never reset
+between quotient coordinates or character coordinates.  The resulting
+character values specify an element of \(H/H'\) in its constructive
+quotient coordinates.
+
+At the specified good prime, use the Frobenius selectors with the same
+protocol.  There is only one prime, so no support splitting is needed.
+Complex conjugation is computed directly on the compatible marked
+fields.  If only the first quotient is being measured, stop each run
+after the local coset readings; that part does not require \(A\) as
+input.
+
+\paragraph{Explicit state and event procedure.}
+The fixed data are the presented algebras \(C,\mathcal A_i\), their
+bases, structure constants, maps, marked embeddings, the local groups,
+and the original conjugate differences.  In full reconstruction mode
+they also include \(A,H,H'\), the constructive quotient maps, and a
+fixed invariant-factor character basis.  None of these data depends
+on a projector.  Use fixed orders on blocks, indices, coset candidates,
+characters, and phases to make every choice deterministic.
+
+The operation \(\operatorname{Pos}(u)\) means the positivity selector
+\(\mathcal P_m(u)\), including the insertion and stabilization of its
+characteristic-polynomial controls.  The operation
+\(\operatorname{Nonempty}(V)\) first inserts and stabilizes the
+nonzero coefficients of \(\operatorname{char}_C(V)\), and then tests
+whether its Newton polygon has a valuation-zero root.  Either operation
+can interrupt the whole attempt with a strict support refinement.
+At the specified prime \(r\), use \(\mathcal P_r\) and ordinary
+\(r\)-adic valuations instead; no support refinement is required.
+
+\begin{enumerate}[label=\textnormal{\arabic*.}]
+\item \textbf{Start an attempt.}
+Keep \(\mathcal C_{\rm rat}\) and the current primitive blocks;
+empty the list of recorded support events.  For every current block
+\(m\) and every \(0\le j\le J\), execute the following event run.
+Any strict refinement returns to this step with the refined blocks and
+all accumulated controls.
+
+\item \textbf{Read one quotient tuple.}
+Construct the local indicators for the current \((m,j)\), using
+the current normalized valuation lists.  Set \(P\gets1\in C\)
+once.  For each local factor \(i\), inspect its cosets \(c\) in
+the fixed order.  Construct
+\[
+ S_c=\operatorname{Pos}(Q_{i,c}-1),\qquad V_c=P S_c.
+\]
+At the first candidate with \(\operatorname{Nonempty}(V_c)\), set
+\(\bar s_i\gets c\), \(P\gets V_c\), and proceed to the next
+local factor.  Rejected candidates leave \(P\) unchanged.
+Lemma~\ref{ar:protocol} proves that a candidate exists whenever
+the controls remain stable.  In first-quotient mode record
+\(\bar s=(\bar s_i)_i\) and finish this event run.
+
+\item \textbf{Read the characters on the retained sheets.}
+In full reconstruction mode construct a lift \(s_0\in H\) of the
+completed \(\bar s\).  For each fixed basis character \(\lambda\),
+construct \(y_i,a_i,Y\), their denominator bounds, \(\kappa\), and
+\(F_\lambda\) as in Lemma~\ref{ar:trace}.  These constructions use
+the fixed field data, the current event type, \(\bar s\), and
+\(\lambda\); they do not use \(P\).  Inspect the phases in order,
+forming
+\[
+ S_a=\operatorname{Pos}(F_\lambda-\zeta_e^a),\qquad V_a=P S_a.
+\]
+At the first candidate with \(\operatorname{Nonempty}(V_a)\),
+record that phase and replace \(P\gets V_a\).  Continue with
+this same \(P\) through every character.  Record the resulting
+element of \(H/H'\) only when the event run is complete.
+
+\item \textbf{Finish the stable attempt.}
+After all support runs have completed without a refinement, run
+Steps 2--3 at the specified good prime with the Frobenius indicators.
+Append the compatible complex-conjugation image when \(p=2\).
+Return the resulting quotient tuples or character vectors, according
+to the mode.  If \(R_{\mathrm{disc}}=1\), there are no support runs.
+\end{enumerate}
+The only inputs retained across a strict refinement are the fixed data,
+the new partition, and \(\mathcal C_{\rm rat}\).  The running
+projector persists across coordinates of a single uninterrupted event;
+it is discarded across restarts.  Characteristic polynomials of
+candidate projector products are used only for nonemptiness and support
+refinement, never as arguments for arithmetic event selectors.
+
+\begin{lemma}[Validity and coverage of coherent event readings]
+\label{ar:protocol}
+Every completed quotient tuple belongs to
+\(\operatorname{im}(G\to\prod_i\Gamma_i/Z_i)\).  With this image
+supplied, every recorded character vector belongs to the image of
+\(G\) in \(H/H'\).  For every \(q\mid R_{\mathrm{disc}}\), the
+readings include an image of a generator of tame inertia, up to
+conjugacy and a prime-to-\(p\) power.  They also include the specified
+Frobenius image and, for \(p=2\), complex conjugation.
+\end{lemma}
+\begin{proof}
+Fix a stable block \(m\), and choose a witness prime \(q_0\mid m\)
+with \(p\nmid d_{q_0}\), whose existence follows from
+Lemma~\ref{ar:inertia}.  The algorithm need not identify it.  At
+\(q_0\), every \(j\ge0\) gives genuine simultaneous events on
+every geometric sheet of \(C\).  Such a point extends to an embedding
+of \(K\); the local event cosets are independent of the choices in
+the relative fibers by \eqref{ar:local-condition}.
+
+Initially every sheet is selected.  At each coordinate, some candidate
+is true on a selected sheet at \(q_0\).  If its nonemptiness differs
+elsewhere in the block, its controls refine the block and restart the
+run.  Otherwise an accepted candidate leaves a nonempty set at every
+prime of the block.  Induction proves existence at every step.  A
+surviving sheet at \(q_0\) witnesses the complete quotient tuple,
+which therefore belongs to \(A\), and supplies the required lift
+\(s_0\).  Continuing the same induction with Lemma~\ref{ar:trace}
+makes all character values belong to one genuine event.  Values from
+different sheets cannot be mixed because the projector persists.
+
+For coverage, fix any \(q\mid m\), write \(d_q=p^kw\), and run
+the index \(j=k\).  This index is in the stated range because
+\(d_q\le\log_2 R_{\mathrm{disc}}\).  Every sheet then gives a
+generator of the tame-inertia image by Lemma~\ref{ar:inertia}.
+The final projector has a surviving sheet at this prime.  Its recorded
+element is a generator up to conjugacy and a prime-to-\(p\) power;
+both qualifications preserve the generated cyclic image in an abelian
+quotient.  This includes primes other than the witness prime.  At
+the good prime every selector is a genuine Frobenius selector, so
+the same induction works without refinement.  The marked conjugation
+tuple is directly compatible.
+\end{proof}
+
+\subsection{Generation and uniform bit complexity}
+
+\begin{lemma}[A polynomial-size generating set of event types]
+\label{ar:kw}
+In any abelian quotient of \(G\), the images of tame inertia at
+all \(q\mid R_{\mathrm{disc}}\), complex conjugation for \(p=2\),
+and Frobenius at one prime \(r\nmid pR_{\mathrm{disc}}\) generate,
+provided
+\[
+ r^{p-1}\not\equiv1\pmod{p^2}\quad(p\text{ odd}),\qquad
+ r\equiv3\text{ or }5\pmod8\quad(p=2).
+\]
+Such an \(r\) of magnitude polynomial in
+\(p,\log(2R_{\mathrm{disc}})\) can be found deterministically.
+\end{lemma}
+\begin{proof}
+After killing inertia outside \(p\), the resulting abelian
+\(p\)-extension of \(\mathbb Q\) is unramified outside \(p\).
+Kronecker--Weber places it in a \(p\)-power cyclotomic field.
+The specified Frobenius generates the remaining pro-\(p\) unit
+direction; for \(p=2\), conjugation supplies the sign direction.
+
+Scan \(a=1+p+p^2t\) for odd \(p\) and \(a=5+8t\) for \(p=2\),
+until \(\gcd(a,R_{\mathrm{disc}})=1\).  The uniform polynomial
+Jacobsthal bound~\cite{iwaniec}, applied to a progression with step
+coprime to \(R_{\mathrm{disc}}\), bounds \(t\) polynomially in
+\(\log(2R_{\mathrm{disc}})\).  Trial division factors this
+polynomial-magnitude \(a\).  One prime factor has the required
+congruence: otherwise multiplicativity would put \(a\) in the
+kernel of the corresponding unit character modulo \(p^2\), or
+in \(\{1,7\}\) modulo eight.  That factor is the required \(r\).
+This factors only a polynomial-magnitude integer, not the input
+discriminant.
+\end{proof}
+
+\begin{proof}[Completion of Proposition~\ref{ar:recovery}]
+Run the coherent procedure for every support block and index, the
+specified Frobenius, and conjugation when required.  Lemmas~\ref{ar:protocol}
+and~\ref{ar:kw} imply that the recorded character vectors generate
+exactly the image of \(G\) in \(H/H'\).  Its full preimage is
+\(G\), by \eqref{ar:central-extension}.  Generators of \(H'\)
+together with constructive lifts of the recorded quotient subgroup
+therefore give the required generators.
+
+We give bit bounds as well as an operation count.  If all local fields
+are rational the conclusion is immediate; otherwise \(p\le e\).
+Let
+\(\mathcal L\) be \(e\) plus the total bit lengths of the explicit
+field presentations, inclusion and automorphism maps, the generators
+of \(A\), and \(R_{\mathrm{disc}}\).  Thus the contribution of the
+last integer is \(\lceil\log_2(2R_{\mathrm{disc}})\rceil\), not its
+magnitude.  All bases and multiplication tables are fixed throughout
+the event calculations.
+
+For an element \(u\) of an explicit rational algebra \(\mathcal D\)
+with basis \(v_1,\ldots,v_N\), use one common denominator:
+\[
+ \begin{gathered}
+ u=q^{-1}\sum_{k=1}^N a_kv_k,\qquad
+ q\ge1,\quad a_k\in\Z,\quad \gcd(q,a_1,\ldots,a_N)=1,\\[3pt]
+ h_{\mathcal D}(u)=
+ \left\lceil\log_2\max(2,q,|a_1|,\ldots,|a_N|)\right\rceil.
+ \end{gathered}
+\]
+Clearing all denominators of the fixed multiplication table once gives
+a constant \(c_{\mathcal D}=\mathcal L^{O(1)}\) such that
+\[
+ h_{\mathcal D}(uv)\le h_{\mathcal D}(u)+h_{\mathcal D}(v)
+                            +c_{\mathcal D}.
+\]
+Consequently a product of \(k\) elements has height at most the
+sum of their heights plus \((k-1)c_{\mathcal D}\).  A sum has the
+same additive behavior after using the product of its input
+denominators.  Determinant bounds after clearing denominators show
+that inversion, characteristic polynomials, fixed-coordinate traces,
+and rational linear algebra have output heights polynomial in
+\(\mathcal L\) and their input heights.  A positivity selector adds
+one such characteristic-polynomial computation and a polynomial-degree
+evaluation.  These operations are applied in the following fixed
+sequence of layers.
+\begin{enumerate}
+\item The original powers, conjugate differences and their inverses,
+component idempotents, and Fourier eigenvectors have height
+\(\mathcal L^{O(1)}\).  This bound is uniform over the finitely
+encoded quotient lifts and characters.  Products \(\prod_i a_i\),
+the matched roots \(Y\), and the inverse eigenvectors have polynomial
+height as well.  Their common-denominator bit lengths, hence
+\(\kappa\), are polynomial in \(\mathcal L\).  None depends on
+the running projector.
+
+\item For each nonzero integral conjugate difference \(x\), every
+positive \(q\)-adic valuation is bounded by
+\(\log_2|\Norm_{M_i/\Q}(x)|\).  Thus the exponents \(ea\)
+in the slope-selector arguments are polynomially bounded.  Also
+\(\log_2m\le\log_2R_{\mathrm{disc}}\) and
+\(p^j\le p(1+\log_2R_{\mathrm{disc}})\).  The primitive selector
+arguments and their positivity selectors therefore have polynomial
+height, uniformly over all refined blocks.
+
+\item Each raw indicator is a sum and product of polynomially many
+selectors from the preceding layer.  With common denominators this
+adds their heights.  For the amplification map \(v\mapsto3v^2-2v^3\),
+direct evaluation as a degree-three polynomial gives
+\[
+ h_{\mathcal D}(v_{t+1})\le3h_{\mathcal D}(v_t)+C_{\mathcal D},
+ \qquad C_{\mathcal D}=\mathcal L^{O(1)}.
+\]
+There are \(k=\lceil\log_2(e\kappa)\rceil\) stages, and
+\(3^k\le3(e\kappa)^{\log_2 3}\).  The amplified indicator height
+is therefore polynomial.  The quotient traces, character traces,
+products defining \(F_\lambda\), and the final coset and phase
+selectors add only a fixed number of further polynomial-size layers.
+
+\item There is accordingly one polynomial bound \(B(\mathcal L)\)
+for every independently constructed coset or phase selector accepted
+in an uninterrupted event run.  If these selectors are
+\(S_1,\ldots,S_k\), the retained projector satisfies the explicit
+invariant
+\[
+ P_k=\prod_{t=1}^k S_t,\qquad
+ h_C(P_k)\le kB(\mathcal L)+(k-1)c_C\quad(k\ge1).
+\]
+Here \(k\) is at most the number of local coordinates plus the
+number of basis characters, hence polynomial in \(\mathcal L\).
+A rejected candidate has the same bound with one additional factor.
+Its characteristic polynomial is computed only for nonemptiness and
+as a source of rational controls.  Its coefficients are never used
+as inputs to a new arithmetic event selector.  All such controls
+therefore have polynomial bit length as well.
+\end{enumerate}
+After a support refinement, a new run uses only the fixed data and
+blocks of bit length at most \(\log_2R_{\mathrm{disc}}\).  It starts
+with \(P=1\) and recomputes the same layers.  Retaining old controls
+can only restrict the support partition; it introduces no new
+arithmetic dependency on an old projector.  The displayed bounds are
+therefore uniform across all restarts.
+
+There are at most \(\log_2 R_{\mathrm{disc}}\) blocks and that many
+strict refinements, \(O(\log\log(3R_{\mathrm{disc}}))\) indices
+per block, polynomially many local coset candidates, and at most
+\(\log_2|H|\le\sum_i\log_2N_i\) character coordinates, each with
+at most \(e\) phases.  When \(R_{\mathrm{disc}}=1\), the support
+runs are empty.  The good prime has polynomial magnitude, so the
+power \(\alpha_i^r\) also has polynomial bit size.  Field operations,
+controls, coprime refinement, restarts, and group operations thus
+have total deterministic polynomial bit cost.
+\end{proof}
+
+\begin{corollary}[Computing an abelian first quotient]
+\label{ar:abelian-first}
+If every \(\Gamma_i/Z_i\) is abelian, its compatible image \(A\)
+can be computed with the same bit bound, without being supplied.
+\end{corollary}
+\begin{proof}
+Run only the unweighted local coset readings.  Their validity and
+coverage use neither \(H\) nor characters nor prior knowledge of
+\(A\).  Since the target product is abelian, the recorded inertia,
+Frobenius, and conjugation tuples generate exactly \(A\) by
+Lemma~\ref{ar:kw}.  The preceding bit proof applies to this subset
+of the operations.
+\end{proof}
+
+\section{Absolute class-two reconstruction}
+\label{sec:abs}
+
+\begin{theorem}[Absolute class-two reconstruction]
+\label{thm:abs}
+Let \(f\in\mathbb Z[X]\) be squarefree of degree \(n\), with
+coefficient bit height \(h\), and suppose its splitting-field group
+is nilpotent of class at most two.  Generators of its Galois group
+on certified complex root labels can be computed deterministically
+in \(\operatorname{poly}(n,h)\) bit operations.  No
+integer-factorization oracle, class-group algorithm, or hypothesis
+about zeros of zeta functions is used.
+\end{theorem}
+\begin{proof}
+Apply Proposition~\ref{prop:closures} with base \(\mathbb Q\).
+It supplies small marked normal fields, their explicit automorphisms,
+and the retained root-field generating tuples.  Each local group is
+a class-two \(p_i\)-group of order at most \(n^2\), the list length
+is polynomial in \(n\), and the fields generate the splitting field.
+Lemmas~\ref{lem:reset} and~\ref{lem:coordinates} bound their
+presentations and retained maps polynomially in \(n,h\).
+
+Fix a Sylow prime \(p\), and use only its local fields \(M_i\).
+In the notation of Section~\ref{sec:arithmetic}, take
+\[
+ E=\mathbb Q,\qquad P_i=\Gamma_i,
+ \qquad Z_i=\Gamma_i',\qquad
+ e=p^{\lfloor\log_p n\rfloor}.
+\]
+The groups are class two, so \eqref{ar:local-condition} holds and
+the quotients \(\Gamma_i/Z_i\) are abelian.  Each \(\Gamma_i\)
+is a quotient of the original Sylow subgroup.  A \(p\)-element
+acting on \(n\) letters has order dividing the largest \(p\)-power
+at most \(n\), so its exponent divides \(e\le n\).  All tensor
+algebras have rational dimension at most \(n^3\).
+
+Corollary~\ref{ar:abelian-first} computes the first quotient image
+\(A\).  Proposition~\ref{ar:recovery} then computes the exact
+compatible Sylow image in the product of the local groups.  These
+two steps use the arithmetic argument alone, independently of the
+relative-abelian theorem below.  Repeating for every occurring prime
+and taking their direct product recovers the full nilpotent group.
+
+It remains to express its generators on the original roots, since
+the auxiliary regular actions need not preserve arbitrary root
+tuples.  For each original root field \(\mathbb Q(\alpha)\), the
+small-closure construction retained elements
+\(\beta_1,\ldots,\beta_t\) generating that field, each assigned to
+an explicit local field and expressed in \(\alpha\).  Evaluate
+their tuple at every root of the original irreducible factor.  The
+tuples are distinct because the elements generate the root field.
+A recovered compatible generator acts explicitly on every assigned
+\(\beta_j\).  Match its image tuple to the stored tuples using the
+certified complex marks; this gives its root permutation.  Actual
+Galois compatibility supplies existence and the generating property
+supplies uniqueness.  Polynomial degree and height bounds supply
+polynomial separation precision~\cite{msw}, without a basis for
+the full compositum.  Reverse any preliminary integral scaling of
+a nonmonic polynomial on the labels.  All steps have the claimed
+bit bound.
+\end{proof}
+
+\paragraph{Algorithm.}
+Construct the small local fields.  For each Sylow prime, use coherent
+unweighted event readings to compute \(A\), then retain one
+projector through both the quotient and character coordinates to
+recover the image in \(H/H'\).  Take its full preimage, combine the
+Sylow images, and transfer the resulting compatible actions through
+the root-field generating tuples.  The first image is computed before
+the central-excess reconstruction is invoked.
+
+\section{Square-class relations over explicit quadratic towers}\label{sec:abelian}
+
+We prove a square-class primitive used by the relative-abelian theorem and the product-square applications. Its runtime includes the entire supplied tower encoding.
+
+\begin{proposition}[Height-controlled square-class relations over quadratic towers]\label{prop:sqtower}
+Let \(\Q=F_0\subset F_1\subset\cdots\subset F_h=F\) be an explicit tower of quadratic extensions of degree \(d=2^h\), and let \(x_1,\ldots,x_s\in F^\times\). The binary relation space
+\[
+K(F;x_1,\ldots,x_s)=\Bigl\{v\in\F_2^s:\prod_{j=1}^s x_j^{v_j}\in F^{\times2}\Bigr\}
+\]
+can be computed deterministically in time polynomial in \(d\), \(s\), and the input bit lengths.
+\end{proposition}
+\begin{proof}
+Fix a single support integer \(R_0\) divisible by \(2\), the discriminants of integral models of all \(F_t\), and all denominators and absolute nonzero norms of integral numerators of \(x_1,\ldots,x_s\). Every \(x_j\) has even valuation outside primes dividing \(R_0\); this property is preserved by products, norms, and descent along the tower (which is unramified outside \(R_0\)).
+
+At the bottom \(F_0=\Q\), replace each rational by its sign and absolute numerator times denominator, refine into pairwise coprime bases via Bernstein's algorithm~\cite{bernstein}, discard perfect squares by integer square root, and take the \(\F_2\)-nullspace of signs and exponent parities.
+
+At a step \(F=F_t=F_{t-1}(\sqrt{\alpha})\) with involution \(\sigma\), recursively solve
+\[
+K_1=K\bigl(F_{t-1};\Norm_{F/F_{t-1}}(x_1),\ldots,\Norm_{F/F_{t-1}}(x_s)\bigr).
+\]
+For each basis vector \(b\) of \(K_1\), put \(x_b=\prod_j x_j^{b_j}\), factor \(T^2-\Norm_{F/F_{t-1}}(x_b)\) over \(F_{t-1}\) to get \(z_b\) with \(x_b+z_b\ne0\), and apply the Hilbert-90 identity
+\[
+(x_b+z_b)^2 = x_b\bigl(\Tr_{F/F_{t-1}}(x_b)+2z_b\bigr),
+\]
+so \(c_b=\Tr_{F/F_{t-1}}(x_b)+2z_b\in F_{t-1}^\times\) represents the square class of \(x_b\) in \(F^\times/F^{\times2}\). Before passing each \(c_b\) (and \(\alpha\)) down to \(F_{t-1}\), shorten its representative as follows: if \(c_b\in F_{t-1}^{\times2}\) replace it by~\(1\); otherwise form \(M=F_{t-1}(\sqrt{c_b})\), which has degree at most \(2d\) and is unramified outside \(R_0\). Apply Lemma~\ref{lem:reset} to \(M\) at \(R_0\) to obtain a short LLL-reduced basis element \(w\in B\subseteq\OO_M\) not fixed by the involution \(\rho\) of \(M/F_{t-1}\), and replace \(c_b\) by \((w-\rho w)^2\in F_{t-1}^\times\). This has the same square class as \(c_b\) and logarithmic height bounded polynomially in \(d\) and \(\log(2R_0)\), completely independent of recursion depth. Now make a second recursive call on the shortened list \((c_b)_b\) augmented by \(\alpha\), project off the \(\alpha\)-coordinate, and pull back through the basis of \(K_1\). Since \(\ker(F_{t-1}^\times/F_{t-1}^{\times2}\to F^\times/F^{\times2})=\langle[\alpha]\rangle\), this computes \(K(F;x_1,\ldots,x_s)\) exactly. The total number of recursive calls across \(h\) floors is at most \(1+2+\cdots+2^h=2d-1\), and the list length grows by at most \(1\) per level.
+\end{proof}
+
+
+\paragraph{Square-class procedure.}
+At each quadratic floor, first solve the norm relations in the lower field. For every basis relation, choose a norm square root with \(x_b+z_b\ne0\), apply the displayed Hilbert--90 identity, and shorten the descended representatives using the returned reduced order basis. Solve a second lower-field relation problem on these representatives together with the tower radicand. Project away the radicand coordinate and pull the answer back through the first relation basis. The rational floor uses signs, coprime bases, and exact square tests. The two recursive calls at each floor give at most \(2d-1\) calls in total.
+
+\paragraph{Uniform bit bound in Proposition~\ref{prop:sqtower}.}
+Retain throughout the original integral primitive presentations of
+all floors \(F_t\), together with their inclusion and involution
+maps.  The reset changes a square-class representative, not these
+fixed tower presentations.  Coordinates after a reset are always
+returned to the appropriate original floor.  Write \(I\) for the
+complete supplied tower and element bit length; the sizes of these
+fixed models and maps, and \(\log(2R_0)\), are polynomial in the
+input parameters.
+
+Here is an explicit height invariant.  For \(x\in F_t^\times\),
+track a positive integer \(q_x\) with \(q_xx\in\OO_{F_t}\), and put
+\[
+ \mathsf H(x;q_x)=\log_2\max\left(
+       1,q_x,\max_{\tau:F_t\hookrightarrow\C}|\tau(q_xx)|\right).
+\]
+One can initialize \(q_x\) by a common denominator in the integral
+power basis.  Products use the product of the tracked denominators.
+At a quadratic norm step use \(q_{\Norm(x)}=q_x^2\); then
+\[
+ \mathsf H(\Norm(x);q_x^2)\le2\mathsf H(x;q_x).
+\]
+If a node has list length \(\ell\) and maximum tracked height
+\(H_v\), a binary product \(x_b\) has tracked denominator
+\(q_b=\prod_{j:b_j=1}q_{x_j}\) and height at most \(\ell H_v\).
+For a chosen \(z_b\) with \(z_b^2=\Norm(x_b)\), the element
+\(q_bz_b\) is integral: its square is the norm of the integral
+element \(q_bx_b\).  At every embedding its absolute value is at
+most \(\max_\tau|\tau(q_bx_b)|\).  Thus the same denominator
+works for
+\(c_b=\Tr(x_b)+2z_b\), and the \emph{pre-reset} bound is
+\[
+ \mathsf H(c_b;q_b)\le\ell H_v+2.
+\]
+This bound concerns all conjugates and an integral denominator; it is
+not a recurrence for the absolute Weil height.
+
+For a nonsquare \(c\) in the lower floor, the full reduced basis
+returned for \(M=F_{t-1}(\sqrt c)\) contains a \(w\) not fixed by
+\(\rho\): otherwise its rational span would lie in \(F_{t-1}\).
+Since \(w-\rho(w)\) is a nonzero lower-field multiple of
+\(\sqrt c\), the replacement
+\(c^{\rm new}=(w-\rho(w))^2\) has the same square class as \(c\).
+It is integral, belongs to the lower floor, and satisfies
+\[
+ \max_\tau|\tau(c^{\rm new})|
+       \le4\left(\max_\sigma|\sigma(w)|\right)^2.
+\]
+By Lemma~\ref{lem:reset} and its discriminant estimate, there is an
+absolute constant \(C\) such that every representative passed to
+the second child, including the shortened tower radicand, has the
+\emph{post-reset} bound
+\[
+ q_{c^{\rm new}}=1,\qquad
+ \mathsf H(c^{\rm new};1)\le
+ H_*:=C\bigl(d^2\log_2(d+1)+d\log_2(2R_0)\bigr).
+\]
+The square case is replaced by \(1\), which satisfies the same
+bound.  Thus, with \(H_0\) a bound for the input elements and the
+fixed tower radicands, the recursion obeys
+\[
+ H_{\text{norm child}}\le2H_v,\qquad
+ H_{\text{Hilbert--90, before reset}}\le\ell H_v+2,\qquad
+ H_{\text{second child}}\le H_*.
+\]
+A chain of \(k\) norm calls multiplies its starting bound by at most
+\(2^k\le d\).  Every other recursive edge enters a reset list.
+Consequently every node has
+\[
+ H_v\le d\max(H_0,H_*),\qquad
+ \ell\le s+\log_2d,
+\]
+and every representative before a reset has a polynomial bound as
+well.  Applying Lemma~\ref{lem:coordinates} to the integral numerator
+\(q_xx\) in the retained presentation of its floor converts these
+bounds into polynomial bounds for the stored rational coordinates.
+
+The support integer is unchanged throughout the tree.  Norms preserve
+even valuations outside \(R_0\).  The Hilbert--90 identity gives
+\(c_b\) the same square class as \(x_b\) after extension to
+\(F_t\); since \(F_t/F_{t-1}\) is unramified outside \(R_0\),
+its valuations there are even already in \(F_{t-1}\).  The fixed
+tower radicand has even valuations there for the same reason.
+As \(2\mid R_0\), adjoining any of these square roots is unramified
+outside \(R_0\), so each use of the reset lemma is justified with
+this one support integer.  There are at most \(2d-1\) recursive
+nodes.  Factoring the quadratic root-finding polynomials, constructing
+the shortening fields, and returning their representatives to the
+fixed floor coordinates therefore have total deterministic polynomial
+bit cost in \(d,s,I\).
+
+\section{Relative abelian reconstruction over a normal base}\label{sec:rel}
+
+The supplied base presentation is charged to the input: \(b_E\)
+includes its defining polynomial, distinguished complex embedding, and
+coordinate data.  The proof below computes complete marked Kummer
+relations and compatible lifts independently of the common arithmetic
+engine.
+
+\subsection{Higher-power relations from square-class descent}
+
+\begin{lemma}[Higher-power relation lattice]\label{rr:powerrelations}
+Let \(M/\Q\) be an explicitly presented \(2\)-extension with an explicit quadratic tower, and suppose \(\mu_e\subset M\), where \(e\) is a power of two. For \(a_1,\ldots,a_s\in M^\times\), the lattice
+\[
+\Lambda_e=\{v\in\Z^s:a_1^{v_1}\cdots a_s^{v_s}\in M^{\times e}\}
+\]
+can be computed in deterministic time polynomial in \([M:\Q],e,s\), and the input bit lengths. A Hermite-normal-form basis can be chosen with entries of absolute value at most \(e\).
+\end{lemma}
+\begin{proof}
+Put \(\Lambda^{(k)}=\{v:a^v\in M^{\times2^k}\}\), starting with \(\Lambda^{(0)}=\Z^s\). Suppose \(v_1,\ldots,v_s\) is a Hermite basis for \(\Lambda^{(k)}\). Factor \(T^{2^k}-a^{v_\ell}\) over \(M\) to obtain \(z_\ell\in M\) with \(z_\ell^{2^k}=a^{v_\ell}\). For \(2^k<e\), the inclusion \(\mu_{2^k}\subset M^{\times2}\) makes the square class of \(z_\ell\) independent of its choice. Consequently
+\[
+\sum_\ell c_\ell v_\ell\in\Lambda^{(k+1)}
+\quad\Longleftrightarrow\quad
+\prod_\ell z_\ell^{c_\ell}\in M^{\times2}.
+\]
+Compute this binary relation space by Proposition~\ref{prop:sqtower}. Its inverse image in \(\Z^s\) is generated by integer lifts of a binary kernel basis together with \(2\Z^s\). Map those generators through the basis of \(\Lambda^{(k)}\) and take Hermite normal form to obtain \(\Lambda^{(k+1)}\).
+
+There are \(\log_2e\) rounds. Since \(2^k\Z^s\subseteq\Lambda^{(k)}\), the diagonal entries of a reduced Hermite basis divide \(2^k\), and the reduced off-diagonal entries are smaller than the appropriate diagonal entries. Thus all entries are bounded by \(2^k\le e\). Each radicand is recomputed from the original \(a_j\), so its height is polynomially bounded. The root-finding polynomials have degree at most \(e\), and Proposition~\ref{prop:sqtower}, including its height and coordinate bounds, supplies the required uniform bit cost.
+\end{proof}
+
+\subsection{Exact reconstruction over an abelian relative kernel}
+
+\begin{theorem}[Normal-base relative abelian \(2\)-group reconstruction]\label{thm:relab}
+Let \(f\in\Z[X]\) be squarefree of degree \(n\), with splitting field \(K\), under the promise that \(G=\Gal(K/\Q)\) is a finite \(2\)-group. Suppose an explicit normal subfield \(E\subset K\) of degree \(D\) and presentation length \(b_E\) is supplied, and that \(R=\Gal(K/E)\) is abelian. Then generators of the exact permutation group on the certified complex root labels of \(f\) can be computed deterministically in
+\[
+\poly(n,h_f,D,b_E)
+\]
+bit operations. The relative exponent is unrestricted, and the algorithm does not construct the full splitting field.
+\end{theorem}
+\begin{proof}
+For \(n\le1\) the result is immediate. Otherwise set
+\[
+e=2^{\lfloor\log_2n\rfloor},\qquad M=E(\zeta_e),\qquad N=KM.
+\]
+Every element of a permutation \(2\)-group on \(n\) letters has order dividing \(e\), so \(\exp(R)\mid e\). The field \(M/\Q\) is a normal \(2\)-extension of degree at most \(D\varphi(e)\le De\). Construct it by factoring the cyclotomic polynomial over \(E\), retaining the distinguished complex embedding. This uses the actual compositum and does not assume \(E\cap\Q(\zeta_e)=\Q\). Its explicitly computable Galois group supplies a quadratic tower by fixed-field descent.
+
+\emph{Local fields and eigenvectors.}
+Factor \(f\) over \(M\). For each irreducible factor, choose a marked root \(\alpha_i\) and form \(F_i=M(\alpha_i)\). Because \(\Gal(N/M)\) is a subgroup of the abelian group \(R\), each stabilizer is normal. Therefore \(F_i/M\) is Galois and abelian, with degree at most \(n\). All automorphisms of \(F_i/M\) are obtained by factoring in an explicit field of absolute degree at most \(Den\).
+
+Choose characters generating \(\Gal(F_i/M)^*\). For each character \(\chi\), Fourier projection on the powers of \(\alpha_i\) gives a nonzero vector
+\[
+w_\chi=\sum_{g\in\Gal(F_i/M)}\chi(g)^{-1}g(\alpha_i^j),
+\qquad 0\le j<[F_i:M],
+\]
+with \(g(w_\chi)=\chi(g)w_\chi\). A nonzero projection exists because these powers span the field. The vectors for generating characters generate \(F_i\) over \(M\). List all of them as \(w_1,\ldots,w_s\), and put \(a_j=w_j^e\in M^\times\). Then
+\[
+N=M(w_1,\ldots,w_s),\qquad w_j^e=a_j.
+\]
+The list length, explicit field degrees, and heights are polynomial in the input parameters.
+
+\emph{Relations with their marked constants.}
+Apply Lemma~\ref{rr:powerrelations} to compute \(\Lambda_e\). For each Hermite basis vector \(v\), the actual marked product
+\[
+\gamma_v=\prod_j w_j^{v_j}
+\]
+belongs to \(M\): its \(e\)-th power is an \(e\)-th power in \(M\), and \(\mu_e\subset M\). Factor \(T^e-a^v\) over \(M\) and match the marked complex product to obtain \(\gamma_v\) exactly. The required precision is polynomial. The possible answers are \(e\) elements of the small explicit field \(M\), with polynomial height; the factors \(w_j\) individually have polynomial degree and height; and the exponents in \(v\) are bounded by \(e\). No separation bound in the full compositum \(N\) is used.
+
+Kummer duality~\cite[Theorem~5.29 and Remark~5.31]{milneFT} gives
+\[
+\Gal(N/M)\simeq
+\Lambda_e^\perp=
+\{z\in(\Z/e\Z)^s:v\cdot z=0\pmod e\text{ for all }v\in\Lambda_e\},
+\]
+where \(z\) acts by \(w_j\mapsto\zeta_e^{z_j}w_j\). Compute generators by Smith normal form. The binomial relations give the complete marked presentation, as follows. Extend \(\gamma_v\) multiplicatively from a lattice basis and form
+\[
+ \mathcal R=M[X_1^{\pm1},\ldots,X_s^{\pm1}]
+    /(X^v-\gamma_v:v\in\Lambda_e).
+\]
+The basis relations generate this ideal because all variables and all \(\gamma_v\) are invertible. Representatives of \(\Z^s/\Lambda_e\) span \(\mathcal R\), so its dimension is at most \([\Z^s:\Lambda_e]\). Evaluation at the marked \(w_j\)'s is a surjection \(\mathcal R\to N\); Kummer duality gives \([N:M]=[\Z^s:\Lambda_e]\). The map is therefore an isomorphism. Hence preserving the basis relations preserves every dependency, including intersections of local fields. This argument proves completeness without constructing the potentially exponential-dimensional algebra \(\mathcal R\).
+
+\emph{Lifts of absolute base automorphisms.}
+Compute \(T=\Gal(M/\Q)\), whose order is at most \(De\). For each member of a generating list, or each \(\tau\in T\), choose arbitrary local isomorphisms \(F_i\to F_{\tau i}\) extending \(\tau\). These are obtained by factoring the transported defining polynomial in the explicit target field; the fields need not individually be normal over \(\Q\). Let \(w_j'\) be the corresponding transported eigenvectors. Then \((w_j')^e=\tau(a_j)\), but the local maps need not yet be compatible.
+
+For every relation basis vector \(v\), the product \(\prod_j(w_j')^{v_j}\) lies in \(M\), because its \(e\)-th power is \(\tau(a^v)\in M^{\times e}\). Compute this product by root factoring and marked matching as above. Hence
+\[
+\delta_{\tau,v}=
+\frac{\tau(\gamma_v)}{\prod_j(w_j')^{v_j}}\in\mu_e.
+\]
+Find its exponent by checking the at most \(e\) powers of \(\zeta_e\), and solve
+\begin{equation}\label{rr:phase}
+ v\cdot z=\log_{\zeta_e}(\delta_{\tau,v})\pmod e
+ \qquad(v\text{ in the relation basis}).
+\end{equation}
+The system is consistent: normality of \(N/\Q\) ensures an extension of \(\tau\), and its images of the \(w_j\)'s differ from the arbitrary \(w_j'\)'s by root-of-unity phases. A solution gives corrected images
+\[
+w_j\longmapsto\zeta_e^{z_j}w_j'
+\]
+respecting every marked relation. They therefore define a genuine automorphism of \(N\) extending \(\tau\). No complement is assumed or chosen in the extension of Galois groups.
+
+\emph{Original root labels and complexity.}
+The kernel phase generators and the corrected base lifts generate \(\Gal(N/\Q)\). Restrict them to \(K\). On each \(F_i\), the generating eigenvectors determine the map uniquely. If \(t_i:F_i\to F_{\tau i}\) is the chosen semilinear transport, enumerate the at most \(n\) target automorphisms \(a\in\Gal(F_{\tau i}/M)\) and choose the one satisfying \(a(w_j')=\zeta_e^{z_j}w_j'\) for every local generating eigenvector. Then \(a\circ t_i\) is the required local map; for a kernel phase generator take \(\tau=1\) and \(t_i=1\). Compute the images of the original roots under these maps. Certified complex matching identifies the corresponding permutations. Restriction \(\Gal(N/\Q)\to\Gal(K/\Q)\) is surjective, so these permutations generate exactly \(G\).
+
+Every explicit field has degree at most \(Den\). There are polynomially many local vectors, relation computations, and congruences. Relation exponents are bounded by \(e\le n\); heights and coordinate lengths are controlled by Proposition~\ref{prop:sqtower} and the field-presentation bounds. All base data are charged through \(b_E\). The total bit cost is \(\poly(n,h_f,D,b_E)\).
+\end{proof}
+
+\paragraph{Relative-abelian procedure.}
+Construct the actual \(M=E(\zeta_e)\), factor into small abelian root fields, and find generating eigenvectors. Compute the complete marked relation lattice. Solve its annihilator for kernel generators and its transported affine phase equations for base lifts. On each target field select the automorphism realizing the corrected phases, then restrict to the original root labels. This procedure uses no complement in the extension of Galois groups.
+
+\section{Relative reconstruction with central commutators}
+\label{ca:section}
+
+The relative-abelian algorithm also provides the first quotient for
+a nonabelian relative kernel whose commutators with the full group
+are central.  The arithmetic reconstruction is exactly
+Proposition~\ref{ar:recovery}; the new field-theoretic step is a
+bound for taking the small relative fields normal over \(\mathbb Q\).
+
+\begin{theorem}[Central relative commutators]
+\label{ca:theorem}
+Let \(f\in\mathbb Z[X]\) be squarefree of degree \(n\) and
+coefficient bit height \(h\), with splitting field \(K\) and finite
+\(2\)-group \(G=\operatorname{Gal}(K/\mathbb Q)\).  Suppose a
+normal subfield \(E\subseteq K\), of degree \(D\) and input length
+\(b_E\), is supplied in the input model of Theorem~\ref{thm:relab}.
+Put \(R=\operatorname{Gal}(K/E)\), and assume
+\begin{equation}\label{ca:hypothesis}
+ [G,R]\subseteq Z(G).
+\end{equation}
+Then generators of \(G\) on the certified complex root labels of
+\(f\) can be computed deterministically in
+\(\operatorname{poly}(n,h,D,b_E)\) bit operations.  Writing
+\(S=\operatorname{Gal}(E/\mathbb Q)\) and \(a=|S/S'|\), the
+construction uses a normal local cover with
+\[
+ [M_i:\mathbb Q]\le Da n^2\le D^2n^2.
+\]
+\end{theorem}
+
+The hypothesis already implies that \(R\) has class at most two,
+since \(R'\subseteq[G,R]\subseteq Z(G)\).  It does not require
+\([G,R]\subseteq R'\), or a trivial action on \(R/R'\).
+Example~\ref{ca:example} has a nonabelian \(R\), absolute class
+three, and \([G,R]\not\subseteq R'\).  An abelian relative kernel
+with noncentral commutators remains covered separately by
+Theorem~\ref{thm:relab}.
+
+\subsection{The normal-core pairing and a small absolute cover}
+
+\begin{lemma}[A normal-core bound through the base abelianization]
+\label{ca:core}
+Assume \eqref{ca:hypothesis}, and put \(C_0=[G,R]\).
+If \(N\triangleleft R\) and \(C_0/(N\cap C_0)\) is cyclic, then
+\[
+ [N:\operatorname{core}_G(N)]\le |(G/R)^{\mathrm{ab}}|=a.
+\]
+\end{lemma}
+\begin{proof}
+Set \(C_N=C_0/(N\cap C_0)\).  The map
+\[
+ \beta:N\longrightarrow\operatorname{Hom}(G/R,C_N),\qquad
+ \beta(x)(gR)=[x,g]\pmod{N\cap C_0}
+\]
+is well-defined: replacing \(g\) by an element of its \(R\)-coset
+adds a commutator in \([N,R]\subseteq N\cap C_0\).  Centrality of
+\(C_0\) makes both \(\beta\) and each \(\beta(x)\) homomorphisms.
+Its kernel consists precisely of those \(x\in N\) whose every
+\(G\)-conjugate remains in \(N\), namely
+\(\operatorname{core}_G(N)\).  For cyclic \(C_N\), the invariant
+factors of \((G/R)^{\mathrm{ab}}\) give
+\[
+ |\operatorname{Hom}(G/R,C_N)|
+ \le |(G/R)^{\mathrm{ab}}|=a.
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{ca:theorem}]
+Apply Proposition~\ref{prop:closures} over \(E\), before closing
+its list under base conjugates.  It supplies fields
+\(L_i=K^{N_i}\) normal over \(E\), of relative degree at most
+\(n^2\), and with compositum \(K\).  Its central-character output
+gives cyclic \(Z(R)/(N_i\cap Z(R))\).  Because
+\(C_0\subseteq R\cap Z(G)\subseteq Z(R)\), the quotient
+\(C_0/(N_i\cap C_0)\) is cyclic as well.
+
+Let \(M_i\) be the normal closure of \(L_i/\mathbb Q\).
+Lemma~\ref{ca:core} gives
+\begin{equation}\label{ca:degree}
+ M_i=K^{\operatorname{core}_G(N_i)},\qquad
+ [M_i:\mathbb Q]
+ =D[R:N_i][N_i:\operatorname{core}_G(N_i)]
+ \le Da n^2.
+\end{equation}
+Construct these fields by adjoining conjugates through deterministic
+polynomial factorization, retaining exact inclusions and compatible
+complex marks.  Their compositum is still \(K\).  All intermediate
+fields lie in \(K\), so the discriminant
+support of the monic integral input model is valid for every height
+reset.  Lemmas~\ref{lem:reset} and~\ref{lem:coordinates} keep these
+constructions polynomial in the stated parameters.  The explicit
+group of \(E/\mathbb Q\) also computes \(a\) by standard group
+operations.  If no nontrivial local field is needed, \(K=E\), and
+the computed automorphisms of \(E\) already solve the problem.
+
+Set
+\[
+ \Gamma_i=\operatorname{Gal}(M_i/\mathbb Q),\qquad
+ P_i=\operatorname{Gal}(M_i/E),\qquad
+ Z_i=[\Gamma_i,P_i].
+\]
+These are explicit groups of polynomial order.  The subgroup \(Z_i\)
+is the image of \(C_0\), so
+\begin{equation}\label{ca:local}
+ P_i'\subseteq Z_i=[\Gamma_i,P_i]
+       \subseteq P_i\cap Z(\Gamma_i).
+\end{equation}
+It is cyclic: \(\operatorname{core}_G(N_i)\cap C_0=N_i\cap C_0\)
+because \(C_0\) is central in \(G\).  Only centrality is needed
+by the arithmetic engine; cyclicity has supplied the normal-core
+degree bound.
+
+\emph{The independently computed first quotient.}
+Let \(F_i=M_i^{Z_i}\).  Each \(F_i\) is normal over \(\mathbb Q\)
+and contains \(E\).  Its relative group \(P_i/Z_i\) is abelian
+by \eqref{ca:local}, so their compositum \(K_A\) is abelian over
+\(E\).  Form the squarefree product of the absolute minimal
+polynomials of marked primitive elements of the \(F_i\).  Its
+degree and coefficient length are polynomial.  Apply
+Theorem~\ref{thm:relab} over the same supplied base, retaining the
+local quotient labels, to compute
+\[
+ A=\operatorname{im}\left(G\longrightarrow
+                         \prod_i\Gamma_i/Z_i\right).
+\]
+The action on each marked primitive element identifies its unique
+local quotient automorphism, including when some defining polynomials
+coincide.  This application uses only the independent marked-Kummer
+proof of the relative-abelian theorem.  It does not call the present
+theorem or assume the desired first quotient.
+
+\emph{One coherent arithmetic reconstruction.}
+Use Proposition~\ref{ar:recovery} with this \(A\), the cover
+\((M_i)\), and \(Z_i=[\Gamma_i,P_i]\).  Condition
+\eqref{ar:local-condition} is exactly \eqref{ca:local}.  Take
+\(e=2^{\lfloor\log_2 n\rfloor}\): every \(\Gamma_i\) is a
+quotient of the original permutation group, so its exponent divides
+\(e\), even though its auxiliary regular action can have larger
+degree.  The common base algebra has dimension at most \(De\),
+and each local tensor algebra has dimension at most \(Da n^2e\).
+All input presentations, maps, and group generators have polynomial
+bit length.  The proposition's fixed-layer precision and height
+bounds therefore give polynomial bit complexity here.  The output
+is the actual compatible subgroup \(G\) of the local product.
+
+\emph{Original root labels, including base-moving generators.}
+For a recovered generator \(g\), compute its restriction \(\tau\)
+to \(E\).  In an original relative root field \(E(\alpha)\), the
+retained subfield generators have expressions
+\(\beta_j=F_j(\alpha)\), with \(F_j\in E[X]\), and generate
+that field over \(E\).  Compute their images in their assigned
+explicit local fields.  Among the marked roots \(\gamma\) of the
+\(\tau\)-transported relative factor, choose the one satisfying
+\[
+ (\tau(F_j)(\gamma))_j=(g(\beta_j))_j.
+\]
+Actual compatibility of \(g\) gives existence.  Equality of these
+tuples, together with the prescribed action on \(E\), determines
+a map on \(E(\alpha)\); its generating property gives uniqueness.
+Certified complex matching uses polynomial separation precision.
+Thus coefficients from \(E\) are transported explicitly whenever
+the base moves, without a large compositum basis.  This proves the
+labelled reconstruction and the theorem.
+\end{proof}
+
+\paragraph{Boundary of the hypothesis.}
+The theorem uses centrality of \([G,R]\), not merely centrality of
+\(R'\) inside \(R\).  Without it the normal-core pairing need not
+take values in a fixed central cyclic quotient, and the event coset
+need not remain constant on a relative embedding fiber.  The
+invariant-extension obstruction in Appendix~\ref{sec:limitations}
+is covered by the present theorem through its absolute normal cover
+and fixed central excess kernel; no invariant extension of the
+obstructed character is required.  Arbitrary relative class-two
+kernels remain outside the conclusion.
+
+\begin{example}[A degree-twelve polynomial with central relative commutators]
+\label{ca:example}
+The squarefree polynomial
+\[
+ f_{12}(X)=(X^8+2)(X^4-8X^2+11)
+\]
+has a splitting field satisfying Theorem~\ref{ca:theorem} over
+\(E=\mathbb Q(\zeta_8)\), with
+\[
+ |G|=128,\quad |R|=32,\quad
+ R\text{ nonabelian},\quad
+ [G,R]\subseteq Z(G),\quad [G,R]\not\subseteq R'.
+\]
+Its absolute group has class three, so the absolute class-two and
+relative-abelian theorems do not already cover this input promise.
+
+Let \(K_1\) split \(X^8+2\), and choose
+\(\alpha^4=\zeta_8-\zeta_8^{-1}=i\sqrt2\).  This element is
+not a square in \(E\): its norm to \(\mathbb Q(i)\) is \(2\),
+which is not a square there.  Since \(E\) contains \(\mu_4\),
+adjoining its fourth root has degree four, and \([K_1:E]=4\).
+The sixteen automorphisms are
+\[
+ (k,u):\quad \alpha\mapsto\zeta_8^k\alpha,\quad
+ \zeta_8\mapsto\zeta_8^u,
+\]
+where \(u\in\{1,3,5,7\}\), with \(k\) even for \(u=1,3\)
+and odd for \(u=5,7\).  Composition is
+\((k,u)(\ell,v)=(k+u\ell,uv)\) modulo eight.
+The generators \(r=(1,5)\), \(t=(0,3)\) satisfy
+\(r^8=t^2=1\), \(trt=r^{-1}\).  Thus the group is \(D_{16}\),
+its center is \(\langle r^4\rangle\), and
+\(\operatorname{Gal}(K_1/E)=\langle r^2\rangle\simeq C_4\).
+Here and below subscripts on dihedral groups denote their orders.
+
+Let \(K_2\) split \(X^4-8X^2+11\), with roots
+\(\pm\beta_+,\pm\beta_-\), where
+\(\beta_\pm^2=4\pm\sqrt5\).  Their two radicands are independent
+square classes over \(\mathbb Q(\sqrt5)\): each has nonsquare
+rational norm \(11\), and their product \(11\) is also nonsquare
+in that quadratic field.  Hence \([K_2:\mathbb Q]=8\) and its
+group is \(D_8\), with central involution \(z\) negating both
+\(\beta_+\) and \(\beta_-\).  Its quadratic subfields are
+\(\mathbb Q(\sqrt5),\mathbb Q(\sqrt{11}),\mathbb Q(\sqrt{55})\).
+Those of \(K_1\) are
+\(\mathbb Q(i),\mathbb Q(\sqrt2),\mathbb Q(\sqrt{-2})\).
+Thus \(K_1\cap K_2=\mathbb Q\): any nontrivial common normal
+\(2\)-extension would have a common quadratic subfield.
+
+The roots of \(f_{12}\) are the disjoint union of the roots of
+these two factors and generate \(K_1K_2\).  Therefore
+\[
+ G=D_{16}\times D_8,\qquad
+ R=\langle r^2\rangle\times D_8,
+\]
+\[
+ R'=1\times\langle z\rangle,
+ \qquad [G,R]=\langle r^4\rangle\times\langle z\rangle
+                  \subseteq Z(G).
+\]
+These formulas prove all the assertions, including strict failure
+of \([G,R]\subseteq R'\).  The relative group has class two and
+the absolute group has class three.
+
+At the level of group promises, taking direct products with further
+dihedral groups of order eight preserves the index-four base and
+\eqref{ca:hypothesis}.  A faithful permutation degree grows linearly
+while the order grows exponentially.  The theorem is therefore not
+confined to groups of polynomially bounded order.  Appendix~\ref{sec:secondary-example}
+retains an irreducible degree-sixteen central-product example over
+the same base.
+\end{example}
+
+\section{Precisely defined conjugate-pair product tests}\label{sec:folded}
+
+The statements in this section concern a product-square query. They do not assert reconstruction of the splitting field generated by the square roots of all individual third-layer elements. This distinction is part of the problem specification.
+
+\subsection{Input family and exact identity}
+
+Let \(b\ge1\). For \(1\le t\le b\), let \(\alpha_t\in\Q^\times\) be nonsquare, put \(F_t=\Q(\sqrt{\alpha_t})\), and let superscripts \(+,-\) denote the two conjugates in \(F_t\). Supply
+\[
+ b_t^\pm,\ t_t^\pm,\ s_t^\pm\in F_t,
+ \qquad
+ a_t^\pm=(t_t^\pm)^2-b_t^\pm(s_t^\pm)^2,
+\]
+with \(b_t^\pm,a_t^\pm\ne0\). Coordinates are rational numbers given in binary. Let \(q_0,u\in\Q^\times\) be supplied and verify, in the degree-two fields, the norm identities
+\[
+ a_t^+a_t^-=u,
+ \qquad
+ b_t^+b_t^-=q_t.
+\]
+In the \emph{constant-norm family}, \(q_t=q_0\). In the \emph{shifted-norm family}, \(q_t=q_0\alpha_{t+1}\), with indices interpreted cyclically. These identities are part of the input hypotheses.
+
+Define the normal second-layer field
+\[
+ K_2=\Q\bigl(\sqrt{\alpha_t},\sqrt{b_t^+},\sqrt{b_t^-},
+                    \sqrt{a_t^+},\sqrt{a_t^-}:1\le t\le b\bigr)
+\]
+inside the marked algebraic closure. Retain the supplied signs of the two radicals and put
+\(\beta_t=\sqrt{b_t^+}\sqrt{b_t^-}\), so \(\beta_t^2=q_t\). Its sign is part of the marked query and is not silently changed. Set
+\[
+ x_t^\pm=t_t^\pm+s_t^\pm\sqrt{b_t^\pm},\qquad
+ Y_t=x_t^+x_t^-,\qquad
+ c_t=t_t^+t_t^-,\quad d_t=s_t^+s_t^-.
+\]
+The numbers \(c_t,d_t\) are rational. The nonzero \(a_t^\pm\) ensure \(x_t^\pm\ne0\). For a supplied subset \(T\subseteq\{1,\ldots,b\}\), the query is
+\begin{equation}\label{eq:product-query}
+                 \prod_{t\in T}Y_t\ \in\ K_2^{\times2}\ ?
+\end{equation}
+
+\begin{lemma}[Nondegenerate folding]\label{lem:fold-fixed}
+Choose \(w_t\in\{\sqrt u,-\sqrt u\}\) such that
+\(D_t=2(c_t+d_t\beta_t+w_t)\ne0\). Such a sign exists. Then
+\[
+             Y_t=\frac{(Y_t+w_t)^2}{D_t},
+       \qquad [Y_t]=[D_t]\quad\hbox{in }K_2^\times/K_2^{\times2}.
+\]
+\end{lemma}
+\begin{proof}
+Set
+\(\overline Y_t=(t_t^+-s_t^+\sqrt{b_t^+})(t_t^--s_t^-\sqrt{b_t^-})\).
+Direct multiplication gives
+\(Y_t\overline Y_t=a_t^+a_t^-=u\) and
+\(Y_t+\overline Y_t=2(c_t+d_t\beta_t)\).
+Consequently
+\((Y_t+w_t)^2=Y_tD_t\).
+Both possible values of \(D_t\) cannot vanish, since their difference is \(4\sqrt u\ne0\). For a nonzero \(D_t\), the same identity and \(Y_t\ne0\) show \(Y_t+w_t\ne0\). Dividing gives the formula. This proof does not require the simultaneous sign change to define a nontrivial automorphism in a degenerate specialization.
+\end{proof}
+
+\subsection{A degree-four algorithm for the constant-norm product query}
+
+\begin{theorem}[Constant-norm product-square test]\label{thm:ultimate-fixed}
+For the explicit constant-norm input above, query~\eqref{eq:product-query} can be decided deterministically in polynomial time in its binary input length. This conclusion uses the square-class tower algorithm and does not use the unresolved general relative class-two reconstruction claim.
+\end{theorem}
+\begin{proof}
+Put \(E_1=\Q(\sqrt{q_0},\sqrt u)\), whose degree is at most four. It is contained in \(K_2\) by the specified norm identities. Factor its degree-at-most-four presentation to remove any redundant quadratic steps.
+
+For each \(t\), choose signs \(r_t=\pm\sqrt{q_0}\) and \(v_t=\pm\sqrt u\) so that
+\[
+ B_t=b_t^++b_t^-+2r_t\ne0,
+ \qquad
+ A_t=a_t^++a_t^-+2v_t\ne0.
+\]
+These quantities belong to \(E_1\), and a nonzero sign is found by an exact equality test. The identities
+\[
+ (b_t^++r_t)^2=b_t^+ B_t,
+ \qquad
+ (a_t^++v_t)^2=a_t^+ A_t
+\]
+give both containments in
+\begin{equation}\label{eq:k2-multiquadratic}
+ K_2=E_1\bigl(\sqrt{\alpha_t},\sqrt{B_t},\sqrt{A_t}:1\le t\le b\bigr).
+\end{equation}
+For example, \(b_t^+\) belongs to \(E_1(\sqrt{\alpha_t})\), and
+\(\sqrt{b_t^+}=(b_t^++r_t)/\sqrt{B_t}\), with the sign selected by the marks. The other conjugate square root is recovered using its product \(\beta_t=\pm\sqrt{q_0}\). Conversely, \(\sqrt{B_t}=(b_t^++r_t)/\sqrt{b_t^+}\) belongs to \(K_2\). The same argument handles \(a_t^\pm\).
+
+By Lemma~\ref{lem:fold-fixed}, the query is equivalent to asking whether
+\(D_T=\prod_{t\in T}D_t\in E_1^\times\) becomes a square in the multiquadratic extension~\eqref{eq:k2-multiquadratic}. For a field of characteristic different from two, the kernel on square classes of adjoining \(\sqrt{r_1},\ldots,\sqrt{r_s}\) is exactly the span of \([r_1],\ldots,[r_s]\). This follows by choosing an independent sublist: the quadratic subfields of the resulting elementary abelian extension are generated by square roots of its nonempty products. Therefore the answer is yes exactly when
+\[
+ [D_T]\in\langle[\alpha_t],[B_t],[A_t]:1\le t\le b\rangle
+                  \subset E_1^\times/E_1^{\times2}.
+\]
+Apply Proposition~\ref{prop:sqtower} to the list consisting of the displayed generators and \(D_T\). There is a relation with final coordinate one exactly in the yes case. The base degree is at most four, list length is linear in \(b\), and all products and coordinates have polynomial bit length. This proves the asserted complexity without constructing \(K_2\).
+\end{proof}
+
+\subsection{The shifted-norm query with an explicit rank parameter}
+
+\begin{theorem}[Shifted-norm product-square test with a degree parameter]\label{thm:ring-fixed}
+For the explicit shifted-norm input, put
+\[
+ F=\Q(\sqrt{q_0},\sqrt u,\sqrt{\alpha_1},\ldots,\sqrt{\alpha_b}),
+ \qquad D_F=[F:\Q].
+\]
+Query~\eqref{eq:product-query} is decidable deterministically in time polynomial in \(D_F\) and the binary input length. If the square classes of the \(\alpha_t\) have rank \(r\), then \(D_F\le2^{r+2}\). In particular the algorithm is polynomial in input length on any family with \(r=O(\log\text{input length})\), with the constant in this rank bound fixed.
+\end{theorem}
+\begin{proof}
+The field \(F\) is contained in \(K_2\): \(\sqrt u\) is, up to sign, a product of the two marked \(a\)-radicals, and \(\sqrt{q_0}=\pm\beta_t/\sqrt{\alpha_{t+1}}\). Construct an independent quadratic tower for \(F\), using rational square-class relations, exact field factorization, and the height reset. Its construction has cost polynomial in its explicit degree and the input length.
+
+All \(b_t^\pm,a_t^\pm\) now belong to \(F\), so
+\[
+ K_2=F(\sqrt{b_t^+},\sqrt{b_t^-},\sqrt{a_t^+},\sqrt{a_t^-}:1\le t\le b)
+\]
+is elementary abelian over \(F\). Each \(D_t\) also belongs to \(F\), since
+\(\beta_t=\pm\sqrt{q_0}\sqrt{\alpha_{t+1}}\), with the marked sign retained. Apply the same square-class span test to
+\((b_t^\pm,a_t^\pm)_t\) and \(D_T\), now over the explicit tower \(F\).
+The rank bound follows from the degree of a multiquadratic extension.
+\end{proof}
+
+\begin{remark}[Scope of the product-square applications]
+Neither theorem asserts that the field generated by \(\sqrt{Y_t}\) contains every \(\sqrt{x_t^+}\) and \(\sqrt{x_t^-}\). Full labelled reconstruction of their splitting field remains a different task. An exhibited index-two class-two subgroup supplies a degree-at-most-two normal base. This structural fact gives a polynomial reconstruction consequence here only if the kernel is abelian or satisfies the central-commutator hypothesis; a general nonabelian relative kernel still requires a different evaluator.
+\end{remark}
+
+\section{A normal class-two base: structural bound and construction}\label{sec:structural}
+
+\begin{proposition}[Normal class-two base with an explicit degree bound]\label{prop:normal-base}
+Let \(f=\prod_j f_j\) be squarefree, with irreducible factor degrees \(n_j\), total degree \(n\), and a finite \(2\)-group as Galois group. There is a normal subfield \(E\subset K\) such that
+\[
+ D=[E:\Q]\le\prod_{n_j\ge8}2^{n_j/4-1}\le2^{n/4},
+ \qquad \Gal(K/E)\text{ has class at most two}.
+\]
+The field can be constructed deterministically in time polynomial in \(n,h_f,D\). This proposition does not imply reconstruction of \(\Gal(K/\Q)\) in that same bound.
+\end{proposition}
+\begin{proof}
+Each \(n_j\) is a power of two. In a root field of degree \(n_j\ge8\), compute two successive fixed fields of involutions, reducing the degree to \(n_j/4\). Such involutions exist: if the point stabilizer \(J\) is proper in a finite \(2\)-group, the normalizer condition gives \(N(J)/J\ne1\), and this quotient is the explicitly computable automorphism group of the root field. An element of order two gives the desired fixed field. Repeating once gives a subfield \(M_j\) whose associated block system has blocks of size four.
+
+Let \(E_j\) be the normal closure of \(M_j/\Q\). Its group is a \(2\)-subgroup of \(S_{n_j/4}\), so
+\[
+ [E_j:\Q]\le2^{v_2((n_j/4)!)}=2^{n_j/4-1}.
+\]
+The equality uses that \(n_j/4\) is a power of two. Put \(E=\prod_j E_j\), taking \(E_j=\Q\) for \(n_j\le4\). The kernel of the action on all size-four block systems embeds in a product of \(2\)-subgroups of \(S_4\), together with the actions on the small original orbits. A Sylow \(2\)-subgroup of \(S_4\) is dihedral of order eight and class two. Subgroups and products preserve the class bound. This proves the group assertion and the displayed degree inequality.
+
+Construct the normal closures and their compositum by adjoining marked conjugates and factoring over the successive explicit fields. Every intermediate field lies in \(E\), so its degree is at most the actual \(D\). Use Lemma~\ref{lem:reset} with the ramification support of the input root fields to keep presentations short. There are polynomially many conjugates to adjoin and each step has cost polynomial in \(n,h_f,D\). This proves the construction bound. Applying it to compute the base leaves the arbitrary relative class-two evaluator discussed in Appendix~\ref{sec:limitations} to be supplied before a polynomial-in-\(D\) full reconstruction conclusion would follow.
+\end{proof}
+
+The same distinction applies to a separately exhibited index-two class-two subgroup: its fixed field is a quadratic normal base, but finding that subgroup or fixed field from an unstructured polynomial requires an algorithm. An abstract subgroup description alone does not provide the needed marked field input.
+
+
+\section{Implementation and verification scope}\label{sec:checks}
+
+The companion package contains nine specialized reconstructions from
+dense integer coefficients.  Each returns exact root permutations and
+certified complex labels.  The constructors receive no target group,
+generators, or group order.  The class-three constructors use explicit
+degree-128 carriers; the two degree-52 quartic-family examples avoid
+listing groups of orders \(2^{25}\) and \(2^{26}\).
+
+Separate programs execute the delicate arithmetic components of the
+proof.  The first-quotient data supplied to a component test are stated
+explicitly; they are not treated as a general reconstruction algorithm.
+Appendix~\ref{app:checks} gives the constructions and exact validation
+details.  The following table distinguishes their roles.
+
+\begin{center}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.28\textwidth}
+                >{\raggedright\arraybackslash}p{0.63\textwidth}}
+\toprule
+Program family & Executed scope \\
+\midrule
+Polynomial-input examples & Quartic products, the octic field,
+the degree-twelve direct product, and the degree-sixteen central
+product; exact labelled actions and root disks. \\
+Quadratic-tower relations & Exact square relations and higher-power
+lattices on explicit towers, with exhaustive small-case comparisons. \\
+Absolute selectors & Characteristic-polynomial selectors, composite
+support refinement, trace precision, and persistent projectors in the
+documented exponent-four family. \\
+Relative arithmetic & Frobenius over a disconnected base tensor,
+componentwise eigenvectors, normalized traces, one common projector,
+and coefficient transport when the base moves. \\
+Height reset & Order approximation from an input polynomial, exact
+trace-form LLL, transition certificates, and square-class shortening
+when every shortening extension is totally real. \\
+Normal-core pairing & Sharp finite-group instances and a negative
+case detecting omission of the cyclic-target hypothesis. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The programs use explicit exceptions, so validation remains active
+with Python's \texttt{-O} option.  The package records normal and
+optimized outputs, source hashes, independent certificate checks,
+and deliberately incorrect variants.  Finite checks test the stated
+mechanisms; the general complexity conclusions rest on the proofs.
+The arithmetic programs do not form a full implementation of every promised
+input or a proof-assistant formalization. The separate structural Lean
+companion is described in Section~\ref{sec:lean-scope}.  In particular, the executed LLL
+path uses an exact positive trace form on totally real fields; the
+general complex Minkowski approximation remains a mathematical
+dependency of Lemma~\ref{lem:reset}.
+
+\section{Remaining question}\label{sec:remaining}
+
+For a general class-two relative kernel \(R\), the commutator
+subgroup \([G,R]\) need not be central in \(G\).  The normal-core
+pairing used in Theorem~\ref{ca:theorem} then need not take values in
+a fixed central cyclic quotient, and local event cosets need not be
+constant on a relative embedding fiber.  The invariant-extension
+obstruction in Appendix~\ref{sec:limitations} rules out the specific
+Frattini evaluator studied there, including discarding unavailable
+characters.  It does not rule out other algorithms.  The
+relative-abelian and central-commutator theorems cover distinct explicit
+promises, while the structural normal-base bound alone supplies neither
+promise.  A uniform reconstruction theorem for arbitrary relative
+class-two kernels, and consequently universal polynomial-time
+reconstruction, is not established here.
+
+\appendix
+
+\section{Limits of Frattini character evaluation}
+\label{sec:limitations}
+
+The positive relative theorems use explicit abelian or central-commutator
+promises.  This appendix retains the conditional Frattini reduction,
+its arithmetic obstruction, and the degree-dependent exact fallback.
+The obstruction concerns the stated evaluator, not the existence of
+some other algorithm for arbitrary relative class-two kernels.
+
+\subsection{What Frattini descent proves conditionally}
+
+\begin{proposition}[Conditional Frattini reconstruction]\label{rr:frattini}
+Let \(G\le W_0\) be finite \(2\)-groups in a polynomial-degree permutation action. Suppose an arithmetic routine, at every stage \(G\le W\le W_0\), returns rational square-class representatives for the restrictions to \(G\) of a basis of \(\Hom(W,\F_2)\), in polynomial time and with polynomial output length. Then \(G\) can be reconstructed using polynomially many such calls and deterministic polynomial-time group and integer arithmetic.
+\end{proposition}
+\begin{proof}
+Compute the binary relations among the returned rational square classes by coprime-base refinement, integer-square tests, and binary elimination. They give exactly the subspace \(U\) of characters of \(W\) vanishing on \(G\). Its common kernel is
+\[
+ W_{\rm next}=G\Phi(W),\qquad \Phi(W)=W^2[W,W].
+\]
+This is the double-annihilator statement in \(W/\Phi(W)\). A strict step decreases \([W:G]\) by at least a factor two. If \(G\Phi(W)=W\), Burnside's basis theorem implies \(G=W\). There are at most \(\log_2[W_0:G]\) strict steps and one terminal test. Strong generating sets, quotient characters, and common kernels are computed by the standard deterministic permutation-group routines~\cite{seress}.
+\end{proof}
+
+The hypothesis is an arithmetic hypothesis. A test supplied with every element of the target group can verify the abstract reduction but cannot verify that hypothesis.
+
+\subsection{A necessary character without an invariant central extension}
+
+\begin{proposition}[Failure of invariant-extension filtering]\label{rr:obstruction}
+There exist class-two local groups, a class-two relative kernel, and an index-two base action for which a necessary character vanishing on the target subgroup at an intermediate Frattini stage has no invariant extension to the product of the local derived subgroups. Consequently, evaluating only characters admitting such extensions does not give a correct general stopping rule.
+\end{proposition}
+\begin{proof}
+Let \(P=\operatorname{UT}_3(\Z/8\Z)\), represented by triples with multiplication
+\[
+(a,b,c)(a',b',c')=(a+a',b+b',c+c'+ab')\pmod8.
+\]
+Then \(|P|=512\) and \(P'=Z(P)=\langle z\rangle\simeq C_8\), with \(z=(0,0,1)\). Let \(t\) interchange the two copies of \(P\), and set
+\[
+H_0=\{(p,pz^d):p\in P,\ d\in\Z/8\Z\},\qquad
+R=\{(p,pz^{4b}):p\in P,\ b\in\F_2\},
+\]
+\[
+W_0=H_0\rtimes\langle t\rangle,\qquad
+G=R\rtimes\langle t\rangle.
+\]
+Here \(|W_0|=8192\), \(|G|=2048\), and \(H_0=RZ\) for \(Z=Z(P)^2\). In coordinates \((p,d)\) for \((p,pz^d)\), the swap acts as \((p,d)\mapsto(pz^d,-d)\).
+
+Any binary character of \(W_0\) vanishing on \(G\) is trivial on the diagonal \(P\) and on \(t\). Its remaining value depends on \(d\bmod2\). Thus the first exact Frattini cut is
+\[
+W_1=\{(p,pz^d)t^\epsilon:d\text{ even}\},\qquad |W_1|=4096.
+\]
+On \(W_1\), the character
+\[
+\widetilde\lambda((p,pz^d)t^\epsilon)=(-1)^{d/2}
+\]
+has kernel exactly \(G\). Its central restriction is defined only on
+\[
+M_1=H_1\cap Z=\{(z^a,z^b):a\equiv b\pmod2\},
+\qquad \lambda(z^a,z^b)=(-1)^{(b-a)/2}.
+\]
+Every character of \(Z\) is \(\eta_{u,v}(z^a,z^b)=\zeta_8^{ua+vb}\). The only extensions of \(\lambda\) are \((u,v)=(2,6)\) and \((6,2)\), neither invariant under the swap. Equivalently, invariance would force \(u=v\), triviality on the diagonal would force \(2u=0\pmod8\), and then \(\eta(1,z^2)=1\), contrary to \(\lambda(1,z^2)=-1\).
+
+Both projections \(R\to P\) are onto, with distinct order-two kernels and trivial intersection. The coset action of \(G\) on either kernel is faithful and transitive of degree 1024, with two regular relative \(P\)-orbits. The local cyclic centers admit faithful generating characters, so the small-closure construction does not exclude this configuration. The proposed invariant-extension filter finds no nonzero eligible vanishing character at \(W_1\), although \(G<W_1\).
+\end{proof}
+
+\begin{remark}[What this counterexample does and does not establish]
+Writing \(D_i=P_i'\) for the local derived subgroups in that descent, the restriction \(\lambda_i=\lambda|_{D_i}\) requires \(D_i\le H_k\), which need not hold after descent. Arbitrary extensions to \(Z\) can exist, but Proposition~\ref{rr:obstruction} rules out repairing the argument by assuming invariant extensions or simply omitting the nonextendable characters. Auxiliary characters of \(P_i/D_i\) are trivial on \(D_i\) and cannot repair the resulting failure of central cancellation. This is a counterexample to the proof construction and to that proposed repair, not a disproof of polynomial-time reconstruction by a different algorithm.
+\end{remark}
+
+\begin{remark}[Shorter cycles and formal indexing]\label{rr:cycles}
+Closure of a list of fields under \(S=\Gal(E/\Q)\) does not imply that every cycle of \(\sigma\in S\) has length \(\operatorname{ord}(\sigma)\). If a cycle has length \(\ell\) smaller than that order, its return map extends \(\sigma^\ell\) and need not fix \(E\). One can arrange the desired cycle lengths by using a free formal \(S\)-indexed family, retaining repeated copies of an equal subfield with distinct indices and the transported coefficient presentations. This costs a factor of at most \(D\), and permits a polynomial-degree auxiliary permutation action on local embeddings. Compatibility with the original root tuples must then be recovered separately. This representation correction does not resolve the character obstruction above.
+\end{remark}
+
+\subsection{An exact total fallback and the remaining problem}
+
+\begin{theorem}[Explicit splitting-field fallback]\label{rr:fallback}
+For any promised input of this paper, write \(A=[K:\Q]\). Exact labelled Galois generators can be computed unconditionally and deterministically in
+\[
+\poly(n,h_f,b_E,A)
+\]
+bit operations. For a \(2\)-group this is \(2^{O(n)}\poly(h_f,b_E)\). The bound does not imply polynomial time in \(n,h_f,D,b_E\) for a nonabelian relative kernel.
+\end{theorem}
+\begin{proof}
+Use the explicit splitting-field algorithm~\cite{landau}: factor \(f\) over the current field, adjoin a marked root of a remaining nonlinear factor, and continue until all roots lie in the field. Start from \(\Q\) or the supplied \(E\). Every intermediate field has degree at most \(A\), and the standard output-sensitive algorithm, or the field-height reset at adjunctions, keeps the bit cost polynomial in the input and \(A\).
+
+At completion, represent all original roots in \(K\). Factoring an integral primitive-element polynomial over \(K\) lists its \(A\) automorphisms. Compute their action on the original roots and match the certified labels, then reduce the resulting permutation list to generators. No target-group oracle is used. Finally \(A=|G|\le2^{v_2(n!)}\le2^{n-1}\) for a permutation \(2\)-group, which gives the stated single-exponential bound.
+\end{proof}
+
+For an unrestricted nonabelian relative class-two kernel, a polynomial-time replacement for the failed character evaluator is still required. Theorem~\ref{ca:theorem} supplies a different method when \([G,R]\) is central in \(G\). Abstractly, a character on \(H_k\) extends to \(H_0=H_kZ\) after an arbitrary extension on \(H_k\cap Z\). Its orbit under the base group has at most \(D\) elements. This supplies small abstract induced representations, but not yet polynomial-size arithmetic matrix coefficients. Products over even orbits erase the binary restriction, and induced traces on a coset permuting the orbit spaces can vanish for both signs. A valid replacement must construct and evaluate compatible arithmetic coefficients, or provide a different reconstruction method. Theorem~\ref{rr:fallback} handles the inputs exactly with the weaker stated complexity while that problem remains open in this manuscript.
+
+\section{A secondary irreducible central-product example}
+\label{sec:secondary-example}
+
+\begin{example}[The degree-sixteen central product]
+\label{ca:example-secondary}
+With \(K_1,K_2,r,z,\alpha,\beta_\pm\) as in
+Example~\ref{ca:example}, the polynomial
+\[
+ f_{16}(X)=X^{16}+3044X^8+58564
+\]
+has group \((D_{16}\times D_8)/\langle(r^4,z)\rangle\).
+Its sixteen roots are the products of an \(\alpha\)-root and a
+\(\beta\)-root, with the simultaneous sign duplication removed.
+There are no further duplications because \(K_1\cap K_2=\mathbb Q\).
+Indeed \(\beta_\pm^8=761\pm336\sqrt5\), so the eighth powers of
+the products are \(-1522\mp672\sqrt5\), giving the displayed
+polynomial.
+
+An automorphism of \(K_1K_2\) fixes every product precisely when
+its two factors act on their roots by common scalars \(c,c^{-1}\).
+The scalar belongs to \(K_1\cap K_2=\mathbb Q\) and is an eighth
+root of unity, hence \(c=\pm1\).  The splitting field is therefore
+the fixed field of the diagonal central involution \((r^4,z)\).
+The group acts transitively on the sixteen products, since the two
+factor groups are transitive on their individual roots; thus
+\(f_{16}\) is irreducible.  The field \(E=\mathbb Q(\zeta_8)\)
+is fixed by the diagonal involution.  Its relative group is
+\[
+ R=(\langle r^2\rangle\times D_8)/\langle(r^4,z)\rangle.
+\]
+One has \(|G|=64\), \(|R|=16\), and
+\(R'=[G,R]=\langle r^4\rangle\) in the quotient, of order two.
+Thus \(R\) is nonabelian of class two.  The \(D_{16}\) factor
+embeds in the quotient, so the absolute group has class three.
+This example satisfies the stronger condition \([G,R]\subseteq R'\)
+as well as \eqref{ca:hypothesis}; the main degree-twelve example
+separates the two hypotheses.
+\end{example}
+
+\section{Implementation details and exact validation}\label{app:checks}
+
+The companion program \texttt{verify\_paper3\_revised.py} accepts dense integer coefficients. No reconstruction function receives the target group, its generators, or its order. Expected groups are constructed only in the subsequent verification harness, which checks inclusion in both directions on the exact root labels. Validation uses explicit exceptions and remains enabled with Python's \texttt{-O} option.
+
+\subsection{Products of positive quartic binomials}
+
+For \(f(X)=\prod_j(X^4-d_j)\) with distinct positive integer \(d_j\), the program recovers the \(d_j\) by factoring the polynomial in \(X^4\). Gcd splitting and perfect-square extraction find pairwise coprime nonsquare bases \(b_\ell>1\) and exponents \(e_{\ell j}\bmod4\) such that
+\[
+ d_j=c_j^4\prod_\ell b_\ell^{e_{\ell j}},\qquad c_j\in\Q_{>0}.
+\]
+It verifies the residual fourth powers exactly. The independent phase automorphisms of the containing field \(\Q(i,b_1^{1/4},\ldots,b_r^{1/4})\), together with complex conjugation, act on the explicitly represented input roots. Restricting these maps produces the labelled generators.
+
+For completeness, the phase independence is mathematical rather than an order assumption supplied to the code. A positive rational number that is a fourth power in \(\Q(i)\) is a rational fourth power: multiplying a fourth root by a power of \(i\) gives its positive real fourth root, which lies in \(\Q(i)\cap\mathbb R=\Q\). Each nonsquare \(b_\ell\) has an odd prime valuation, at a prime absent from the other coprime bases. Hence the classes of the \(b_\ell\) are independent modulo fourth powers. The image of the exponent matrix over \(\Z/4\Z\) determines the restricted Kummer group. Its order is compared with an independent permutation-group computation; the program never enumerates the large degree-52 groups.
+
+Exact rational bisection bounds every positive fourth root. Rotating the intervals and enclosing them in rational disks gives certified root labels; all pairs of disks are checked disjoint by rational squared-distance inequalities.
+
+\subsection{A relative class-two example with base-moving automorphisms}
+
+For \(f(X)=X^8+2\), the program constructs the algebra
+\[
+ L=\Q[z,t]/(z^4+1,\ t^4-z-z^3),\qquad z=\zeta_8.
+\]
+Exact factorization over \(\Q(i,\sqrt2)\) verifies that the second step has degree four, so \([L:\Q]=16\). Its eight roots of \(f\) are \(tz^j\). Every possible automorphism must send \(z\) to \(z^a\), \(a\in\{1,3,5,7\}\), and \(t\) to one of these eight roots. Testing all 32 choices against both defining relations gives exactly 16 automorphisms. Their root permutations are the reconstructed group.
+
+The element \(z-z^3\) has square two. Applying the computed automorphisms to it gives the subgroup over \(\Q(\sqrt2)\), of order eight and class two, and all eight automorphisms that move this base. The absolute group has class three. Exact complex root rectangles, converted to disjoint rational disks, identify the labels by octants.
+
+\begin{center}
+\begin{tabular}{p{0.48\textwidth}rrr}
+\toprule
+Input & Degree & Group order & Class \\
+\midrule
+\((X^4-2)(X^4-18)\) & 8 & 16 & 2 \\
+\((X^4-2)(X^4-8)\) & 8 & 8 & 2 \\
+\((X^4-2)(X^4-32)\) & 8 & 8 & 2 \\
+\((X^4-4)(X^4-9)\) & 8 & 8 & 1 \\
+Thirteen coupled quartics, \(u=1\) & 52 & \(2^{25}\) & 2 \\
+Thirteen coupled quartics, \(u=97\) & 52 & \(2^{26}\) & 2 \\
+\(X^8+2\) & 8 & 16 & 3 \\
+\((X^8+2)(X^4-8X^2+11)\) & 12 & 128 & 3 \\
+\(X^{16}+3044X^8+58564\) & 16 & 64 & 3 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+In the two degree-52 inputs, \(d_1,\ldots,d_{12}\) are the primes from 2 through 37 and \(d_{13}=u^2\prod_{j=1}^{12}d_j\). These numbers construct the test input; the reconstruction routine receives only the resulting polynomial coefficients. The corrected orders are \(2^{25}\) and \(2^{26}\). The JSON output records the coefficients, recovered relations, exact generators, and rational root disks.
+
+Three inputs outside the implemented scope are rejected: a cubic, a negative-radicand quartic, and a repeated-factor product. The fixture primality helper uses exact trial division and rejects the composite \(3825123056546413051\); no polynomial-in-bit-length claim is made for that helper. The full suite has also been run with optimization enabled and by direct coefficient input independently of the fixtures.
+
+\subsection{The degree-twelve example and the normal-core bound}
+
+The program \texttt{second\_center\_example.py} accepts the literal
+dense coefficients of Example~\ref{ca:example}, factors them, and
+constructs its two local fields from their defining relations.
+Exact field-degree and disjointness certificates justify their
+degree-128 tensor carrier.  Testing images against the local field
+relations gives all 128 automorphisms.  Their 1,536 images on the
+twelve original roots are computed exactly, and rational radical
+intervals give twelve pairwise disjoint certified disks.  The action
+has orbits of lengths eight and four, as expected for this reducible
+input.  No target permutation group enters the constructor.
+
+The recovered relative group over \(\mathbb Q(\zeta_8)\) has order
+32 and derived subgroup of order two; its mixed commutator with the
+absolute group has order four and is absolutely central.  Thus the
+weaker hypothesis of Theorem~\ref{ca:theorem} is exercised by a
+nonabelian relative kernel.  This specialized construction enumerates
+the small carrier and does not implement the full general algorithm.
+
+The independent program \texttt{normal\_core\_validation.py} checks
+the pairing in Lemma~\ref{ca:core} on evaluation semidirect products
+with base groups \(C_2,C_2^2,D_8\).  The core indices are respectively
+\(2,4,4\), attaining the corresponding Hom bounds.  The last case has
+\(|S^{\mathrm{ab}}|=4<|S|=8\).  A separate transvection example has
+central mixed commutator \(C_2^2\) and core index four over a base
+of order two: it fails the asserted bound when the cyclic-target
+hypothesis is deliberately omitted.  These are finite-group
+regressions, not arithmetic reconstruction or asymptotic tests.
+
+\subsection{Arithmetic for the secondary central-product example}
+
+The separate program \texttt{central\_action\_example.py} accepts the literal dense coefficients of the degree-16 polynomial in Example~\ref{ca:example-secondary}. It constructs \(K_1\) and \(K_2\) from their defining relations, certifies their degrees and disjointness, and computes in their degree-128 tensor field. All sixteen product roots are checked exactly against the input polynomial. All 128 ambient automorphisms are obtained by testing images against the local field relations; restricting them to the roots gives 64 distinct permutations. No target permutation group is supplied to the constructor.
+
+The base element \(\zeta_8\) is recovered as the ratio of the first two marked roots. The resulting relative group has order 16, lower-central series orders \((16,2,1)\), and \([G,R]=R'\) of order two. The absolute series orders are \((64,4,2,1)\). Rational bisection and exact radical interval propagation give sixteen certified pairwise disjoint complex root disks. The reconstructed action is transitive, which also certifies the irreducibility of the input polynomial. This is a specialized arithmetic reconstruction, not an execution of the general central-commutator algorithm.
+
+A separate finite-group regression constructs the same central product independently in pair coordinates. It checks the normal-core inequality of Lemma~\ref{ca:core} for all 17 normal subgroups of the relative group, and checks the identity \(H'=G'\) in a two-copy central-excess construction. These structural regressions complement the polynomial-input reconstruction; they do not substitute for the field-degree and disjointness proofs.
+
+\subsection{Reusable quadratic-tower relation arithmetic}
+
+The program \texttt{quadratic\_tower\_reference.py} accepts an explicit sequence of nonsquare quadratic radicands, exact rational coordinate vectors, and optionally a power-of-two exponent with a verified primitive root of unity. It implements exact field arithmetic, complete individual square membership, the two-call norm/Hilbert--90 relation recursion, and the higher-power Hermite-lattice algorithm. Individual square membership uses the two equations for a square \((u+v\sqrt\alpha)^2\), testing both signs of the norm square root; it applies to non-Galois as well as Galois towers.
+
+The recorded suite has 28 square-relation cases and exhaustively checks all 896 binary membership decisions against the individual square-membership procedure. Its fields include cyclic quartic, non-Galois quartic and octic, multiquadratic, and cyclotomic towers, together with a unit-and-sign case. Three higher-power cases at exponents 4, 8, and 16 give 832 exhaustive lattice-membership comparisons. There are 108 field-arithmetic trials and 12 separate number-field factorization comparisons using SymPy. Six malformed or unsupported inputs are rejected, including reducible tower steps, a missing primitive root of unity, nonintegral exponents, Boolean exponents, and floating-point coordinates.
+
+The exhaustive relation comparator shares the exact field arithmetic and individual square-root primitive with the relation recursion; it is not a fully independent arithmetic engine. The SymPy comparisons are independent for their stated subset. This reference implementation omits the order approximation and LLL height-shortening layer. The separate program in Appendix~\ref{app:height-reset} supplies that layer to the same recursion when every shortening extension is totally real. The uniform general bit bound rests on Proposition~\ref{prop:sqtower} and Lemmas~\ref{lem:reset} and~\ref{lem:coordinates}.
+
+\subsection{Exact selector, support, trace, and coherence computations}
+
+The program \texttt{selector\_validation.py} implements the arithmetic event components for \(L_d=\Q(i,t)\), \(t^4=d\), with exponent four. It keeps the cyclotomic factor formal:
+\[
+ \mathcal A_d=L_d\otimes_{\Q}\Q(J),\qquad J^2=-1,
+ \qquad \mathcal A_d\simeq L_d\times L_d,
+ \quad J=(i,-i).
+\]
+The dimensions are 16 over \(\Q\) and eight over \(\Q(J)\). The implementation verifies zero divisors distinguishing the internal \(i\) from the formal \(J\), and checks the relative trace by 24 independent rational multiplication-matrix calculations. Characteristic-polynomial selectors, Newton polygons, gcd-based support refinement, amplification, approximate event indicators, normalized weighted traces, and one persistent common projector are evaluated in exact arithmetic.
+
+Finite-precision replacements of coefficients \(c\) by \(c_{\rm new}\) carry the exact certificate
+\[
+ \gcd\!\left(\operatorname{den}\left(
+     \frac{c_{\rm new}-c}{m^N}\right),m\right)=1.
+\]
+The coefficient error therefore has valuation at least \(Nd_q\) at every prime of the support block. The local checking engine uses certified Hensel lifts and proved unramified or Eisenstein local bases; it does not derive its expected Boolean values from the selector's own Newton polygon. The completed runs give the following checks.
+
+\begin{center}
+\begin{tabular}{p{0.70\textwidth}r}
+\toprule
+Arithmetic component & Embedding checks \\
+\midrule
+Positivity and amplification, including poles and tensor components & 1,152 \\
+Stable composite block \(m=17\cdot41^2\) & 224 \\
+Frobenius indicators on 27 eligible \((d,q)\) pairs & 3,456 \\
+Coupled weighted traces at three eigenvector scales & 768 \\
+Tame inertia, coefficient-triggered refinement, and restart & 768 \\
+\midrule
+Total & 6,368 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+These runs use 1,209 positivity selectors, 1,361 Newton-polygon computations, and 66,570 exact coefficient-congruence certificates; discarded pre-restart work is not included. The primitive mixed block \(17\cdot41^2\) first supports valid normalized-valuation calculations, then actual inertia controls force a split and restart. At prime 41 and index zero, the rotation \(t\mapsto it\) passes all thirteen distinct conjugate-difference predicates while acting nontrivially on the residue of \(t^2/41\). This explicitly exercises the distinction between witness-prime validity and coverage at the generator index.
+
+For the coupled fields \(d=2,18\) at prime five, scaling the valid Fourier eigenvectors by 5 or 25 creates negative intermediate trace valuations. The denominator-aware precision bounds still recover the character value \(-1\). A deliberate one-digit computation instead gives weighted traces \(-2/5,2/5\) and a reconstructed value 4: its error from \(-1\) has valuation one and fails the required two-digit bound. The test therefore detects a real precision loss. A separate common-sheet computation accepts phases \((1,3)\); resetting between coordinates would accept \((1,1)\), which no common sheet realizes.
+
+Normal and optimized Python runs give identical mathematical output. Four deliberately incorrect variants fail explicit checks under optimization: an amplification sign, a formal-tensor trace coefficient, the positivity-pivot sign, and resetting the common projector. Exact source hashes, results, mutation failures, and scope notes accompany the code.
+
+\subsection{Relative traces over a disconnected base}\label{app:relative-events}
+
+The separate program \texttt{relative\_event\_validation.py}
+executes Proposition~\ref{ar:recovery} for two copies of
+\[
+ M=\mathbb Q(z,t),\qquad z^4=-1,\quad t^4=z+z^3,
+ \qquad E=\mathbb Q(z).
+\]
+The local group has order sixteen, \(P\simeq C_4\), and
+\(Z=[\Gamma,P]\simeq C_2\).  Its supplied first quotient is
+the diagonal order-eight quotient, obtained from exact equality
+of the two explicit quotient fields \(E(t^2)\).  Duplication
+forces a nontrivial central-excess character with nontrivial local
+restrictions, so this example exercises the weighted relative
+trace rather than only unweighted quotient readings.
+
+The base algebra \(C=E\otimes_{\mathbb Q}\mathbb Q(\zeta_8)\)
+has four field components and rational dimension sixteen; each
+local tensor algebra has dimension 64.  The program constructs
+the component idempotents exactly and verifies that maps moving
+\(E\) permute the components while fixing the formal cyclotomic
+factor.  Frobenius at three acts on \(E\) by \(z\mapsto z^3\).
+Its selectors are computed from actual rational characteristic
+polynomials, Newton polygons, and the images of an integral
+generating tuple, with certified coefficient truncations.
+
+Fourier vectors are chosen component by component.  The first
+candidate vanishes on one component, so a global nonzero test
+would be insufficient.  On each component the program factors
+\(T^8-a_1a_2\) over \(E\) and selects the unique root matching
+the marked local product; twelve root selections use four distinct
+factorization inputs.  Exact matching is available through the
+known identity of the duplicated local fields.  Direct multiplication
+checks the selected result afterward.
+
+The eigenvectors are scaled by three, producing actual intermediate
+trace valuations of \(-1\).  Their coordinate denominator bounds
+give \(\kappa=6\) or \(10\); arithmetic uses 32 certified
+coefficient digits.  The weighted traces are actual averages of
+the four relative automorphisms, checked against the constant-coefficient
+trace formula in the basis \(1,t,t^2,t^3\).  A single projector is retained through
+both quotient readings and all three character readings.  Exact
+Hensel lifts in an unramified quadratic algebra modulo \(3^{48}\)
+check the geometric evaluations independently.
+
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+Executed check & Count\\
+\midrule
+Frobenius indicator evaluations at tensor embeddings & 3,072\\
+Normalized weighted-trace identities & 192\\
+Character values on surviving base points & 24\\
+Factored marked-product root selections & 12\\
+Original-root transports after reconstruction & 128\\
+Base-moving reconstructed maps & 12\\
+Coefficient congruence certificates & 21,440\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The integral tower-order discriminant is \(2^{70}\), so this
+cover needs no odd inertia event.  Frobenius and complex conjugation,
+the latter read from certified rational root disks, reconstruct an
+abelian image of order four and a compatible group of order sixteen
+inside the order-32 pullback.  Its three measured characters have
+order two; the local exponent \(e=8\) does not constitute a test
+of higher-order output-character readings.  The full group is not supplied to
+the reconstruction.  Its result is checked afterward against exact
+equality of the two local field maps.  Original-root extraction
+explicitly transports the coefficient in the retained generator
+\(\beta=zt\).
+
+Three mutations are rejected under optimized Python: choosing a
+Fourier vector with a zero component, resetting the projector
+between quotient readings, and omitting the base-coefficient
+transport.  Normal and optimized successful outputs agree after
+removing elapsed time.  The literal coefficient CLI is also run,
+and unsupported polynomial input is rejected.
+
+This executes the full central lifting stage for the specified
+local cover.  It does not implement the preceding general
+relative-abelian quotient algorithm, arbitrary relative covers,
+the new relative odd-inertia/support-refinement cases, or the
+general asymptotic degree and height construction.  The local
+arithmetic and selector context share routines with the earlier
+examples; the embedding validation uses a separate exact
+finite-precision representation.  The scope and reproduction
+commands are recorded in \texttt{Relative\_Event\_Validation\_Scope.md}.
+
+\subsection{Executable order approximation and height-controlled descent}\label{app:height-reset}
+
+The program \texttt{height\_reset\_validation.py} starts from an integral
+polynomial. It implements Buchmann--Lenstra Algorithms~6.1, 6.3 and~6.6,
+followed by exact trace-metric LLL and a bounded primitive-element search.
+Its order path uses gcd refinement, nilradical and trace-annihilator
+multiplier orders, integer lattice normal forms, and perfect-power tests; it
+does not factor the support integer or polynomial discriminant. Polynomial
+irreducibility is a separate arithmetic primitive. No maximal order, desired
+short basis, or small-model identification is supplied to the constructor.
+
+An independent verifier recomputes multiplication by polynomial remainders,
+checks the entire ascending order chain and discriminant identities, and
+recomputes terminal small-prime maximality and composite tameness. For the
+latter it obtains the trace annihilator from a trace-dual lattice intersection,
+checks the required free quotients and multiplier equality, and verifies support
+coverage. These certificates justify \(R_0\OO_M\subseteq B\subseteq\OO_M\)
+through Proposition~4.4 of~\cite{bl94}. It also checks exact LLL conditions,
+the uniform conjugate bound, primitive generation, and both presentation maps.
+
+Seven direct polynomial tests have degrees \(2,3,4,8\), with deliberately
+inflated scale-and-shift presentations. A quadratic input with 428-bit
+coefficients resets to 2-bit coefficients; an octic input resets from 214 to
+11 bits. A further quadratic case retains a genuinely nonmaximal tame order
+of index 13. Test-only comparisons use small-model maximal orders or an
+independent multiquadratic discriminant calculation after the constructor has
+finished.
+
+The same program supplies the previously separate shortening layer to the
+two-call square-class recursion. It transports a reduced order element
+\(w=a+b\sqrt c\) through the exact inclusion maps and verifies
+\[
+ (w-\rho w)^2=c(2b)^2,
+\]
+including integrality, conjugate and retained-coordinate bounds. Three
+standalone inflated classes shorten from coordinate sizes \(77,119,149\) bits
+to \(5,4,4\) bits. Recursion tests in degrees \(2,4,8\) make respectively
+\(3,7,15\) calls and perform 61 replacements: 39 actual extension resets and
+22 square shortcuts. Their relation spaces agree with 48 exhaustive membership
+checks. That comparator shares the reference tower arithmetic and individual
+square-root primitive; the polynomial-reset verifier uses separate remainder
+arithmetic. Twelve corrupted certificates and five invalid or unsupported
+inputs are rejected by explicit exceptions.
+Normal and optimized Python runs give identical mathematical output across
+49 actual height resets, with source hashes and exact certificates retained.
+
+The implemented LLL metric is \(\Tr(xy)\), so the reset routine requires a
+totally real field and the recursive routine requires every shortening
+extension to be totally real. A real base alone is insufficient; negative and
+mixed-sign classes can require a complex extension and are rejected. Certified
+complex Minkowski approximation remains part of the proof rather than this
+implementation. These computations test the stated order, map and shortening
+mechanisms, without constituting a general implementation of the reconstruction
+theorems or a finite verification of their asymptotic complexity bounds.
+
+\paragraph{Evidence boundary.}
+The nine reconstruction examples begin with polynomial coefficients and recover exact root actions; the large quartic examples avoid enumerating their exponentially large groups. The tower, absolute-selector, relative-event, and height-reset programs exercise the distinct components described above. Their supplied fields, quotient data, metric restrictions, and independently checked certificates are stated explicitly. The package is not a general implementation or a formal proof-assistant certificate of the reconstruction theorems. Finite checks support the reported mechanisms and catch the specified faulty variants; the general claims depend on the mathematical proofs and their stated hypotheses.
+
+
+
+\subsection{Formal verification of structural lemmas}\label{sec:lean-scope}
+
+The companion \texttt{Paper3\_Lean\_Companion.lean}, checked with
+Lean~4.19.0 and the pinned mathlib revision in the supplementary project,
+formalizes the normal-core argument of Lemma~\ref{ca:core}. It constructs
+the commutator pairing on the actual quotient groups, proves that its
+kernel is the normal core, and derives the cyclic-target character count
+and the resulting index inequality. It also formalizes the algebraic
+quadratic-descent identity, the kernel of restriction on square classes
+for an explicit quadratic presentation, preservation of square classes
+under shortening, and the support-intersection statements for a single
+persistent projector.
+
+These formal statements concern structural mathematics. They do not
+formalize the number-field algorithms, order approximation, complex
+Minkowski reduction, coordinate-height bounds, finite-precision trace
+recovery, event coverage, or the polynomial bit-complexity conclusions of
+Theorems~\ref{thm:abs}, \ref{thm:relab}, and~\ref{ca:theorem}.
+The common-sheet proofs use mathematical indicator functions; the
+construction of the arithmetic selectors remains part of the written
+proof. The supplementary verification record gives the exact theorem
+statements, dependency versions, and printed axiom dependencies.
+
+\section*{Supplementary material and AI assistance}
+
+\paragraph{Availability.}
+The supplementary archive \texttt{Paper3\_Publication\_Package.zip} contains
+the manuscript source, exact computation programs and their recorded outputs,
+the Lean companion, pinned build configuration, and verification records.
+The accompanying README states the commands and the coverage of each component.
+The archive is distributed with this manuscript.
+
+\paragraph{AI assistance.}
+Google Gemini was credited in the source draft. OpenAI ChatGPT assisted the
+present mathematical review and revision, literature comparison, proof
+exposition, and preparation of verification material. This assistance included
+mathematical reasoning and code, rather than language editing alone. The
+named human author is responsible for the submitted statements, references,
+and supplementary material. The formal verification coverage is stated
+explicitly; use of an AI tool is not a correctness certificate.
+
+\begin{thebibliography}{99}
+\small\raggedright
+\bibitem{ak} V.~Arvind and P.~P.~Kurur.
+Testing nilpotence of Galois groups in polynomial time.
+\emph{ACM Transactions on Algorithms} \textbf{8}(3) (2012), Article~32.
+Preliminary version: MFCS 2006, 134--145; \arxiv{cs/0605050}.
+\bibitem{ak03} V.~Arvind and P.~P.~Kurur.
+Upper bounds on the complexity of some Galois theory problems.
+\emph{Electronic Colloquium on Computational Complexity}, TR03-064 (2003).
+\url{https://eccc.weizmann.ac.il/eccc-reports/2003/TR03-064/index.html}.
+\bibitem{lenstra92} H.~W.~Lenstra, Jr.
+Algorithms in algebraic number theory.
+\emph{Bulletin of the American Mathematical Society} \textbf{26}(2) (1992), 211--244.
+\doi{10.1090/S0273-0979-1992-00284-7}.
+\bibitem{fg04} P.~Fern\'andez-Ferreir\'os and M.~\'A.~G\'omez-Molleda.
+Deciding the nilpotency of the Galois group by computing elements in the centre.
+\emph{Mathematics of Computation} \textbf{73}(248) (2004), 2043--2060.
+\doi{10.1090/S0025-5718-03-01620-X}.
+\bibitem{fk14} C.~Fieker and J.~Kl\"uners.
+Computation of Galois groups of rational polynomials.
+\emph{LMS Journal of Computation and Mathematics} \textbf{17} (2014), 141--158.
+\doi{10.1112/S1461157013000302}; \arxiv{1211.3588}.
+\bibitem{pp22} F.~Perissinotto and A.~Perucca.
+Kummer theory for multiquadratic or quartic cyclic number fields.
+\emph{Uniform Distribution Theory} \textbf{17}(2) (2022), 165--194.
+\doi{10.2478/udt-2022-0017}.
+\bibitem{multiquad17} J.~Bauch, D.~J.~Bernstein, H.~de Valence,
+T.~Lange, and C.~van Vredendaal.
+Short generators without quantum computers: the case of multiquadratics.
+\emph{Advances in Cryptology---EUROCRYPT 2017}.
+Full version, Sections~3.7 and~4:
+\url{https://multiquad.cr.yp.to/multiquad-20170501.pdf}.
+\bibitem{lenstraSilverberg} H.~W.~Lenstra, Jr., and A.~Silverberg.
+Algorithms for commutative algebras over the rational numbers.
+Preprint, revised 2016. \arxiv{1509.08843}.
+\bibitem{vanGent} D.~M.~H.~van Gent.
+Polynomial-time algorithms in algebraic number theory.
+Notes based on lectures by H.~W.~Lenstra, Jr., 2025. \arxiv{2502.19036}.
+\bibitem{gunes21} A.~U.~G\"une\c{s}.
+The complexity of computing Galois groups.
+Version~2.1, December 2026.
+\url{https://zenodo.org/records/25187306};
+\url{https://github.com/ArinUmut/galois-groups-polytime-lean/releases/tag/v2.1}.
+\bibitem{grenieMolteni} L.~Greni\'e and G.~Molteni.
+An explicit Chebotarev density theorem under GRH.
+\emph{Journal of Number Theory} \textbf{200} (2019), 441--485.
+\arxiv{1709.07609}.
+\bibitem{bernstein} D.~J.~Bernstein.
+Factoring into coprimes in essentially linear time.
+\emph{Journal of Algorithms} \textbf{54} (2005), 1--30. \doi{10.1016/j.jalgor.2004.04.009}.
+\bibitem{bl94} J.~A.~Buchmann and H.~W.~Lenstra, Jr.
+Approximating rings of integers in number fields.
+\emph{Journal de Th\'eorie des Nombres de Bordeaux} \textbf{6} (1994), 221--260. \doi{10.5802/jtnb.113}.
+\bibitem{iwaniec} H.~Iwaniec.
+On the problem of Jacobsthal.
+\emph{Demonstratio Mathematica} \textbf{11} (1978), 225--231. \doi{10.1515/DEMA-1978-0121}.
+\bibitem{landau} S.~Landau.
+Factoring polynomials over algebraic number fields.
+\emph{SIAM Journal on Computing} \textbf{14} (1985), 184--195. \doi{10.1137/0214015}.
+\bibitem{lenstra83} A.~K.~Lenstra.
+Factoring polynomials over algebraic number fields.
+\emph{EUROCAL '83}, LNCS 162, Springer, 1983, 245--254.
+\bibitem{lll} A.~K.~Lenstra, H.~W.~Lenstra, Jr., and L.~Lov\'asz.
+Factoring polynomials with rational coefficients.
+\emph{Mathematische Annalen} \textbf{261} (1982), 515--534. \doi{10.1007/BF01457454}.
+\bibitem{msw} K.~Mehlhorn, M.~Sagraloff, and P.~Wang.
+From approximate factorization to root isolation with application to cylindrical algebraic decomposition.
+\emph{Journal of Symbolic Computation} \textbf{66} (2015), 34--69. \arxiv{1301.4870}.
+\bibitem{pz} M.~Pohst and H.~Zassenhaus.
+\emph{Algorithmic Algebraic Number Theory}. Cambridge University Press, 1989.
+\bibitem{seress} \'A.~Seress.
+\emph{Permutation Group Algorithms}. Cambridge University Press, 2003. \doi{10.1017/CBO9780511546549}.
+\bibitem{milneFT} J.~S.~Milne.
+\emph{Fields and Galois Theory}, version 5.00, 2021.
+Theorem~5.29 and Remark~5.31.
+\url{https://www.jmilne.org/math/CourseNotes/FT500.pdf}.
+\bibitem{kl90} W.~M.~Kantor and E.~M.~Luks.
+\emph{Computing in Quotient Groups}. University of Oregon technical report TR-1990-007, 1990.
+\url{https://www.cs.uoregon.edu/Reports/TR-1990-007.pdf}.
+\end{thebibliography}
+\end{document}

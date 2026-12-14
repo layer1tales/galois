@@ -1,0 +1,55 @@
+{
+  "Paper3.CommutatorConvention": [
+    "Paper3.CommutatorConvention.manuscript_commutator_as_inverse_arguments",
+    "Paper3.CommutatorConvention.subgroup_convention_eq",
+    "Paper3.CommutatorConvention.central_element_convention_eq"
+  ],
+  "Paper3.NormalCore": [
+    "Paper3.NormalCore.central_conjugate",
+    "Paper3.NormalCore.commutator_mul_right",
+    "Paper3.NormalCore.commutator_mul_left",
+    "Paper3.NormalCore.commutator_mem_target",
+    "Paper3.NormalCore.rawCharacter_eq_one_iff",
+    "Paper3.NormalCore.relative_subgroup_in_kernel",
+    "Paper3.NormalCore.quotientCharacter_mk",
+    "Paper3.NormalCore.mem_core_iff_commutators",
+    "Paper3.NormalCore.pairing_eq_one_iff",
+    "Paper3.NormalCore.pairing_kernel_eq",
+    "Paper3.NormalCore.normalCore_inter_central",
+    "Paper3.NormalCore.card_cyclic_characters_le",
+    "Paper3.NormalCore.normalCore_index_le",
+    "Paper3.NormalCore.manuscript_normalCore_bound",
+    "Paper3.NormalCore.manuscript_degree_index_bound"
+  ],
+  "Paper3.SquareClassDescent": [
+    "Paper3.SquareClassDescent.sameSquareClass_refl",
+    "Paper3.SquareClassDescent.sameSquareClass_symm",
+    "Paper3.SquareClassDescent.sameSquareClass_trans",
+    "Paper3.SquareClassDescent.norm_square_identity",
+    "Paper3.SquareClassDescent.usable_norm_square_root",
+    "Paper3.SquareClassDescent.descent_same_square_class",
+    "Paper3.SquareClassDescent.descent_representative_fixed",
+    "Paper3.SquareClassDescent.square_of_scaled_radical",
+    "Paper3.SquareClassDescent.square_coordinates",
+    "Paper3.SquareClassDescent.square_in_extension_iff",
+    "Paper3.SquareClassDescent.root_ne_zero",
+    "Paper3.SquareClassDescent.radicand_ne_zero",
+    "Paper3.SquareClassDescent.radicand_not_square",
+    "Paper3.SquareClassDescent.square_in_extension_iff_classes",
+    "Paper3.SquareClassDescent.quadratic_norm_square_descent",
+    "Paper3.SquareClassDescent.shortening_preserves_square_class"
+  ],
+  "Paper3.CoherentProjectors": [
+    "Paper3.CoherentProjectors.selector_ne_zero_iff",
+    "Paper3.CoherentProjectors.selector_eq_one_iff",
+    "Paper3.CoherentProjectors.persistentProjector_ne_zero_iff",
+    "Paper3.CoherentProjectors.persistentProjector_eq_one_iff",
+    "Paper3.CoherentProjectors.persistentProjector_append",
+    "Paper3.CoherentProjectors.completed_run_has_common_sheet",
+    "Paper3.CoherentProjectors.quotient_and_character_common_sheet",
+    "Paper3.CoherentProjectors.next_candidate_exists",
+    "Paper3.CoherentProjectors.accepted_extension_preserves_witness",
+    "Paper3.CoherentProjectors.readingProjector_ne_zero_iff",
+    "Paper3.CoherentProjectors.recorded_vector_mem_range"
+  ]
+}

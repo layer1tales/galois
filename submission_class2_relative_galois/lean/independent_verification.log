@@ -1,0 +1,185 @@
+Paper3.CommutatorConvention.manuscript_commutator_as_inverse_arguments.{u_1} {G : Type u_1} [Group G] (x y : G) :
+  x⁻¹ * y⁻¹ * x * y = ⁅x⁻¹, y⁻¹⁆
+'Paper3.CommutatorConvention.manuscript_commutator_as_inverse_arguments' depends on axioms: [propext]
+Paper3.CommutatorConvention.subgroup_convention_eq.{u_1} {G : Type u_1} [Group G] (A B : Subgroup G) :
+  Subgroup.closure {z | ∃ x ∈ A, ∃ y ∈ B, x⁻¹ * y⁻¹ * x * y = z} = ⁅A, B⁆
+'Paper3.CommutatorConvention.subgroup_convention_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+Paper3.CommutatorConvention.central_element_convention_eq.{u_1} {G : Type u_1} [Group G] (x y : G)
+  (hcentral : ⁅x, y⁆ ∈ Subgroup.center G) : x⁻¹ * y⁻¹ * x * y = ⁅x, y⁆
+'Paper3.CommutatorConvention.central_element_convention_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+Paper3.NormalCore.central_conjugate.{u_1} {G : Type u_1} [Group G] {z : G} (hz : z ∈ Subgroup.center G) (g : G) :
+  g * z * g⁻¹ = z
+'Paper3.NormalCore.central_conjugate' depends on axioms: [propext]
+Paper3.NormalCore.commutator_mul_right.{u_1} {G : Type u_1} [Group G] (x g h : G) (hxh : ⁅x, h⁆ ∈ Subgroup.center G) :
+  ⁅x, g * h⁆ = ⁅x, g⁆ * ⁅x, h⁆
+'Paper3.NormalCore.commutator_mul_right' depends on axioms: [propext]
+Paper3.NormalCore.commutator_mul_left.{u_1} {G : Type u_1} [Group G] (x y g : G) (hxg : ⁅x, g⁆ ∈ Subgroup.center G)
+  (hyg : ⁅y, g⁆ ∈ Subgroup.center G) : ⁅x * y, g⁆ = ⁅x, g⁆ * ⁅y, g⁆
+'Paper3.NormalCore.commutator_mul_left' depends on axioms: [propext]
+Paper3.NormalCore.commutator_mem_target.{u_1} {G : Type u_1} [Group G] (R N C : Subgroup G) (hNR : N ≤ R)
+  (hMixed : ⁅R, ⊤⁆ ≤ C) (x : ↥N) (g : G) : ⁅↑x, g⁆ ∈ C
+'Paper3.NormalCore.commutator_mem_target' depends on axioms: [propext, Classical.choice, Quot.sound]
+Paper3.NormalCore.rawCharacter_eq_one_iff.{u_1} {G : Type u_1} [Group G] (R N C : Subgroup G) [IsMulCommutative ↥C]
+  (hNR : N ≤ R) (hMixed : ⁅R, ⊤⁆ ≤ C) (hC : C ≤ Subgroup.center G) (x : ↥N) (g : G) :
+  (Paper3.NormalCore.rawCharacter R N C hNR hMixed hC x) g = 1 ↔ ⁅↑x, g⁆ ∈ N
+'Paper3.NormalCore.rawCharacter_eq_one_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Paper3.NormalCore.relative_subgroup_in_kernel.{u_1} {G : Type u_1} [Group G] (R N C : Subgroup G) [IsMulCommutative ↥C]
+  (hNR : N ≤ R) (hNorm : R ≤ N.normalizer) (hMixed : ⁅R, ⊤⁆ ≤ C) (hC : C ≤ Subgroup.center G) (x : ↥N) :
+  R ≤ (Paper3.NormalCore.rawCharacter R N C hNR hMixed hC x).ker
+'Paper3.NormalCore.relative_subgroup_in_kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+Paper3.NormalCore.quotientCharacter_mk.{u_1} {G : Type u_1} [Group G] (R N C : Subgroup G) [R.Normal]
+  [IsMulCommutative ↥C] (hNR : N ≤ R) (hNorm : R ≤ N.normalizer) (hMixed : ⁅R, ⊤⁆ ≤ C) (hC : C ≤ Subgroup.center G)
+  (x : ↥N) (g : G) :
+  (Paper3.NormalCore.quotientCharacter R N C hNR hNorm hMixed hC x) ↑g =
+    (Paper3.NormalCore.rawCharacter R N C hNR hMixed hC x) g
+'Paper3.NormalCore.quotientCharacter_mk' depends on axioms: [propext, Classical.choice, Quot.sound]
+Paper3.NormalCore.mem_core_iff_commutators.{u_1} {G : Type u_1} [Group G] (N : Subgroup G) (x : ↥N) :
+  ↑x ∈ N.normalCore ↔ ∀ (g : G), ⁅↑x, g⁆ ∈ N
+'Paper3.NormalCore.mem_core_iff_commutators' depends on axioms: [propext, Quot.sound]
+Paper3.NormalCore.pairing_eq_one_iff.{u_1} {G : Type u_1} [Group G] (R N C : Subgroup G) [R.Normal]
+  [IsMulCommutative ↥C] (hNR : N ≤ R) (hNorm : R ≤ N.normalizer) (hMixed : ⁅R, ⊤⁆ ≤ C) (hC : C ≤ Subgroup.center G)
+  (x : ↥N) : (Paper3.NormalCore.pairing R N C hNR hNorm hMixed hC) x = 1 ↔ ↑x ∈ N.normalCore
+'Paper3.NormalCore.pairing_eq_one_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Paper3.NormalCore.pairing_kernel_eq.{u_1} {G : Type u_1} [Group G] (R N C : Subgroup G) [R.Normal] [IsMulCommutative ↥C]
+  (hNR : N ≤ R) (hNorm : R ≤ N.normalizer) (hMixed : ⁅R, ⊤⁆ ≤ C) (hC : C ≤ Subgroup.center G) :
+  (Paper3.NormalCore.pairing R N C hNR hNorm hMixed hC).ker = N.normalCore.subgroupOf N
+'Paper3.NormalCore.pairing_kernel_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+Paper3.NormalCore.normalCore_inter_central.{u_1} {G : Type u_1} [Group G] (N C : Subgroup G)
+  (hC : C ≤ Subgroup.center G) : N.normalCore ⊓ C = N ⊓ C
+'Paper3.NormalCore.normalCore_inter_central' depends on axioms: [propext, Classical.choice, Quot.sound]
+Paper3.NormalCore.card_cyclic_characters_le.{u_1, u_2} (Q : Type u_1) (K : Type u_2) [Group Q] [Finite Q] [CommGroup K]
+  [Finite K] [IsCyclic K] : Nat.card (Q →* K) ≤ Nat.card (Abelianization Q)
+'Paper3.NormalCore.card_cyclic_characters_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+Paper3.NormalCore.normalCore_index_le.{u_1} {G : Type u_1} [Group G] [Finite G] (R N C : Subgroup G) [R.Normal]
+  [IsMulCommutative ↥C] (hNR : N ≤ R) (hNorm : R ≤ N.normalizer) (hMixed : ⁅R, ⊤⁆ ≤ C) (hC : C ≤ Subgroup.center G)
+  [IsCyclic (Paper3.NormalCore.CentralTarget N C)] : N.normalCore.relindex N ≤ Nat.card (Abelianization (G ⧸ R))
+'Paper3.NormalCore.normalCore_index_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+Paper3.NormalCore.manuscript_normalCore_bound.{u_1} {G : Type u_1} [Group G] [Finite G] (R N : Subgroup G) [R.Normal]
+  [(N.subgroupOf R).Normal] (hNR : N ≤ R) (hcentral : ⁅⊤, R⁆ ≤ Subgroup.center G) :
+  IsCyclic (Paper3.NormalCore.CentralTarget N ⁅⊤, R⁆) → N.normalCore.relindex N ≤ Nat.card (Abelianization (G ⧸ R))
+'Paper3.NormalCore.manuscript_normalCore_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Paper3.NormalCore.manuscript_degree_index_bound.{u_1} {G : Type u_1} [Group G] [Finite G] (R N : Subgroup G) [R.Normal]
+  [(N.subgroupOf R).Normal] (hNR : N ≤ R) (hcentral : ⁅⊤, R⁆ ≤ Subgroup.center G) (n : ℕ)
+  (hlocal : N.relindex R ≤ n ^ 2) :
+  IsCyclic (Paper3.NormalCore.CentralTarget N ⁅⊤, R⁆) →
+    N.normalCore.index ≤ R.index * Nat.card (Abelianization (G ⧸ R)) * n ^ 2
+'Paper3.NormalCore.manuscript_degree_index_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Paper3.SquareClassDescent.sameSquareClass_refl.{u_1} {K : Type u_1} [Field K] (x : K) :
+  Paper3.SquareClassDescent.SameSquareClass x x
+'Paper3.SquareClassDescent.sameSquareClass_refl' depends on axioms: [propext, Classical.choice, Quot.sound]
+Paper3.SquareClassDescent.sameSquareClass_symm.{u_1} {K : Type u_1} [Field K] {x y : K}
+  (h : Paper3.SquareClassDescent.SameSquareClass x y) : Paper3.SquareClassDescent.SameSquareClass y x
+'Paper3.SquareClassDescent.sameSquareClass_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+Paper3.SquareClassDescent.sameSquareClass_trans.{u_1} {K : Type u_1} [Field K] {x y z : K}
+  (hxy : Paper3.SquareClassDescent.SameSquareClass x y) (hyz : Paper3.SquareClassDescent.SameSquareClass y z) :
+  Paper3.SquareClassDescent.SameSquareClass x z
+'Paper3.SquareClassDescent.sameSquareClass_trans' depends on axioms: [propext, Classical.choice, Quot.sound]
+Paper3.SquareClassDescent.norm_square_identity.{u_1} {K : Type u_1} [Field K] (σ : K →+* K) (x z : K)
+  (hz : z ^ 2 = x * σ x) : (x + z) ^ 2 = x * (x + σ x + 2 * z)
+'Paper3.SquareClassDescent.norm_square_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+Paper3.SquareClassDescent.usable_norm_square_root.{u_1} {K : Type u_1} [Field K] (σ : K →+* K) (x z : K) (htwo : 2 ≠ 0)
+  (hx : x ≠ 0) (hz : z ^ 2 = x * σ x) : ∃ w, (w = z ∨ w = -z) ∧ w ^ 2 = x * σ x ∧ x + w ≠ 0
+'Paper3.SquareClassDescent.usable_norm_square_root' depends on axioms: [propext, Classical.choice, Quot.sound]
+Paper3.SquareClassDescent.descent_same_square_class.{u_1} {K : Type u_1} [Field K] (σ : K →+* K) (x z : K) (hx : x ≠ 0)
+  (hz : z ^ 2 = x * σ x) (hplus : x + z ≠ 0) :
+  let c := x + σ x + 2 * z;
+  c ≠ 0 ∧ Paper3.SquareClassDescent.SameSquareClass x c
+'Paper3.SquareClassDescent.descent_same_square_class' depends on axioms: [propext, Classical.choice, Quot.sound]
+Paper3.SquareClassDescent.descent_representative_fixed.{u_1} {K : Type u_1} [Field K] (σ : K ≃+* K)
+  (hσ : Function.Involutive ⇑σ) (x z : K) (hzfixed : σ z = z) : σ (x + σ x + 2 * z) = x + σ x + 2 * z
+'Paper3.SquareClassDescent.descent_representative_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+Paper3.SquareClassDescent.square_of_scaled_radical.{u_1} {K : Type u_1} [Field K] {a r t : K} (hr : r ^ 2 = a)
+  (ht : t ≠ 0) : Paper3.SquareClassDescent.SameSquareClass ((t * r) ^ 2) a
+'Paper3.SquareClassDescent.square_of_scaled_radical' depends on axioms: [propext, Classical.choice, Quot.sound]
+Paper3.SquareClassDescent.square_coordinates.{u_1, u_2} {F : Type u_1} {K : Type u_2} [Field F] [Field K] [Algebra F K]
+  (Q : Paper3.SquareClassDescent.QuadraticPresentation) (u v : F) :
+  ((algebraMap F K) u + (algebraMap F K) v * Q.root) ^ 2 =
+    (algebraMap F K) (u ^ 2 + Q.radicand * v ^ 2) + (algebraMap F K) (2 * u * v) * Q.root
+'Paper3.SquareClassDescent.square_coordinates' depends on axioms: [propext, Classical.choice, Quot.sound]
+Paper3.SquareClassDescent.square_in_extension_iff.{u_1, u_2} {F : Type u_1} {K : Type u_2} [Field F] [Field K]
+  [Algebra F K] (Q : Paper3.SquareClassDescent.QuadraticPresentation) (htwo : 2 ≠ 0) (c : F) :
+  IsSquare ((algebraMap F K) c) ↔ IsSquare c ∨ ∃ v, c = Q.radicand * v ^ 2
+'Paper3.SquareClassDescent.square_in_extension_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Paper3.SquareClassDescent.root_ne_zero.{u_1, u_2} {F : Type u_1} {K : Type u_2} [Field F] [Field K] [Algebra F K]
+  (Q : Paper3.SquareClassDescent.QuadraticPresentation) : Q.root ≠ 0
+'Paper3.SquareClassDescent.root_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+Paper3.SquareClassDescent.radicand_ne_zero.{u_1, u_2} {F : Type u_1} {K : Type u_2} [Field F] [Field K] [Algebra F K]
+  (Q : Paper3.SquareClassDescent.QuadraticPresentation) : Q.radicand ≠ 0
+'Paper3.SquareClassDescent.radicand_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+Paper3.SquareClassDescent.radicand_not_square.{u_1, u_2} {F : Type u_1} {K : Type u_2} [Field F] [Field K] [Algebra F K]
+  (Q : Paper3.SquareClassDescent.QuadraticPresentation) : ¬IsSquare Q.radicand
+'Paper3.SquareClassDescent.radicand_not_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+Paper3.SquareClassDescent.square_in_extension_iff_classes.{u_1, u_2} {F : Type u_1} {K : Type u_2} [Field F] [Field K]
+  [Algebra F K] (Q : Paper3.SquareClassDescent.QuadraticPresentation) (htwo : 2 ≠ 0) {c : F} (hc : c ≠ 0) :
+  IsSquare ((algebraMap F K) c) ↔
+    Paper3.SquareClassDescent.SameSquareClass c 1 ∨ Paper3.SquareClassDescent.SameSquareClass c Q.radicand
+'Paper3.SquareClassDescent.square_in_extension_iff_classes' depends on axioms: [propext, Classical.choice, Quot.sound]
+Paper3.SquareClassDescent.quadratic_norm_square_descent.{u_1, u_2} {F : Type u_1} {K : Type u_2} [Field F] [Field K]
+  [Algebra F K] (Q : Paper3.SquareClassDescent.QuadraticPresentation) (σ : K ≃ₐ[F] K) (hσroot : σ Q.root = -Q.root)
+  (x : K) (z : F) (hx : x ≠ 0) (hz : (algebraMap F K) z ^ 2 = x * σ x) (hplus : x + (algebraMap F K) z ≠ 0) :
+  ∃ c, c ≠ 0 ∧ Paper3.SquareClassDescent.SameSquareClass x ((algebraMap F K) c)
+'Paper3.SquareClassDescent.quadratic_norm_square_descent' depends on axioms: [propext, Classical.choice, Quot.sound]
+Paper3.SquareClassDescent.shortening_preserves_square_class.{u_1, u_2} {F : Type u_1} {K : Type u_2} [Field F] [Field K]
+  [Algebra F K] (Q : Paper3.SquareClassDescent.QuadraticPresentation) (ρ : K ≃ₐ[F] K) (hρroot : ρ Q.root = -Q.root)
+  (w : K) (hnotfixed : ρ w ≠ w) :
+  ∃ c, c ≠ 0 ∧ (algebraMap F K) c = (w - ρ w) ^ 2 ∧ Paper3.SquareClassDescent.SameSquareClass c Q.radicand
+'Paper3.SquareClassDescent.shortening_preserves_square_class' depends on axioms: [propext, Classical.choice, Quot.sound]
+Paper3.CoherentProjectors.selector_ne_zero_iff.{u_1, u_2} {Sheet : Type u_1} {K : Type u_2} [Field K] (p : Sheet → Prop)
+  (s : Sheet) : Paper3.CoherentProjectors.selector p s ≠ 0 ↔ p s
+'Paper3.CoherentProjectors.selector_ne_zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Paper3.CoherentProjectors.selector_eq_one_iff.{u_1, u_2} {Sheet : Type u_1} {K : Type u_2} [Field K] (p : Sheet → Prop)
+  (s : Sheet) : Paper3.CoherentProjectors.selector p s = 1 ↔ p s
+'Paper3.CoherentProjectors.selector_eq_one_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Paper3.CoherentProjectors.persistentProjector_ne_zero_iff.{u_1, u_2} {Sheet : Type u_1} {K : Type u_2} [Field K]
+  (constraints : List (Sheet → Prop)) (s : Sheet) :
+  Paper3.CoherentProjectors.persistentProjector constraints s ≠ 0 ↔ ∀ p ∈ constraints, p s
+'Paper3.CoherentProjectors.persistentProjector_ne_zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Paper3.CoherentProjectors.persistentProjector_eq_one_iff.{u_1, u_2} {Sheet : Type u_1} {K : Type u_2} [Field K]
+  (constraints : List (Sheet → Prop)) (s : Sheet) :
+  Paper3.CoherentProjectors.persistentProjector constraints s = 1 ↔ ∀ p ∈ constraints, p s
+'Paper3.CoherentProjectors.persistentProjector_eq_one_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Paper3.CoherentProjectors.persistentProjector_append.{u_1, u_2} {Sheet : Type u_1} {K : Type u_2} [Field K]
+  (first second : List (Sheet → Prop)) (s : Sheet) :
+  Paper3.CoherentProjectors.persistentProjector (first ++ second) s =
+    Paper3.CoherentProjectors.persistentProjector first s * Paper3.CoherentProjectors.persistentProjector second s
+'Paper3.CoherentProjectors.persistentProjector_append' depends on axioms: [propext, Classical.choice, Quot.sound]
+Paper3.CoherentProjectors.completed_run_has_common_sheet.{u_1, u_2} {Sheet : Type u_1} {K : Type u_2} [Field K]
+  (constraints : List (Sheet → Prop)) :
+  (∃ s, Paper3.CoherentProjectors.persistentProjector constraints s ≠ 0) ↔ ∃ s, ∀ p ∈ constraints, p s
+'Paper3.CoherentProjectors.completed_run_has_common_sheet' depends on axioms: [propext, Classical.choice, Quot.sound]
+Paper3.CoherentProjectors.quotient_and_character_common_sheet.{u_1, u_2} {Sheet : Type u_1} {K : Type u_2} [Field K]
+  (quotientConstraints characterConstraints : List (Sheet → Prop)) :
+  (∃ s,
+      Paper3.CoherentProjectors.persistentProjector quotientConstraints s *
+          Paper3.CoherentProjectors.persistentProjector characterConstraints s ≠
+        0) ↔
+    ∃ s, (∀ p ∈ quotientConstraints, p s) ∧ ∀ p ∈ characterConstraints, p s
+'Paper3.CoherentProjectors.quotient_and_character_common_sheet' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Paper3.CoherentProjectors.next_candidate_exists.{u_1, u_2, u_3} {Sheet : Type u_1} {K : Type u_2} [Field K]
+  {Candidate : Type u_3} (constraints : List (Sheet → Prop)) (candidate : Candidate → Sheet → Prop)
+  (hcover : ∀ (s : Sheet), ∃ c, candidate c s)
+  (hsurvives : ∃ s, Paper3.CoherentProjectors.persistentProjector constraints s ≠ 0) :
+  ∃ c s,
+    Paper3.CoherentProjectors.persistentProjector constraints s * Paper3.CoherentProjectors.selector (candidate c) s ≠ 0
+'Paper3.CoherentProjectors.next_candidate_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+Paper3.CoherentProjectors.accepted_extension_preserves_witness.{u_1, u_2} {Sheet : Type u_1} {K : Type u_2} [Field K]
+  (constraints : List (Sheet → Prop)) (candidate : Sheet → Prop) (s : Sheet)
+  (h :
+    Paper3.CoherentProjectors.persistentProjector constraints s * Paper3.CoherentProjectors.selector candidate s ≠ 0) :
+  (∀ p ∈ constraints, p s) ∧ candidate s
+'Paper3.CoherentProjectors.accepted_extension_preserves_witness' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Paper3.CoherentProjectors.readingProjector_ne_zero_iff.{u_1, u_2, u_3, u_4, u_5} {Sheet : Type u_1} {Event : Type u_2}
+  {Index : Type u_3} {K : Type u_4} {Value : Index → Type u_5} [Fintype Index] [Field K] (event : Sheet → Event)
+  (read : (i : Index) → Event → Value i) (chosen : (i : Index) → Value i) (s : Sheet) :
+  Paper3.CoherentProjectors.readingProjector event read chosen s ≠ 0 ↔ ∀ (i : Index), read i (event s) = chosen i
+'Paper3.CoherentProjectors.readingProjector_ne_zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Paper3.CoherentProjectors.recorded_vector_mem_range.{u_1, u_2, u_3, u_4, u_5} {Sheet : Type u_1} {Event : Type u_2}
+  {Index : Type u_3} {K : Type u_4} {Value : Index → Type u_5} [Fintype Index] [Field K] (event : Sheet → Event)
+  (read : (i : Index) → Event → Value i) (chosen : (i : Index) → Value i)
+  (hsurvives : ∃ s, Paper3.CoherentProjectors.readingProjector event read chosen s ≠ 0) :
+  chosen ∈ Set.range fun g i => read i g
+'Paper3.CoherentProjectors.recorded_vector_mem_range' depends on axioms: [propext, Classical.choice, Quot.sound]
