@@ -1,0 +1,32 @@
+ℹ [3/455] Replayed Paper1.IntegerRecovery
+info: ././././Paper1/IntegerRecovery.lean:226:0: true
+info: ././././Paper1/IntegerRecovery.lean:227:0: true
+info: ././././Paper1/IntegerRecovery.lean:229:0: 'Paper1.IntegerRecovery.within_add_then_round' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Paper1/IntegerRecovery.lean:230:0: 'Paper1.IntegerRecovery.within_scale_nonnegative' depends on axioms: [propext]
+info: ././././Paper1/IntegerRecovery.lean:231:0: 'Paper1.IntegerRecovery.strict_half_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Paper1/IntegerRecovery.lean:232:0: 'Paper1.IntegerRecovery.strict_quarter_certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Paper1/IntegerRecovery.lean:233:0: 'Paper1.IntegerRecovery.recover_known_integer' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Paper1/IntegerRecovery.lean:234:0: 'Paper1.IntegerRecovery.old_lost_summand_radius_fails' does not depend on any axioms
+info: ././././Paper1/IntegerRecovery.lean:235:0: 'Paper1.IntegerRecovery.accounted_lost_summand_radius_succeeds' does not depend on any axioms
+ℹ [2802/2809] Replayed Paper1.ComplexDisks
+info: ././././Paper1/ComplexDisks.lean:259:0: 'Paper1.ComplexDisks.inDisk_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Paper1/ComplexDisks.lean:260:0: 'Paper1.ComplexDisks.inDisk_mul_then_round' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Paper1/ComplexDisks.lean:261:0: 'Paper1.ComplexDisks.rational_center_norm_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Paper1/ComplexDisks.lean:262:0: 'Paper1.ComplexDisks.exact_square_root_disk' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Paper1/ComplexDisks.lean:263:0: 'Paper1.ComplexDisks.signed_roots_straddle' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Paper1/ComplexDisks.lean:264:0: 'Paper1.ComplexDisks.existsUnique_quadratic_root' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Paper1/ComplexDisks.lean:265:0: 'Paper1.ComplexDisks.quadratic_disk_certificate_upper_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [2804/2809] Replayed Paper1.UnitSearch
+info: ././././Paper1/UnitSearch.lean:234:0: 'Paper1.UnitSearch.multiplicationMatrix_mulVec' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Paper1/UnitSearch.lean:235:0: 'Paper1.UnitSearch.isUnit_iff_multiplicationMatrix_det_ne_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: ././././Paper1/UnitSearch.lean:236:0: 'Paper1.UnitSearch.multiplicationDeterminant_natDegree_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Paper1/UnitSearch.lean:237:0: 'Paper1.UnitSearch.multiplicationDeterminant_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: ././././Paper1/UnitSearch.lean:238:0: 'Paper1.UnitSearch.exists_small_positive_unit_with_certificate' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+info: ././././Paper1/UnitSearch.lean:239:0: 'Paper1.UnitSearch.exists_small_positive_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+✔ [2807/2809] Built Paper1.CoefficientField
+✔ [2808/2809] Built Paper1
+Build completed successfully.

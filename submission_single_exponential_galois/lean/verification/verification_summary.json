@@ -1,0 +1,53 @@
+{
+  "status": "PASS",
+  "scope": "Partial formalization; full universal reconstruction and complexity theorems not formalized.",
+  "verified_at_utc": "2026-12-14T19:18:30.966646+00:00",
+  "lean_version": "Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)",
+  "mathlib_commit": "c44e0c8ee63ca166450922a373c7409c5d26b00b",
+  "mathematical_modules": 14,
+  "explicit_theorem_declarations": 166,
+  "audited_theorem_declarations_including_generated": 283,
+  "audited_safe_declarations": 440,
+  "unsafe_runtime_artifacts_excluded_from_logical_inventory": 96,
+  "allowed_foundational_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "custom_logical_axioms": 0,
+  "admitted_proofs": 0,
+  "native_decision_proofs": 0,
+  "source_hashes_verified": true,
+  "project_hashes_verified": true,
+  "installed_mathlib_pin_verified": true,
+  "installed_mathlib_tracked_sources_clean": true,
+  "complete_dependency_lists_exported": true,
+  "dependency_inventory_parser_regressions": "PASS",
+  "combined_audited_theorem_declarations_including_generated": 283,
+  "build_seconds": 6.109,
+  "combined_check_seconds": 45.546,
+  "axiom_audit_seconds": 30.099,
+  "negative_audit_tests": {
+    "unused_project_axiom": {
+      "status": "correctly_rejected",
+      "exit_code": 1,
+      "seconds": 3.664
+    },
+    "external_axiom_dependency": {
+      "status": "correctly_rejected",
+      "exit_code": 1,
+      "seconds": 31.194
+    },
+    "admitted_proof": {
+      "status": "correctly_rejected",
+      "exit_code": 1,
+      "seconds": 13.787
+    },
+    "native_decision": {
+      "status": "correctly_rejected",
+      "exit_code": 1,
+      "seconds": 6.238
+    }
+  },
+  "total_seconds": 137.414
+}

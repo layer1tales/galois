@@ -1,0 +1,1180 @@
+% Self-contained LaTeX source. Use two passes of a current LaTeX engine.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=27mm,bottom=26mm,headheight=15pt,headsep=15pt,footskip=29pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype,booktabs,enumitem,xcolor,fancyhdr,array,needspace}
+\usepackage{hyperref}
+\definecolor{navy}{HTML}{142F48}
+\definecolor{teal}{HTML}{00655F}
+\definecolor{muted}{HTML}{40596A}
+\hypersetup{colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+  pdftitle={Alternating Kernels and Two-Block Galois Reconstruction},
+  pdfauthor={Francois Soto and Google Gemini},pdfdisplaydoctitle=true,bookmarksnumbered=true}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{navy}Alternating kernels and Galois reconstruction}
+\fancyhead[R]{\footnotesize\sffamily\color{muted}SOTO \enspace / \enspace GOOGLE GEMINI}
+\fancyfoot[C]{\sffamily\small\color{navy}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\setlist[enumerate]{leftmargin=1.95em,itemsep=3pt,topsep=5pt}
+\setlength{\parindent}{1.25em}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{1.7em}
+\raggedbottom
+\clubpenalty=10000 \widowpenalty=10000 \displaywidowpenalty=10000
+\allowdisplaybreaks[1]
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\C}{\mathbb C}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Efin}{E_{\mathrm{fin}}}
+\newcommand{\A}{\mathcal A}
+\newcommand{\Kaug}{K_{\mathrm{aug}}}
+\newcommand{\cost}{2^{O(n)}\operatorname{poly}(\log(2H_f))}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\ab}{\mathrm{ab}}
+\newcommand{\cls}{\mathcal C}
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\disc}{disc}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\Stab}{Stab}
+\DeclareMathOperator{\Tr}{Tr}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi\,\nolinkurl{#1}}}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\sffamily\bfseries\color{navy}\LARGE Alternating Kernels and\\[3pt]
+Two-Block Galois Reconstruction\par}
+\vspace{5pt}
+{\large An explicit-field construction with single-exponential complexity\par}
+\vspace{11pt}
+{\large Fran\c{c}ois Soto \qquad Google Gemini\par}
+\vspace{4pt}
+{\small\color{muted}Revised manuscript \enspace $\cdot$ \enspace 14 December 2026\par}
+\end{center}
+
+\begin{abstract}
+We give an explicit-field approach to Galois reconstruction based on large alternating kernels. At a block cut of degree $m$, exclusion of $A_{m-1}$ as a section of the fiber group $H$ yields a normal subgroup $K_D\rtimes A_m$ of index at most $2|H|$, where $K_D$ is the kernel of the product map $D^m\to D^{\mathrm{ab}}$. The subgroup is characteristic in the even part, which permits transport and persistence across reconstruction stages. We realize its fixed field by intersecting two block fields and recovering the coefficients of a unit in a finite abelian group algebra. This construction also supplies compatible lifts on the original root labels.
+
+For a squarefree polynomial of degree $n$ over an explicit degree-$d_0$ number field, the resulting classification-free algorithm uses $2^{O(n)}\operatorname{poly}(d_0,\log(2H_{K_0}),\log(2H_f))$ bit operations. If the irreducible factor degrees are $n_s$, the specified maintained fields have relative degree at most $6^n/\prod_s3(n_s+1)$. A disjoint-root charge controls retained-generator heights. The contribution is the alternating-kernel and two-block construction with its quantitative analysis; the general complexity conclusion is compared explicitly with other single-exponential algorithms. Exact arithmetic examples and a scoped partial Lean formalization accompany the proof.
+\end{abstract}
+
+\section{The construction and its global consequence}\label{sec:intro}
+
+The method separates a large normal kernel from an explicitly constructed quotient field. Its two components are:
+\begin{enumerate}[label=(\roman*),itemsep=3pt]
+\item \textbf{Alternating-kernel structure.} Theorem~\ref{thm:local} identifies $K_D\rtimes A_m$, bounds its index by $2|H|$, and proves the characteristicity and section exclusions used by the global product argument. The hypotheses concern each constituent fiber; the number of linked fibers is unrestricted.
+\item \textbf{Two-block arithmetic realization.} Theorem~\ref{thm:realization} constructs the fixed quotient field from a two-block intersection and a group-algebra unit. Its coefficient action determines the single-coordinate correction needed for compatible labelled lifts.
+\end{enumerate}
+The general algorithm below is the consequence of these components, the shared-base assembly in Section~\ref{sec:reducible}, and the degree and height analysis in Section~\ref{sec:bits}.
+
+
+Let $f(X)=a_0X^n+\cdots+a_n\in\Z[X]$ be squarefree, $n\ge1$, with $a_0\ne0$ and $H_f=\max_i |a_i|$. More generally, let $K_0=\Q(\alpha_0)\subset\C$ be an explicit number field of degree $d_0=[K_0:\Q]$ given by the monic minimal polynomial $\mu_0\in\Z[X]$ of an integral primitive element $\alpha_0$ of coefficient height $H_{K_0}$ together with an isolating disk for $\alpha_0\in\C$, and let $f\in K_0[X]$ be a squarefree polynomial of degree $n\ge1$ with power-basis coefficients of rational height at most $H_f$. Work in a fixed algebraic closure of $\Q$ in $\C$. Write $\Sigma$ for the splitting field of $f$ over $K_0$ and $G=\Gal(\Sigma/K_0)$. We specify the roots of $f$ by disjoint certified complex isolating disks and number the disks. The output group acts on this numbering.
+
+Rational height bounds the absolute numerator and positive denominator in lowest terms. For the base embedding we use a certified dyadic isolating disk whose encoding length is polynomial in $d_0$ and $\log(2H_{K_0})$, as supplied by deterministic root isolation~\cite{Roots}. This is the standard input representation used in the bounds below. If an arbitrary longer isolator encoding is supplied, the running time is polynomial also in its actual encoding length.
+
+\begin{theorem}[Global consequence: uniform labelled reconstruction]\label{thm:reducible}
+There is an unconditional deterministic algorithm which, on an explicit number field $K_0/\Q$ of degree $d_0$ and any squarefree (possibly reducible) polynomial $f\in K_0[X]$ of degree $n=\sum_{s=1}^t n_s$ (where $n_s$ are the degrees of its irreducible factors over $K_0$), returns certified root isolating disks, at most $n-1$ permutations generating the exact labelled subgroup $G=\Gal(\Sigma/K_0)\le S_n$, the exact binary order $|G|$, and a strong generating set. Every maintained normal or quotient field, and every one- or two-block field constructed at retirement, has relative degree over $K_0$ at most $6^n/\prod_{s=1}^t 3(n_s+1)$. Auxiliary arithmetic fields have absolute degree $2^{O(n)}\operatorname{poly}(d_0)$, and the bit cost is
+\[
+                  2^{O(n)}\operatorname{poly}\bigl(d_0,\log(2H_{K_0}),\log(2H_f)\bigr),
+\]
+requiring neither the classification of finite simple groups, nor a Riemann hypothesis, nor an integer factorization oracle.
+\end{theorem}
+
+\begin{corollary}[Irreducible integer inputs]\label{thm:main}
+For irreducible $f\in\Z[X]$, the same output is computed in $\cost$ bit operations. The maintained normal and quotient fields and the one- and two-block fields have degree at most $6^n/(3(n+1))$; auxiliary arithmetic fields have degree $2^{O(n)}$.
+\end{corollary}
+
+The output is compact: the algorithm does not list all elements of $G$ or construct its full splitting field in every case. The dependence on the explicit base-field data is polynomial and the dependence on $n$ is single-exponential. Polynomial-time reconstruction for unrestricted inputs remains a separate question.
+
+\subsection*{Proof organization}
+
+After normalizing and labelling the input, we follow maximal chains in its root fields and maintain one shared normal extension. Bounded-order layers and layers with large constituent fibers are absorbed. The remaining maximum-degree layers satisfy the section exclusion needed for Theorem~\ref{thm:local}; their quotient fields are constructed and their kernels are recorded as root permutations. Characteristic transport and the subdirect-product criterion prove that these kernels survive and remain independent. The final quotient automorphisms are lifted and combined with those kernel generators.
+
+Sections~\ref{sec:fields}--\ref{sec:lifts} develop the local construction through an irreducible rational input. Section~\ref{sec:reducible} gives the complete shared-base rules for arbitrary squarefree inputs. The resource statement in Theorem~\ref{thm:resources} distinguishes maintained fields from temporary arithmetic fields and bounds repeated height growth. The ambient splitting fields organize the proof; they are not constructed merely to evaluate the invariant.
+
+\subsection*{Comparison and scope}
+
+Landau's bounded-order procedure computes the full group in time polynomial in the input length and group order \cite[Theorem~3.2]{Lenstra}; the factorial worst-case order gives a $2^{O(n\log n)}$ bound. Property recognition is a different task: for example, Arvind and Kurur give a polynomial-time nilpotence test \cite{ArvindKurur}. Practical relative-resolvent and subgroup-descent methods include Fieker--Kl\"uners \cite{FiekerKlueners}; Sutherland treats general global fields and reducible inputs \cite{Sutherland}.
+
+G\"une\c{s} \cite[Theorem~1.2]{Gunes}, version~2.1, gives a single-exponential reconstruction theorem for irreducible integer inputs, including a classification-free bound $O(2^{10.6n}s_V^2)$ for monic inputs. His Theorem~1.1 separately gives polynomial-time reconstruction for primitive groups using CFSG. Thus classification independence, labelled output, and the single-exponential complexity class are shared features. His relative lifting theorem \cite[Theorem~B.34]{Gunes} also works over explicit number fields.
+
+The present contribution is the section-based alternating-top theorem and its realization by a two-block intersection and a group-algebra unit. G\"une\c{s}'s general lifting construction instead proceeds through chief-series extraction and nonabelian extension recovery, with a separate giant-layer construction \cite[Appendix~B]{Gunes}. We provide the specific maintained-field ceiling, retained-generator height analysis, and complete squarefree variable-base statement for our method. These are construction and scope distinctions, not a claim of exclusive priority for general single-exponential reconstruction. Our $6^n$ field-degree ceiling is not a total runtime exponent, and no practical speed advantage is asserted.
+
+All ingredients needed here are proved or cited in this paper. Specialized polynomial-time abelian and class-two reconstruction, marked Kummer tower algorithms, and uniform quadratic-signature gluing are outside its contribution. In particular, the two-block construction uses the alternating-cut hypotheses; it is not a general pairwise-intersection solution to arbitrary Galois gluing. The polynomial-time problem for unrestricted inputs remains open in the sense of \cite[Problem~3.1]{Lenstra}.
+
+\section{Embedded fields and a maximal tower}\label{sec:fields}
+
+Until Section~\ref{sec:reducible}, assume that $f$ is irreducible over $\Q$.
+
+All logarithms are to base two. Write $H(p)$ for the maximum absolute coefficient of an integer polynomial $p$. A compositum or intersection always uses the indicated copies of the fields in $\C$. By an embedding we mean an embedding fixing $\Q$ unless another base is specified. We compose maps from right to left. Ties in finite choices can always be settled by the order of the computed encodings.
+
+For $n=1$ we return the rational root with an isolating disk and the empty list of generators. Otherwise replace $f$ by $a_0^{n-1}f(X/a_0)$, whose roots are $a_0$ times the original roots. This polynomial is monic, integral and of height at most $H_f^n$. We use $f$ for this polynomial below, retaining $H_f$ for the original height. We divide the disks by $a_0$ on output, scaling their radii by $1/|a_0|$.
+
+
+\begin{lemma}[Coefficient generators and their heights]\label{lem:coefficient-generators}
+Let $L\subseteq F\subseteq E=L(\eta)$ be number fields, with $\eta$ integral. The coefficients of $q=\operatorname{minpoly}_F(\eta)$ generate $F$ over $L$. If every absolute conjugate of $\eta$ has modulus at most $2^U$, where $U\ge0$, and $\nu=[E:F]$, every absolute conjugate of a coefficient of $q$ has modulus at most $2^{\nu(U+1)}$.
+\end{lemma}
+\begin{proof}
+Let $F'$ be generated over $L$ by those coefficients. Then $F'\subseteq F$, $E=F'(\eta)$, and
+$[E:F']\le\deg q=[E:F]$, so $F'=F$.
+Under any embedding of $F$, the roots of the transported $q$ are absolute conjugates of $\eta$. Its coefficients are integral and are elementary symmetric functions of $\nu$ numbers of modulus at most $2^U$. Their moduli are bounded by $(1+2^U)^\nu\le2^{\nu(U+1)}$.
+\end{proof}
+
+The generation assertion is a standard finite-extension fact. Given explicit field inclusions, factor an absolute minimal polynomial of $\eta$ over $F$ and select the factor vanishing at $\eta$ to compute $q$; exact evaluation uses the represented inclusion into $E$. The lemma chooses which integral generators to retain, while Section~\ref{sec:bits} bounds their representations and computation.
+
+\subsection{Constructing the chain}
+
+Choose a root $\alpha$ and put $K=\Q(\alpha)$. We need a chain
+\[
+ \Q=K_0\subsetneq K_1\subsetneq\cdots\subsetneq K_t=K
+\]
+with no intermediate field strictly between consecutive terms. We recall a construction using principal subfields \cite{Subfields}. Factor $f(Y)$ over $K$. For each monic irreducible factor $h$, compute by rational linear algebra
+\[
+ U_h=\{p(\alpha):p\in\Q[Y],\ \deg p<n,\quad
+              p(Y)-p(\alpha)\equiv0\pmod {h(Y)}\}.
+\]
+The zero polynomial is allowed. Evaluation at any root of $h$ shows that $U_h$ is the equalizer of two embeddings of $K$, hence a field.
+
+\begin{lemma}\label{lem:chain}
+Every intermediate field of $K/\Q$ is an intersection of some of the $U_h$. A maximal chain can be obtained using polynomially many intersections and comparisons of rational subspaces.
+\end{lemma}
+\begin{proof}
+For an intermediate field $U$, take the factors over $K$ of the minimal polynomial of $\alpha$ over $U$. Their roots are the images of $\alpha$ under the $U$-embeddings of $K$. Membership in the corresponding intersection asserts that every such embedding fixes the element. This is equivalent to membership in $U$ by separability.
+
+Starting at $V=K$, choose a proper intersection $V\cap U_h$ of largest dimension, and repeat inside the chosen field. If $\Q\subsetneq V$ a proper choice exists by the intersection description of $\Q$. If an intermediate field $W$ were strictly between the chosen intersection and $V$, some $U_{h'}$ containing $W$ would fail to contain $V$. The proper intersection $V\cap U_{h'}$ would have larger dimension. Reversing the resulting chain proves the assertion. Each descent has index at least two.
+\end{proof}
+
+The spaces at each descent can be recomputed from the accumulated original linear constraints. For each field $U$ in the chain, multiply the factors $h$ with $U\subseteq U_h$. Their roots are precisely the images under $U$-embeddings, so the product is the minimal polynomial of $\alpha$ over $U$. Its coefficients generate $U$ and are integral by Lemma~\ref{lem:coefficient-generators}, which also supplies their conjugate-height bound. We use bounded integral combinations of the coefficients as primitive elements, as justified in Section~\ref{sec:bits}. In particular we do not require a sum of roots to distinguish blocks.
+
+\subsection{The relative polynomials and their labels}
+
+At step $i$, write
+\[
+ r=[K_{i-1}:\Q],\quad m=[K_i:K_{i-1}],\quad
+ b=[K:K_i],\quad n=rmb .
+\]
+Let $L$ be the normal closure of $K_{i-1}$ over $\Q$, initially $\Q$. Take an integral primitive element $\beta$ of $K_i/\Q$. For each embedding $u:K_{i-1}\to L$ apply $u$ to its relative minimal polynomial to obtain a degree-$m$ polynomial $p_u\in L[X]$. Its roots correspond to the extensions of $u$ to $K_i$. Distinct $u$ have disjoint sets of these roots, because $\beta$ generates $K_i$ over $\Q$.
+
+Each extension $v:K_i\to\C$ specifies a fiber of exactly $b$ roots of $f$. This is the root set of the polynomial obtained by applying $v$ to the minimal polynomial of $\alpha$ over $K_i$. The field $L(v(\beta))$ contains its coefficients. We determine all fibers directly by evaluating $\beta$ as a polynomial in each labelled conjugate of $\alpha$ and matching isolating disks. One converts elements of $K_i$ to the power basis of $\beta$ by rational linear algebra. Further splitting of a fiber polynomial over a larger field is harmless. We always retain its entire set of $b$ roots.
+
+
+\section{Where to stop building normal closures}\label{sec:cut}
+
+\subsection{The test after base change}
+
+Apply the bounded-order algorithm of Landau in the form of \cite[Theorem~3.2]{Lenstra} to one $p_u$ \emph{over $L$}, with bound $4^m$. This algorithm accepts reducible polynomials. The orders for the different embeddings agree because automorphisms of $L/\Q$ act transitively on the embeddings and extend to the algebraic closure. If the order is at most $4^m$, adjoin all roots of all $p_u$ to $L$ and proceed. We call adjoining all roots of a layer \emph{absorbing} it. The resulting field is the normal closure of $K_i$ over $\Q$, so the definition of $L$ is preserved.
+
+\begin{lemma}\label{lem:change}
+If the order exceeds $4^m$, then $m\ge9$. Each $p_u$ is irreducible over $L$ with group $A_m$ or $S_m$ in its natural action.
+\end{lemma}
+\begin{proof}
+Over $u(K_{i-1})$ the action on the roots is primitive. Indeed, an intermediate subgroup between a point stabilizer and the relative Galois group would give an intermediate field in the corresponding step. Write $T$ for the splitting field over $u(K_{i-1})$. The group after base change identifies with $\Gal(T/(T\cap L))$. It is normal in the original group since $L/u(K_{i-1})$ is Galois. The original order also exceeds $4^m$. By the elementary primitive order bound of Praeger and Saxl \cite{PS}, the original group contains $A_m$. Since $m!\le4^m$ for $m\le8$, we have $m\ge9$. Any nontrivial normal subgroup of $A_m$ or $S_m$ in this range contains $A_m$. This proves the claim.
+\end{proof}
+
+\begin{example}\label{ex:base}
+For $m\ge2$ let $x_1,\ldots,x_{m+1}$ be the roots of $X^{m+1}-X-1$, with group $S_{m+1}$ \cite{Conrad}. A primitive integral element of $\Q(x_1,x_2)$ gives a tower with steps of degrees $m+1$ and $m$ through $\Q(x_1)$. Both steps are maximal. The second relative group is $S_m$ over $\Q(x_1)$, but all the second-step polynomials split completely over the normal closure of $\Q(x_1)$. Testing over the current $L$ accounts for this case.
+\end{example}
+
+\subsection{The stopping rule and linking at a cut}
+
+In the large-order case the remaining degree $b$ alone determines the next step:
+\begin{equation}\label{eq:cut}
+ \boxed{\quad b\ge m-1\ \Longrightarrow\ \text{absorb the layer},\qquad
+             b\le m-2\ \Longrightarrow\ \text{cut at this layer}.\quad}
+\end{equation}
+Absorption adjoins the roots of all $r$ polynomials $p_u$; no linking computation is needed. A cut ends the tower loop. Only then do we identify the classes on which the retained groups will act.
+
+At a cut, call $u,v$ \emph{linked} if $p_v$ has a root in $L(\beta_u)$ for a root $\beta_u$ of $p_u$. This is equivalent to an $L$-isomorphism of the two degree-$m$ fields and is independent of the choice of $\beta_u$. It is an equivalence relation. A root in $L(\beta_u)$ generates that field. There is just one such root of $p_v$, since the point stabilizer in its natural action fixes no second point. Factoring $p_v$ over $L(\beta_u)$ thus gives the unique equivariant matching of the two root sets. In particular their splitting fields over $L$ coincide.
+
+The relation is preserved by $\Gal(L/\Q)$. Its $k$ classes $\cls_\ell$ have a common size $c$, with $kc=r$. For each class choose a representative and number its roots $1,\dots,m$. Use the unique matchings for all other members of the class. At index $j$, the $c$ matched fibers together form a \emph{block} of $bc$ labelled roots. There are $m$ blocks in a class. Hereafter a block permutation acts on those $m$ indices. There is no upper bound on $bc$ in the stopping rule: the local group argument uses the size of each constituent fiber, not the total size of a block.
+
+\begin{proposition}\label{prop:potential}
+Write $\Psi(x)=3(x+1)$. At the beginning of each step
+\[
+                  [L:\Q] \Psi(n)\le \Psi(mb)^r.
+\]
+If all layers are absorbed, then $L=\Sigma$ and $[\Sigma:\Q]\le6^n/\Psi(n)$.
+\end{proposition}
+\begin{proof}
+Initially $mb=n$, $r=1$ and $L=\Q$. On absorption the right side becomes $\Psi(b)^{rm}$. Thus it suffices to bound the relative degree by the $r$th power of
+\[
+                 \frac{\Psi(b)^m}{\Psi(mb)} .
+\]
+This ratio increases with $b\ge1$, since its logarithmic derivative has the sign of $1/(b+1)-1/(mb+1)$.
+
+For the bounded-order branch the cost per embedding is at most $\min(m!,4^m)$. This is at most $6^m/(3(m+1))$, the ratio at $b=1$. Check $2\le m\le8$ directly. For $m\ge9$ use $(3/2)^m\ge3(m+1)$, true at $9$ and preserved by induction.
+
+For large-order absorption, $b\ge m-1$ and the cost per embedding is at most $m!$. Hence
+\[
+ m!\le m^{m-1}\le(b+1)^{m-1}
+       \le\frac{\Psi(b)^{m-1}}m\le\frac{\Psi(b)^m}{\Psi(mb)} .
+\]
+The last two inequalities use $m\le3^{m-1}$ and $\Psi(mb)\le m\Psi(b)$. Raising to the $r$th power proves the invariant without computing linked classes. The final residual degree is $1$ and $\Psi(1)=6$.
+\end{proof}
+
+\section{The alternating-kernel structure theorem}\label{sec:local}
+
+For a finite nonabelian simple group $T$, say that a finite group $X$ \emph{has no $T$-section} if no subgroup of $X$ admits a surjection onto $T$. This excludes subgroup quotients, not just composition factors of $X$ itself.
+
+\begin{lemma}[Excluding a simple section]\label{lem:section-free}
+For a fixed finite nonabelian simple group $T$, the groups having no $T$-section are closed under subgroups, quotients, finite direct products, and extensions. Every abelian group and every group of order less than $|T|$ has no $T$-section. If $\lambda:U\twoheadrightarrow T$ and $\varphi:U\to X$, where $X$ has no $T$-section, then $\lambda(\ker\varphi)=T$.
+\end{lemma}
+\begin{proof}
+The subgroup assertion is immediate, and a subgroup of a quotient can be lifted to a subgroup of the original group. For the extension assertion, let $N\triangleleft E$, suppose both $N$ and $E/N$ have no $T$-section, and assume that $U\le E$ maps onto $T$. The image of $U\cap N$ is normal in $T$. If it is $T$, then $N$ has a forbidden section. If it is trivial, the surjection factors through $U/(U\cap N)$, a subgroup of $E/N$, again a contradiction. Products follow by induction from extensions. The abelian and order assertions are immediate. Finally, $\lambda(\ker\varphi)\triangleleft T$; if it were trivial, $T$ would be a quotient of $\varphi(U)\le X$. Simplicity therefore makes it all of $T$.
+\end{proof}
+
+Suppose a cut has occurred and fix a class, suppressing its index. Write $\beta_j$ for the representative root at position $j$, $M_j=L(\beta_j)$, and $F_j$ for the splitting field over $M_j$ of the $c$ matched fiber polynomials there. Each matched root generates the same field $M_j$. The $F_j$ are conjugate over $L$ and are Galois over their respective $M_j$. Write
+\[
+ \Omega=F_1\cdots F_m,\qquad \Gamma=\Gal(\Omega/L),\qquad
+ H=\Gal(F_1/M_1).
+\]
+Here $\Omega$ is the normal closure of $F_1/L$. The action of $H$ on the first block is faithful and preserves each constituent fiber. Consequently
+\begin{equation}\label{eq:small}
+ H\hookrightarrow(S_b)^c,\qquad |H|\le(b!)^c,\qquad b\le m-2.
+\end{equation}
+Each factor $S_b$ has order at most $(m-2)!<|A_{m-1}|$. Lemma~\ref{lem:section-free} therefore shows that $H$ has no $A_{m-1}$-section and no $A_m$-section, regardless of $c$. The proofs below require only the first of these exclusions: a group with no $A_{m-1}$-section has no $A_m$-section, since the preimage of the natural $A_{m-1}<A_m$ would otherwise give one. In particular the same proofs apply to mixed classes with $H\le\prod_\nu S_{b_\nu}$ and every $b_\nu\le m-2$.
+
+The fields $F_j$ are distinct. Indeed, if $F_j$ contained a second representative root, its normality over $M_j$ and the transitivity of the natural point stabilizer on the other roots would place the entire representative splitting field $T$ in $F_j$. Restriction would then give a quotient $\Gal(T/M_j)$ of $H$, isomorphic to $A_{m-1}$ or $S_{m-1}$. Either case gives a forbidden $A_{m-1}$-section of $H$.
+
+\subsection{Coordinates and the diagonal quotient}
+
+The following group argument has a standalone formulation. Let $m\ge9$, let $H$ be any finite group with no $A_{m-1}$-section, and let $\Gamma\le H\wr S_m$ project onto $A_m$ or $S_m$. Assume that the first block stabilizer induces all of $H$ on its block. These are the only group hypotheses used in Lemma~\ref{lem:straight} and Theorem~\ref{thm:local}. The field construction above supplies them and also fixes the labels in which the resulting generators must be returned.
+
+
+Choose $L$-isomorphisms $F_1\to F_j$ carrying $\beta_1$ to $\beta_j$, starting with the identity. They give identifications of the blocks and an embedding
+\[
+ \Gamma\ \le\ H^m\rtimes S_m=H\wr S_m .
+\]
+An element $(h,\sigma)$ sends a label in block $j$ to block $\sigma(j)$ by $h_{\sigma(j)}$ in the chosen coordinates. Thus $(h,\sigma)(h',\tau)=(h\,\sigma(h'),\sigma\tau)$ with $\sigma(h')_i=h'_{\sigma^{-1}(i)}$. Denote the block projection by $\pi$, set $N=\ker\pi$, and put $\Gamma^+=\pi^{-1}(A_m)$. The restriction of the block stabilizer $\Gamma_1$ to $F_1$ is onto $H$, by extension of automorphisms. We use $\rho_j$ for the $j$th coordinate on a subgroup fixing $j$, and $\rho_{ij}$ for a pair of coordinates on the base.
+
+\begin{lemma}\label{lem:straight}
+Put $H_0=\rho_1(N)$. One can choose the block identifications so that $\Gamma^+\le H_0^m\rtimes A_m$ and $\rho_j(N)=H_0$ for all $j$. In these coordinates let
+\[
+ D=\{x\in H_0:(x,1)\in\rho_{ij}(N)\},\qquad
+ R=H_0/D,\qquad B=N\cap D^m .
+\]
+The definition of $D\triangleleft H_0$ is independent of the ordered pair $i\ne j$. After a further change of identifications by elements of $H_0$, the image of $\Gamma^+$ in $R^m\rtimes A_m$ is
+\[
+              \Gamma^+/B=\Delta R\times A_m ,
+\]
+where $\Delta R$ is the constant diagonal and $A_m$ acts by pure block permutations.
+\end{lemma}
+\begin{proof}
+The image of $\Gamma_1^+=\Gamma_1\cap\Gamma^+$ in $H$ contains $H_0$ as a normal subgroup. Modulo $H_0$ that image is a quotient of $\Gamma_1^+/N\simeq A_{m-1}$. Simplicity and the absence of an $A_{m-1}$-section in $H$ make it trivial. For the first choice of identifications take restrictions of $g_j\in\Gamma^+$ carrying $1$ to $j$, with $g_1=1$. For $g\in\Gamma^+$ sending $j$ to $k$, the map on the corresponding block in these coordinates is the restriction of $g_k^{-1}gg_j\in\Gamma_1^+$. This puts every entry in $H_0$, and conjugating $N$ by the $g_j$ proves the assertion on its projections.
+
+Each pair kernel is normal in the corresponding copy of $H_0$ by surjectivity. Transitivity on ordered pairs of distinct indices identifies these kernels up to inner conjugation by $H_0$, proving independence. By definition, if a tuple of $N$ has one entry in $D$, all its entries belong to $D$. Indeed its entry in any other coordinate can be isolated in the pair projection by cancelling the entry in $D$. Thus in $\bar\Gamma=\Gamma^+/B$ the subgroup $\bar N=N/B$ projects isomorphically to $R$ in each coordinate.
+
+For $\sigma\in A_m$ fixing $i$, there is a unique lift to $\bar\Gamma$ whose $i$th entry is $1$. The lifts so normalized form a homomorphic section on the point stabilizer. They centralize $\bar N$ because conjugation preserves the $i$th entry of each element of $\bar N$. For permutations fixing both $i$ and $j$, the $j$th entry of this lift therefore defines a homomorphism $A_{m-2}\to Z(R)$. It is trivial since $A_{m-2}$ is perfect. Normalization at one fixed point gives identity entries at every fixed point.
+
+Take $p_1=1$, $p_2=(1\,2\,3)$, and $p_j=(1\,j\,2)$ for $j\ge3$. Let $u_j$ be their normalized lifts and $t_j$ the $j$th entry of $u_j$. For a 3-cycle $\sigma$ let $v$ be its normalized lift. If $\sigma(j)=k$, then $u_k^{-1}vu_j$ fixes position $1$. The supports of $p_k,\sigma,p_j$ together have size at most eight. As $m\ge9$, some position outside them is fixed with entry $1$ by all three lifts. The product is therefore normalized at position $1$, giving
+\[
+                     t_k^{-1}v_k t_j=1 .
+\]
+Conjugating by the tuple $t=(t_j)$, in the form $x\mapsto t^{-1}xt$, makes every normalized 3-cycle lift pure. These lifts generate a pure $A_m$ and centralize the transformed $\bar N$. It follows that $\bar N$ consists of constant tuples and, by surjectivity, equals $\Delta R$. Lifting $t$ componentwise to $H_0^m$ implements this change of coordinates before passage to the quotient.
+\end{proof}
+
+\subsection{A pairwise projection lemma}
+
+For any finite group $D$ write $\A=D^{\ab}=D/[D,D]$ and let $\bar d$ denote the image of $d$ in $\A$. Define
+\begin{equation}\label{eq:aug}
+ \Kaug(D)=\ker\left(D^m\longrightarrow\A,\quad
+                        (d_j)\longmapsto\prod_{j=1}^m\bar d_j\right).
+\end{equation}
+This kernel is generated by tuples with entries $a,a^{-1}$ at two distinct positions and $1$ elsewhere, called pair differences. Their images generate the zero-sum subgroup in $\A^m$. Commutators of differences meeting in one position give all commutators supported at that position. This proves the generation statement for $m\ge3$.
+
+\begin{lemma}\label{lem:pair}
+Let $m\ge5$ and $U\le D^m$ have full projection to $D^2$ on every pair of coordinates. Suppose each $\sigma\in A_m$ has a lift in $D^m\rtimes A_m$ normalizing $U$. Then $\Kaug(D)\le U$.
+\end{lemma}
+\begin{proof}
+In $\A^m$, written additively, the image of $U$ is invariant under pure permutations. For each $a\in\A$ it contains $x=(a,0,x_3,\ldots,x_m)$. Hence it contains
+\[
+ (1-(2\,4\,5))(1-(1\,2\,3))x=(0,-a,0,a,0,\ldots,0).
+\]
+Conjugation gives all pair differences in the abelianization. It remains to prove $[D,D]^m\le U$.
+
+Let $\gamma_1=D$, $\gamma_{s+1}=[\gamma_s,D]$. The subgroup $\gamma_s$ is generated by the left-normed commutators of weight $s$ on elements of $D$. This follows inductively from the commutator product identity and closure of the set of such commutators under conjugation.
+
+Fix position $j$. Given $m-1$ elements of $D$, choose $m-1$ tuples in $U$ having these entries at $j$, each with entry $1$ at a different position outside $j$. Pair surjectivity allows these choices. Their commutator realizes the desired weight-$(m-1)$ commutator at $j$ and vanishes in all other positions. Thus $\gamma_{m-1}^m\le U$.
+
+For $2\le s<m-1$, take two tuples of $U$ lifting pair differences modulo $\gamma_2$ that meet only at $j$, with prescribed first two arguments there modulo $\gamma_2$. Complete them to $s$ tuples with prescribed remaining arguments at $j$. Their left-normed commutator has the required value at $j$ modulo $\gamma_{s+1}$ and is trivial elsewhere modulo $\gamma_{s+1}$. Indeed, at any other position one of the first two entries belongs to $\gamma_2$, so the first commutator belongs to $\gamma_3$. At $j$ the errors also lie in $\gamma_3$ after this first commutator, since $\gamma_2/\gamma_3$ is central in $D/\gamma_3$. Each further commutation raises the error by one level. Consequently $\gamma_s^m\le U\gamma_{s+1}^m$. Descending from $m-1$ proves the result, without assuming that $D$ is nilpotent.
+\end{proof}
+
+\subsection{The normal subgroup retained at the cut}
+
+\begin{theorem}[Alternating kernel under section exclusion]\label{thm:local}
+Let $m\ge9$, let $H$ be finite with no $A_{m-1}$-section, and let $\Gamma\le H\wr S_m$ have block image $A_m$ or $S_m$, with its first block stabilizer inducing $H$. Write $N$ for the block kernel and $\Gamma^+=\pi^{-1}(A_m)$. In the aligned coordinates of Lemma~\ref{lem:straight}, let $H_0=\rho_1(N)$, let $D\triangleleft H_0$ be the common pair kernel, and put $B=N\cap D^m$ and $K_D=\Kaug(D)$. Then
+\[
+ K_D\le B,\qquad S=K_D\rtimes A_m\triangleleft\Gamma,\qquad
+                  [\Gamma:S]\le2|H| .
+\]
+Here $A_m$ is the pure permutation group on blocks. The subgroup $S$ is characteristic in $\Gamma^+$ and is carried to its counterpart under isomorphisms between even groups arising from these hypotheses with the same value of $m$. Moreover, for any finite nonabelian simple group $T$, if $H$ has no $T$-section, then $\Gamma/S$ has no $T$-section.
+\end{theorem}
+\begin{proof}
+The preimage $J$ of $\{1\}\times A_m$ in Lemma~\ref{lem:straight} lies in $D^m\rtimes A_m$ and normalizes $B$. For every pair, $\rho_{ij}(N)$ contains $D\times1$ and $1\times D$. Any tuple of $N$ projecting to such a pair lies in $B$ by the diagonal quotient. Thus $\rho_{ij}(B)=D^2$. Lemma~\ref{lem:pair} gives $K_D\le B$.
+
+The coordinates of any element of $\Gamma^+$ agree modulo $D$. They induce the same conjugation on $\A$ because conjugation by $D$ is trivial there. Together with permutation invariance of the product in \eqref{eq:aug}, this proves $K_D\triangleleft\Gamma^+$. The map $(d,\sigma)\mapsto(\prod_j\bar d_j,\sigma)$ identifies $(D^m\rtimes A_m)/K_D$ with $\A\times A_m$. The subgroup $J/K_D$ projects onto $A_m$, so its derived group is precisely $\{1\}\times A_m$. Its preimage in $J$ equals $K_D\rtimes A_m$, including all pure permutations since $J$ contains $K_D$. As $J$ and $K_D$ are normal in $\Gamma^+$, this proves $S\triangleleft\Gamma^+$ and $J=B\rtimes A_m$. Moreover
+\[
+ [\Gamma^+:S]=|R|\,|B/K_D|\le |H_0/D|\,|\A|\le |H|.
+\]
+There is an exact sequence
+\[
+ 1\longrightarrow B/K_D\longrightarrow\Gamma^+/S\longrightarrow R\longrightarrow1.
+\]
+The left group is abelian and the right group is a section of $H$. Lemma~\ref{lem:section-free} therefore excludes every $T$-section of $\Gamma^+/S$ that is excluded from $H$.
+
+The normal closure of pure $A_m$ inside $S$ is $S$. For example, for $y=(a,a^{-1},1,\ldots)$ and $\tau=(2\,3\,4)$, the element $\tau y\tau^{-1}y^{-1}$ is $(1,a,a^{-1},1,\ldots)$. Its conjugates give all pair differences as $a$ varies. Consequently any homomorphism from $S$ to a group having no $A_m$-section is trivial: its restriction to the simple subgroup $A_m$ is trivial, and that subgroup normally generates $S$.
+
+Given an isomorphism of two even groups at this cut, compose its restriction to the first $S$ with projection onto the second quotient by $S$. That quotient has no $A_m$-section by the preceding exact sequence. The composite is trivial, and applying the same argument to the inverse proves equality of the transported subgroups. In particular $S$ is characteristic in $\Gamma^+$. Since $\Gamma^+\triangleleft\Gamma$ and $[\Gamma:\Gamma^+]\le2$, this proves normality and the index bound. Finally $\Gamma/S$ is an extension of $\Gamma^+/S$ by a subgroup of $C_2$, proving the last assertion by Lemma~\ref{lem:section-free}.
+\end{proof}
+
+\subsection{A unique simple quotient and a product criterion}
+
+\begin{lemma}[Unique maximal normal subgroup]\label{lem:unique-max}
+Let $m\ge9$ and let $D$ be a finite group with no $A_m$-section. Every proper normal subgroup of $S=\Kaug(D)\rtimes A_m$ is contained in $K_D=\Kaug(D)$. Thus $K_D$ is the unique maximal proper normal subgroup and $S/K_D\simeq A_m$.
+\end{lemma}
+\begin{proof}
+Let $N\triangleleft S$ be proper and write $\pi:S\to A_m$ for the block projection. If $\pi(N)=A_m$, then $S/N$ is a quotient of $K_D\le D^m$, so Lemma~\ref{lem:section-free} excludes an $A_m$-section in $S/N$. Simplicity makes the image of pure $A_m$ trivial. The pair-difference calculation in the proof of Theorem~\ref{thm:local}, valid for every $D$, shows that this subgroup normally generates $S$. Hence $N=S$, a contradiction. Simplicity now forces $\pi(N)=1$, so $N\le K_D$.
+\end{proof}
+
+\begin{lemma}[Subdirect products from the simple quotients]\label{lem:subdirect-simple}
+For $1\le i\le k$, let $S_i$ be finite and let $K_i\triangleleft S_i$ contain every proper normal subgroup of $S_i$, with $A_i=S_i/K_i$ nonabelian simple. Let $P\le\prod_i S_i$ project onto every $S_i$. If its joint projection onto $\prod_i A_i$ is surjective, then $P=\prod_i S_i$.
+\end{lemma}
+\begin{proof}
+The empty product and the case $k=1$ are immediate. Induct on $k$. The projection onto the first $k-1$ factors is full by induction. If $P$ were proper in $X\times S_k$, where $X=\prod_{i<k}S_i$, Goursat's lemma would give surjections $a:X\twoheadrightarrow Q$ and $b:S_k\twoheadrightarrow Q$ onto a nontrivial common quotient, with
+\[
+                 P=\{(x,s):a(x)=b(s)\}.
+\]
+The proper normal subgroup $\ker b$ lies in $K_k$, so there is a surjection $q:Q\twoheadrightarrow A_k$ with $qb$ the natural quotient. The images of the factors under $qa:X\twoheadrightarrow A_k$ are commuting normal subgroups. Exactly one, say that of $S_j$, is nontrivial and hence all of $A_k$: two such images would make $A_k$ abelian. The kernel of $S_j\twoheadrightarrow A_k$ is maximal proper normal, so it equals $K_j$. The induced isomorphism $A_j\simeq A_k$ then forces the $j$th and $k$th simple coordinates of $P$ to lie in its graph, contrary to joint surjectivity.
+\end{proof}
+
+\section{Independence across classes}\label{sec:global}
+
+Restore class indices and let
+\[
+ G_L=\Gal(\Sigma/L),\quad
+ E_\ell=\Omega_\ell^{S_\ell},\quad \Efin=E_1\cdots E_k,\quad
+ P=\Gal(\Sigma/\Efin).
+\]
+The compositum of all $\Omega_\ell$ is $\Sigma$, since every root lies in a block and every field used so far is contained in $\Sigma$. In particular $G_L$ embeds as a subdirect subgroup of $\prod_\ell\Gamma_\ell$, meaning that it projects onto every factor.
+
+Every element of $G$ permutes the classes, preserving the unique matchings and the signs of the block permutations under conjugation. It thus transports the fields $\Omega_\ell$ and identifies their even groups. By Theorem~\ref{thm:local} it transports $S_\ell$ as well. Hence $\Efin/\Q$ is Galois, even if some of the $E_\ell$ coincide.
+
+\begin{lemma}\label{lem:block}
+The joint action of $G_L$ on the $k$ sets of block indices has image $Y\le S_m^k$ with $Y'=A_m^k$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:change}, $Y'$ projects onto each $A_m$. A subdirect product in $X\times A_m$ is full or the graph of a surjection $X\to A_m$, since the kernel of projection to $X$ is normal in $A_m$.
+
+A proper pair projection of $Y'$ would be the graph of an automorphism. Since $\Aut(A_m)=S_m$ by conjugation for $m\ge7$ \cite[Section~2.4.1]{Wilson}, relabelling makes it diagonal. Its normalizer in $S_m^2$ is diagonal as well, since the two components must induce the same conjugation and $A_m$ has trivial centralizer. As $Y$ normalizes $Y'$, the matching is then equivariant for $G_L$. Matched roots have equal stabilizers, so they generate the same field over $L$, contradicting distinct classes.
+
+Now induct on $k$. The projection to the first $k-1$ factors is full. A proper subgroup would yield a surjection $A_m^{k-1}\to A_m$ coupling this product to the last factor. Exactly one factor can map nontrivially, since the images are commuting normal subgroups of a nonabelian simple group. This would give a graph on a pair.
+\end{proof}
+
+\begin{theorem}\label{thm:global}
+Restriction to $\Efin$ gives the exact sequence
+\begin{equation}\label{eq:sequence}
+ 1\longrightarrow\prod_{\ell=1}^k S_\ell
+ \longrightarrow G\longrightarrow\Gal(\Efin/\Q)\longrightarrow1 .
+\end{equation}
+The factors in the kernel act on disjoint classes of root labels. The sequence does not require a splitting.
+\end{theorem}
+\begin{proof}
+By definition $P\le\prod_\ell S_\ell$, and $G_L/P$ embeds into $\prod_\ell(\Gamma_\ell/S_\ell)$. Theorem~\ref{thm:local} and Lemma~\ref{lem:section-free} show that this quotient has no $A_m$-section. Write $Z$ for the image of $P$ in the block group $Y$. Then $Z\triangleleft Y$, $Z\le A_m^k=Y'$, and $Y/Z$ is a quotient of $G_L/P$. If $Z$ were proper in $A_m^k$, some coordinate copy of $A_m$ would have a nontrivial image in $A_m^k/Z$, and simplicity would embed that $A_m$ in $Y/Z$. This is impossible. Hence $Z=A_m^k$.
+
+The projection of $P$ to each $S_\ell$ is normal in $\Gamma_\ell$, since $P\triangleleft G_L$ and $G_L$ surjects onto $\Gamma_\ell$. It has full block image, so Lemma~\ref{lem:unique-max} makes it all of $S_\ell$. Thus $P$ is subdirect in $\prod_\ell S_\ell$ and has full joint simple quotient image. Lemma~\ref{lem:subdirect-simple} gives $P=\prod_\ell S_\ell$. Restriction to $\Efin$ is surjective by normality of $\Sigma/\Q$.
+\end{proof}
+
+
+\section{Two-block realization of the quotient field}\label{sec:construct}
+
+Return to one class with the marked data of Section~\ref{sec:local}. The following theorem collects the arithmetic output of this section and its lifting interface in Section~\ref{sec:lifts}.
+
+\begin{theorem}[Two-block realization and labelled lifting interface]\label{thm:realization}
+Use the marked class data of Section~\ref{sec:local}: the representative polynomial is irreducible over $L$ with its natural $A_m$ or $S_m$ action, $m\ge9$, and $F_1/L(\beta_1)$ is a finite Galois extension with group $H$ having no $A_{m-1}$-section. Let $F_j$ be its conjugate block fields, $\Omega=F_1\cdots F_m$, $V=\prod_{i<j}(\beta_i-\beta_j)$, and $F_j^+=F_j(V)$. From the explicit marked fields and root data, the algorithm constructs $E=\Omega^S$ without constructing $\Omega$. It returns:
+\begin{enumerate}[label=(\roman*)]
+\item the embedded field $F_0=F_1^+\cap F_2^+$, the finite group $D$, and isomorphisms $\phi_j:F_1^+\to F_j^+$ fixing $F_0$ and sending $\beta_1$ to $\beta_j$;
+\item a unit $\theta$ in $F_1^+[D^{\mathrm{ab}}]$ obtained from the explicit bounded integer search, whose transported product $W=\prod_j\phi_j(\theta)$ has coefficient-generated field $E=F_0(w_a:a\in D^{\mathrm{ab}})$;
+\item one integer recovery polynomial of degree $[F_0:\Q]|D^{\mathrm{ab}}|$ for these coefficients, together with certified root identifications.
+\end{enumerate}
+Moreover, in the global exact sequence of Theorem~\ref{thm:global}, a quotient automorphism can be lifted by matching the transported block fields and correcting one $D$-coordinate in each class. The correction is determined by a unique translation of the coefficient list. All field maps and output permutations respect the prescribed root labels.
+\end{theorem}
+\begin{proof}
+Proposition~\ref{prop:intersection} constructs $F_0$ and identifies the local group $D$; the alignment in \eqref{eq:align} supplies the maps. Lemma~\ref{lem:unit-search} proves the bounded search, Theorem~\ref{thm:invariant} identifies the coefficient stabilizer and fixed field, and Proposition~\ref{prop:cover} supplies exact recovery. Lemma~\ref{lem:lift} proves the correction and its compatibility with the global kernel. The degree, height, and precision bounds along the reconstruction algorithm are assembled in Theorem~\ref{thm:resources}.
+\end{proof}
+
+The term two-block refers to the explicit compositum used to compute the intersection. The product $W$ still uses every block conjugate. Intermediate products are evaluated with certified precision and are not represented by adjoining all block fields.
+
+
+\subsection{The intersection of two fields}
+
+With the chosen order on the representative polynomial let
+\[
+ V=\prod_{i<j}(\beta_i-\beta_j),\qquad
+ F_j^+=F_j(V),\qquad F_0=F_1^+\cap F_2^+ .
+\]
+Here $V^2$ is the discriminant of the monic representative polynomial. Choose the correct square root by the labelled complex product. Construct $F_j$ by adjoining the indicated fiber roots to $M_j$ and compute the intersection by rational linear algebra in the embedded compositum $F_1^+F_2^+$.
+
+\begin{proposition}\label{prop:intersection}
+The intersection is the same for any pair of distinct blocks and
+\begin{equation}\label{eq:intersection}
+ F_0=\Omega^{B\rtimes A_m},\qquad
+ \Gal(F_j^+/F_0(\beta_j))\simeq D,\qquad
+ \Gal(E/F_0)\simeq B/K_D\le\A .
+\end{equation}
+In particular $F_0\subseteq E$ and $[F_0(\beta_j):F_0]=m$.
+\end{proposition}
+\begin{proof}
+Use the coordinates of Theorem~\ref{thm:local}. Fixing $V$ is equivalent to even block sign. Within $\Gamma^+$, an element fixes $F_j^+$ pointwise exactly when it fixes $j$ and has identity entry there. By Lemma~\ref{lem:straight} its entries then all belong to $D$, placing it in $J=B\rtimes A_m$.
+
+The two pointwise stabilizers for distinct $i,j$ generate $J$. They contain the two pure alternating point stabilizers, which generate $A_m$ by maximality of a point stabilizer. A pair difference avoiding $i$ lies in the first subgroup, and conjugation by the pure group gives all pair differences. For any tuple of $B$, multiplying by a pair difference cancels its $i$th entry. The remaining tuple is in the first subgroup. This proves the intersection formula by Galois correspondence.
+
+The $J$-orbit of $\beta_j$ has size $m$. The subgroup of $J$ fixing $\beta_j$ acts on $F_j^+$ through its $j$th entry. These entries range over $D$ because $K_D$ contains the pair differences, and the kernel is the pointwise stabilizer above. The extension $F_j^+/F_0(\beta_j)$ is Galois since $F_j^+$ is a splitting field over $M_j$ and $M_j\subseteq F_0(\beta_j)\subseteq F_j^+$. Thus restriction gives the stated group. Finally $S\le J$ and $J/S\simeq B/K_D$, which embeds by the product map into $\A$.
+\end{proof}
+
+Compute $D$ as the automorphisms of $F_1^+$ over $F_0(\beta_1)$ by factoring the minimal polynomial of a primitive element and testing the restrictions. The degree bound below permits enumeration of $D$ and its multiplication table. For each $j$ choose an isomorphism
+\begin{equation}\label{eq:align}
+ \phi_j:F_1^+\longrightarrow F_j^+,\qquad
+ \phi_j|_{F_0}=\id,\qquad \phi_j(\beta_1)=\beta_j ,
+\end{equation}
+with $\phi_1=\id$. Existence follows from pure $A_m$ in the theoretical coordinates. Such an isomorphism sends the constituent fibers to their matches because it respects the defining polynomials over the matched block field. Any two choices differ by precomposition by an element of $D$.
+
+These choices give usable coordinates. Relative to the theoretical coordinates they change the identification by a tuple of $D^m$. This group normalizes $K_D\rtimes A_m$ and $B\rtimes A_m$. Indeed conjugation is trivial on the abelianized product of base tuples, and conjugating a pure permutation by a base tuple introduces a tuple whose product in $\A$ is $1$. Also $B$ contains $K_D$ and is the preimage in $D^m$ of its image in $\A$. Thus both descriptions in \eqref{eq:intersection} and the stated generators of $S$ remain valid in the computed coordinates.
+
+\subsection{A unit in the group algebra}
+
+Write $d=|D|$ and $e=|\A|$. For a field $F$ the group algebra $F[\A]$ has basis $[a]$ for $a\in\A$, with $[a][b]=[ab]$. It is commutative. Field maps act on coefficients and leave the basis symbols fixed.
+
+Choose an integral $\gamma\in F_1^+$ whose $D$-conjugates are distinct. The general algorithm uses a bounded absolute primitive integral element from Lemma~\ref{lem:height}; the smaller choices in the worked examples satisfy the same height requirement. The bounded generator representation of $F_0$ is specified in Section~\ref{sec:bounded-fields}. Form
+\begin{equation}\label{eq:R}
+ \mathcal R(T)=\sum_{h\in D}[\bar h]\prod_{\substack{k\in D\\ k\ne h}}(T-k(\gamma))
+             \quad\text{in } F_1^+[\A][T].
+\end{equation}
+\begin{lemma}[Bounded unit search]\label{lem:unit-search}
+Some integer $t\in\{1,\ldots,e(d-1)+1\}$ makes $\mathcal R(t)$ a unit.
+\end{lemma}
+\begin{proof}
+In the basis $[a]$, multiplication by $\mathcal R(T)$ is an $e\times e$ polynomial matrix, each entry of degree at most $d-1$. Its determinant $p(T)$ therefore has degree at most $e(d-1)$. At $T=\gamma$ only the summand $h=1$ survives, giving a nonzero scalar multiple of $[1]$. The multiplication matrix is then an invertible scalar matrix, so $p$ is nonzero. A nonzero polynomial of that degree cannot vanish at all the indicated integers. At a nonzero value the multiplication map is invertible; the preimage of $1$ is an inverse of $\mathcal R(t)$.
+\end{proof}
+
+Choose the first such integer by rank tests of size $e$ over $F_1^+$. Nonzero determinants remain nonzero under every embedding.
+
+Put $\theta=\mathcal R(t)$ and form the unit
+\begin{equation}\label{eq:W}
+ W=\prod_{j=1}^m\phi_j(\theta)=\sum_{a\in\A}w_a[a]
+                 \quad\text{in }\Omega[\A].
+\end{equation}
+If $D=1$, both $\theta$ and $W$ are $[1]$.
+
+\begin{theorem}\label{thm:invariant}
+The coefficients in \eqref{eq:W} satisfy $E=F_0(w_a:a\in\A)$. No nonidentity translation $W\mapsto[a]W$ fixes $W$.
+\end{theorem}
+\begin{proof}
+For $g\in D$, replacing $h,k$ by $gh,gk$ in \eqref{eq:R} gives $g(\theta)=[\bar g^{-1}]\theta$. Hence an element $(g,\sigma)\in J=B\rtimes A_m$ sends $W$ to
+\[
+                  \Big[\Big(\prod_j\bar g_j\Big)^{-1}\Big] W ,
+\]
+because permuting the factors has no effect. Since $W$ is a unit, $[a]W=W$ implies $[a]=[1]$. The pointwise stabilizer of its coefficients in $J$ is therefore $K_D\rtimes A_m=S$. Apply \eqref{eq:intersection} and Galois correspondence.
+\end{proof}
+
+\subsection{Exact recovery from one integer polynomial}\label{sec:cover}
+
+Intermediate products in \eqref{eq:W} need not lie in small fields. We evaluate them numerically and recover every final coefficient exactly using one polynomial per class.
+
+\begin{proposition}\label{prop:cover}
+Define
+\[
+ C_W(X)=\prod_{a\in\A}(X-w_a),\qquad
+ P_W(X)=\prod_{\lambda:F_0\hookrightarrow\C}\lambda(C_W)(X).
+\]
+Then $C_W\in F_0[X]$, $P_W\in\Z[X]$ and $\deg P_W=[F_0:\Q]e$. All factors for each $\lambda$ can be evaluated using only the embeddings of $F_1^+$.
+\end{proposition}
+\begin{proof}
+The group $J$ permutes the coefficients $w_a$ by translations, so it fixes $C_W$. Each $w_a$ is integral by \eqref{eq:R} and \eqref{eq:W}. Thus the product over embeddings is monic with rational integral coefficients.
+
+List the embeddings $\psi:F_1^+\to\C$ restricting to $\lambda$ by the images of an absolute primitive element. Group them by $\psi(\beta_1)$. There are $m$ groups of size $d$ by \eqref{eq:intersection}. Select one $\psi_j$ from each. The coefficients of $\prod_j\psi_j(\theta)$ are the roots of $\lambda(C_W)$ with multiplicities.
+
+Indeed, any abstract extension $\tilde\lambda$ to $\Omega$ gives another selection $\tilde\lambda\phi_j$. After reordering, corresponding embeddings agree on $F_0(\beta_1)$, so differ by precomposition with elements of $D$ by normality of $F_1^+/F_0(\beta_1)$. The two products thus differ only by translation, which permutes the coefficients.
+\end{proof}
+
+For the identity embedding use the actual maps \eqref{eq:align} to retain the indexing of the coefficients. Multiply all the linear factors with sufficient precision to round the coefficients of $P_W$ to integers. Factor over $\Q$ and isolate the distinct roots. Refining the indexed values identifies each $w_a$ among them. Repeated values define the same embedded number. Section~\ref{sec:precision} gives the precision bounds. Adjoining these numbers to $F_0$ constructs $E$ by Theorem~\ref{thm:invariant}.
+
+\section{Lifting the quotient on labelled roots}\label{sec:lifts}
+
+Form $\Efin$ from the embedded $E_\ell$ and enumerate its automorphisms by factoring the minimal polynomial of a primitive element over $\Efin$. We describe a lift of $\tau\in\Gal(\Efin/\Q)$. Only a generating set of quotient automorphisms needs to be lifted.
+
+\subsection{The sign and the block fields}
+
+The restriction $\tau|_L$ sends the index $u$ to $u'=\tau|_L\circ u$. This specifies the class transport $\ell\mapsto\ell'$ even when several $E_\ell$ are equal. For \emph{every} member $u$ of a class, order its roots $\beta_{u,1},\ldots,\beta_{u,m}$ by the unique matching to the chosen representative, and put
+\[
+                   V_u=\prod_{i<j}(\beta_{u,i}-\beta_{u,j}).
+\]
+The block action is the same on all matched root sets. Thus $V_u$ lies in $F_{0,\ell}$, as it is fixed by $J_\ell$. Moreover adjoining $V_u$ or the representative Vandermonde to $F_j$ gives the same field. Their ratio is fixed by the whole local group and belongs to $L^\times$. By the pair-independent intersection in Proposition~\ref{prop:intersection}, every genuine lift of $\tau$ transports $F_{0,\ell}$ to $F_{0,\ell'}$.
+
+Take $u$ to be the source representative and use the actual transported member $u'$, which may differ from the target representative. Choose any permutation $\sigma_\ell$ of the block indices satisfying
+\begin{equation}\label{eq:sign}
+                \sgn(\sigma_\ell)=\frac{\tau(V_u)}{V_{u'}} .
+\end{equation}
+The right side is $\pm1$ since its square is the ratio of equal discriminants. The ordered Vandermondes can be computed in the specified fields by square-root factorization and matching the signed product on the labelled roots. All class members use the same $\sigma_\ell$.
+
+For each $j$ choose an isomorphism
+\begin{equation}\label{eq:trial}
+ q_j:F_{\ell,j}^+\longrightarrow F_{\ell',\sigma_\ell(j)}^+
+\end{equation}
+extending $\tau|_{F_{0,\ell}}$ and sending $\beta_{u,j}$ to $\beta_{u',\sigma_\ell(j)}$. For each map, factor the minimal polynomial of a source generator over the target and filter its linear roots by the prescribed restrictions. The chosen maps carry each constituent fiber to the prescribed target fiber because the defining coefficients are transported through $L$ and the matched block root.
+
+\begin{lemma}\label{lem:lift}
+The choices in \eqref{eq:trial} exist. In each class, modifying only one of the $q_j$ by precomposition with an element of the source $D$ suffices to make the combined maps a restriction of a genuine lift. One trial product and at most $|\A|$ comparisons of coefficient lists find a valid correction.
+\end{lemma}
+\begin{proof}
+An extension of $\tau$ to $\Sigma$ exists by normality. By \eqref{eq:sign}, in each target class its block permutation differs from the chosen one by an even permutation. By Theorem~\ref{thm:global} we can postcompose simultaneously with these pure even corrections in $P$. This gives a genuine lift $g$ with exactly the prescribed block permutations. Its restrictions show existence of the local maps.
+
+Fix a source class and suppress its index. Every $q_j$ differs from $g|_{F_j^+}$ by precomposition with $\phi_j d_j\phi_j^{-1}$ for some $d_j\in D$, by Proposition~\ref{prop:intersection}. Compute $W_q=\prod_j (q_j\phi_j)(\theta)$ as in \eqref{eq:W}. Retain the source indexing of $\A$. The reindexing in Theorem~\ref{thm:invariant} gives
+\[
+                W_q=\left[\left(\prod_j\bar d_j\right)^{-1}\right]\tau(W).
+\]
+Here $\tau$ acts on the scalar coefficients in $E_\ell$. Compare $W_q$ with the $e$ translations of $\tau(W)$. There is exactly one $a\in\A$ with $W_q=[a]\tau(W)$, since $\tau(W)$ is a unit. Precompose $q_1$ with a representative of $a$ in $D$ (recall $\phi_1=\id$). This multiplies the trial product by $[a^{-1}]$ and puts the corrected tuple in $K_D$.
+
+This comparison uses no unknown extension. Both lists consist of roots of the source polynomial $P_W$ of Proposition~\ref{prop:cover}, so one compares certified indices of its distinct roots. A permutation of coefficients implements each translation.
+
+Perform the procedure independently for all classes. The corrected permutation of the labelled roots differs from $g$ by precomposition with a tuple in $\prod_\ell K_{D_\ell}\le P$. This proves that it belongs to $G$ and induces $\tau$.
+\end{proof}
+
+\subsection{Completing the labelled output}
+
+Combine the recorded kernel generators with the corrected lifts of generators of the final quotient. Correctness follows from Theorem~\ref{thm:global} and Lemma~\ref{lem:lift}. The shared-base algorithm in the next section specifies the full absorption and retirement rules, including the irreducible case.
+
+The local construction produces permutations on the original labels by transporting coordinate actions through the computed identifications. If $\iota$ maps coordinate labels to the given labels, return $\iota s\iota^{-1}$ for a coordinate permutation $s$. The following elementary reduction, related to Jerrum's representation \cite{Jerrum}, gives the stated output size.
+
+\begin{lemma}\label{lem:filter}
+A list of permutations of $n$ letters can be replaced in deterministic polynomial time in its length and $n$ by at most $n-1$ generators of the same group.
+\end{lemma}
+\begin{proof}
+Give each nonidentity permutation an undirected edge joining its least moved point $i$ to its image, which is larger. If the multigraph contains a cycle, traverse a simple cycle starting at its least vertex $v$, using the corresponding permutation or inverse for each oriented step. The composite in traversal order fixes $v$ and every point below $v$. Replace the permutation on the first edge by this composite. The generated subgroup is unchanged, since the replaced list entry occurs once in the word and can be recovered. This also covers two parallel edges. Assign least moved point $n+1$ to identities and omit their edges. Each replacement strictly increases the sum of these indices, so only polynomially many replacements occur. The final forest has at most $n-1$ edges.
+\end{proof}
+
+
+\section{Arbitrary squarefree inputs and explicit number field bases}\label{sec:reducible}
+
+We now prove Theorem~\ref{thm:reducible}, removing both the irreducibility hypothesis and the restriction $K_0=\Q$. Let $K_0=\Q(\alpha_0)\subset\C$ be presented by the monic minimal polynomial $\mu_0\in\Z[X]$ of an integral primitive element $\alpha_0$ of degree $d_0=[K_0:\Q]$ and coefficient height $H_{K_0}$, together with a certified isolating disk for $\alpha_0$. Let $f\in K_0[X]$ be squarefree of degree $n\ge1$ with rational power-basis coefficients of height at most $H_f$.
+
+Choose a positive rational integer $c_1$ clearing the denominators of all power-basis coefficients of $f$, let $a_0\in\Z[\alpha_0]\setminus\{0\}$ be the leading coefficient of $c_1f$, and put $N_0=N_{K_0/\Q}(a_0)\in\Z\setminus\{0\}$. The characteristic polynomial of multiplication by $a_0$ shows that $N_0/a_0\in\Z[\alpha_0]$. Set
+\[
+ \widehat f(X)=N_0^{\,n-1}\frac{N_0}{a_0}\,c_1f(X/N_0).
+\]
+This polynomial is monic, squarefree, and belongs to $\Z[\alpha_0][X]$; its roots are $N_0\alpha_i$. Norms, denominator clearing, and polynomial reduction in the power basis give coefficient bit lengths polynomial in $n,d_0,\log(2H_{K_0}),\log(2H_f)$. Factor $\widehat f$ over $K_0$ into monic irreducibles $\widehat f=f_1\cdots f_t$ of degrees $n_1,\ldots,n_t$ ($\sum_{s=1}^t n_s=n$) by Landau's algorithm~\cite{Landau}. We retain $N_0$ and divide the output disk centers by $N_0$ and their radii by $|N_0|$.
+
+\subsection{Shared-base absorption and maximum-degree retirement}
+
+For each factor $f_s$, choose a root $\alpha_s$ and construct a maximal subfield chain
+\[
+ K_0 = K_{s,0} \subsetneq K_{s,1} \subsetneq \cdots \subsetneq K_{s,\ell_s} = K_0(\alpha_s)
+\]
+using Lemma~\ref{lem:chain} over $K_0$ (with $K_0$-linear equalizers $U_h$ computed over $\Q$ via the power basis of $K_0$). For $n_s=1$ the chain has length zero. Maintain a single shared normal extension $L/K_0$ inside $\C$, initialized at $L=K_0$, together with a partition of $\{1,\ldots,t\}$ into \emph{active} factors $\mathcal A$, \emph{finished} factors $\mathcal F$, and \emph{retired} factors $\mathcal R$. Initialize $\mathcal A=\{s:n_s\ge2\}$, $\mathcal F=\{s:n_s=1\}$, and $\mathcal R=\varnothing$; the roots of the initially finished factors already belong to $K_0$. The list $\mathcal M_{\mathrm{ret}}$ of retired cut classes is initially empty. Each active factor $s\in\mathcal A$ starts at $i_s=1$ and tracks parameters
+\[
+ r_s=[K_{s,i_s-1}:K_0],\quad m_s=[K_{s,i_s}:K_{s,i_s-1}],\quad b_s=[K_{s,\ell_s}:K_{s,i_s}],\quad n_s=r_s m_s b_s,
+\]
+such that all $r_s$ $K_0$-embeddings $u:K_{s,i_s-1}\hookrightarrow L$ land in $L$. Finished factors ($s\in\mathcal F$) have all their roots in $L$ and contribute $(r_s,m_s,b_s)=(n_s,1,1)$.
+
+The algorithm repeats the following three rules while $\mathcal A\ne\varnothing$:
+\begin{enumerate}[label=\textbf{R\arabic*.}]
+\item \textbf{Bounded-order absorption.} For each $s\in\mathcal A$, test the relative splitting degree over $L$ of one embedding polynomial $p_{s,u}\in L[X]$ with bound $4^{m_s}$. If any $s\in\mathcal A$ passes, adjoin all roots of all $p_{s,u}$ to $L$ (keeping $L/K_0$ normal), increment $i_s\leftarrow i_s+1$ (moving $s$ to $\mathcal F$ if $i_s>\ell_s$), and restart at \textbf{R1}.
+\item \textbf{Large-fiber absorption.} If any active factor $s$ has $b_s\ge m_s-1$, adjoin all roots of all its embedding polynomials $p_{s,u}$ to $L$, advance that factor by one chain step (moving it to $\mathcal F$ if the chain ends), and restart at \textbf{R1}. No linking computation is needed. If this also splits a layer of another factor, its next \textbf{R1} test advances that layer without enlarging $L$.
+\item \textbf{Maximum-degree class retirement.} The preceding tests have now established $m_s\ge9$ and $1\le b_s\le m_s-2$ for every active factor. By Lemma~\ref{lem:change}, each $p_{s,u}$ is irreducible over $L$ with group $A_{m_s}$ or $S_{m_s}$. Set $m=\max_{s\in\mathcal A}m_s$ and $I=\{s\in\mathcal A:m_s=m\}$. Compute linking only among the pairs $(s,u)$ with $s\in I$: two pairs are linked if the second polynomial has a root in the degree-$m$ field of the first. Let $\mathcal M$ be their classes. In a class $\cls$, the matched fibers have degrees $b_s$, and their union at one block index has size $B_\cls=\sum_{(s,u)\in\cls}b_s$. Its local fiber group satisfies
+\begin{equation}\label{eq:red-small}
+ H_\cls\ \le\ \prod_{(s,u)\in\cls} S_{b_s},\qquad
+ |H_\cls|\le\prod_{(s,u)\in\cls}b_s!\le m^{B_\cls},\qquad
+ b_s\le m-2.
+\end{equation}
+Thus $H_\cls$ has no $A_{m-1}$-section and no $A_m$-section by Lemma~\ref{lem:section-free}. There is no upper bound on the merged size $B_\cls$. For each $\cls\in\mathcal M$, apply Sections~\ref{sec:local} and~\ref{sec:construct} over $L$ to construct $F_{\cls,j}^+$, $F_{0,\cls}$, $D_\cls$, the unit $W_\cls$, the integer recovery polynomial $P_{W_\cls}$, and $E_\cls=\Omega_\cls^{S_\cls}$ with $[E_\cls:L]\le2|H_\cls|$. The recovery polynomial uses all $\Q$-embeddings of $F_{0,\cls}$, including those that change the embedding of $K_0$. Record the pure 3-cycles and pair differences generating $S_\cls=K_{D_\cls}\rtimes A_m$, and update
+\[
+ L \;\longleftarrow\; L\cdot\prod_{\cls\in\mathcal M} E_\cls.
+\]
+Append $\mathcal M$ to $\mathcal M_{\mathrm{ret}}$, move all factors in $I$ from $\mathcal A$ to $\mathcal R$, and restart at \textbf{R1}. The set $I$ contains whole factors, linking is preserved by $\Gal(L/K_0)$, and Theorem~\ref{thm:local} transports the local kernels under class conjugation. Consequently the updated $L$ remains normal over $K_0$.
+\end{enumerate}
+
+When $\mathcal A=\varnothing$, set $L_{\mathrm{final}}=L$ and denote the complete list of retired classes across all invocations of \textbf{R3} by $\cls_1,\ldots,\cls_M$, with block degrees $m_1\ge\cdots\ge m_M\ge 9$.
+
+\subsection{Exact degree bound and multi-degree direct-product theorem}
+
+\begin{proposition}[Product potential and multi-factor degree ceiling]\label{prop:red-degree}
+With $\Psi(x)=3(x+1)$, let $F$ be any maintained normal field, local or final quotient field, or one- or two-block field constructed at retirement during \textbf{R1}--\textbf{R3}. Then
+\[
+ [F:K_0] \;\le\; \prod_{s=1}^t \frac{6^{n_s}}{\Psi(n_s)} \;<\; 6^n .
+\]
+The same bound, multiplied by $d_0$, bounds the degree of every integer recovery polynomial $P_{W_\cls}$. In particular, $[L_{\mathrm{final}}:\Q]\le d_0\cdot 6^n$ and $\deg P_{W_\cls}\le d_0\cdot 6^n$.
+\end{proposition}
+\begin{proof}
+We maintain the product potential invariant
+\begin{equation}\label{eq:prod-pot}
+ [L:K_0]\cdot\prod_{s=1}^t \Psi(n_s)
+ \;\le\;
+ \left(\prod_{s\in\mathcal A} \Psi(m_s b_s)^{r_s}\right)
+ \left(\prod_{s\in\mathcal F\cup\mathcal R} 6^{n_s}\right).
+\end{equation}
+Initially $L=K_0$ and $m_s b_s=n_s, r_s=1$ for all $s\in\mathcal A$. Every initially finished factor has $n_s=1$ and contributes $6^{n_s}=\Psi(n_s)$, so \eqref{eq:prod-pot} holds with equality.
+
+In \textbf{R1}, absorbing factor $s$ multiplies $[L:K_0]$ by at most $\min(m_s!,4^{m_s})^{r_s}$, which is bounded by $(\Psi(b_s)^{m_s}/\Psi(m_s b_s))^{r_s}$ as in Proposition~\ref{prop:potential}; this preserves \eqref{eq:prod-pot}, with $\Psi(1)^{n_s}=6^{n_s}$ when $s$ moves to $\mathcal F$.
+
+In \textbf{R2}, only one factor $s$ is advanced. Put $m=m_s$ and $b=b_s\ge m-1$. Its splitting fields have joint degree at most $(m!)^{r_s}$ over $L$, and
+\[
+ m!\le m^{m-1}\le(b+1)^{m-1}
+ \le\frac{\Psi(b)^m}{\Psi(mb)}.
+\]
+The last inequality follows from $m\le3^{m-1}$ and $\Psi(mb)\le m\Psi(b)$. Raising to the $r_s$th power preserves \eqref{eq:prod-pot}; no class-orbit count is required.
+
+In \textbf{R3}, the classes partition the pairs $(s,u)$ with $s\in I$. Each class is nonempty, so
+\[
+ [L_{\mathrm{new}}:L]
+ \le\prod_{\cls\in\mathcal M}2|H_\cls|
+ \le\prod_{\cls\in\mathcal M}\prod_{(s,u)\in\cls}(2b_s^{b_s})
+ =\prod_{s\in I}(2b_s^{b_s})^{r_s}.
+\]
+For $m\ge9$ and $1\le b\le m-2$,
+\begin{equation}\label{eq:retirement-scalar}
+ 2b^b\Psi(mb)
+ \le6m\,b^b(b+1)
+ \le3^m(b+1)^m
+ =\Psi(b)^m
+ \le6^{mb}.
+\end{equation}
+Here $6m\le3^m$ for $m\ge3$, $b^b(b+1)\le(b+1)^{b+1}\le(b+1)^m$, and $\Psi(b)\le6^b$. Thus replacing each retired factor's contribution $\Psi(mb_s)^{r_s}$ by $6^{n_s}$ pays for the whole extension and preserves \eqref{eq:prod-pot}.
+
+The one- and two-block fields obey the same ceiling. For a class $\cls$ their degrees over the pre-retirement $L$ are at most
+\[
+ [F_{\cls,1}^+F_{\cls,2}^+:L]
+ \le2m^2\prod_{(s,u)\in\cls}b_s^{2b_s}.
+\]
+For $m\ge9$ and $1\le b\le m-2$,
+\begin{equation}\label{eq:two-block-scalar}
+ 2m^2b^{2b}\Psi(mb)
+ \le12m^{2b+4}
+ \le(12m^6)^b
+ \le6^{mb}.
+\end{equation}
+Indeed $\Psi(mb)\le6m^2$, $b\le m$, and $2b+4\le6b$. The inequality $12m^6\le6^m$ holds at $m=9$ and is preserved on increasing $m$, because $(1+1/m)^6\le(10/9)^6<6$. Apply \eqref{eq:two-block-scalar} once for every $(s,u)\in\cls$: the product overcounts the single factor $2m^2$, and therefore bounds the two-block degree times $\prod_{(s,u)\in\cls}\Psi(mb_s)$ by $6^{mB_\cls}$. For all other active pairs use $\Psi(m_sb_s)\le6^{m_sb_s}$. Combining these bounds with \eqref{eq:prod-pot} proves the stated ceiling for the two-block field and all its subfields.
+
+Each local quotient has relative degree at most $2|H_\cls|$, paid for by \eqref{eq:retirement-scalar} on its constituent pairs. The recovery-polynomial bound follows from the same charge: with $e=|D^{\mathrm{ab}}|$ and $R=H_0/D$,
+\[
+ [F_0:L]e=[\Gamma:\Gamma^+]\,|R|\,e
+ \le 2|H_0/D|\,|D|\le2|H|,
+ \qquad \deg P_W=[L:\Q][F_0:L]e.
+\]
+Finally, at every stage $\Psi(m_sb_s)^{r_s}\le6^{n_s}$; substituting this in \eqref{eq:prod-pot} gives the ceiling for every maintained field, including $L_{\mathrm{final}}$.
+\end{proof}
+
+\begin{theorem}[Multi-degree global direct product]\label{thm:red-global}
+At termination of \textbf{R1}--\textbf{R3}, let $\cls_1,\ldots,\cls_M$ be all retired classes across all invocations of \textbf{R3}. Then every representative block polynomial $p_{\cls_\ell}$ remains irreducible over $L_{\mathrm{final}}$ with alternating Galois group $A_{m_\ell}$, no two classes are linked over $L_{\mathrm{final}}$, and restriction to $L_{\mathrm{final}}$ yields the exact sequence
+\begin{equation}\label{eq:red-sequence}
+ 1 \;\longrightarrow\; \prod_{\ell=1}^M S_{\cls_\ell}
+   \;\longrightarrow\; G
+   \;\longrightarrow\; \Gal(L_{\mathrm{final}}/K_0)
+   \;\longrightarrow\; 1 .
+\end{equation}
+In particular, the exact order of $G$ is
+\begin{equation}\label{eq:exact-order}
+ |G| \;=\; [L_{\mathrm{final}}:K_0]\cdot\prod_{\ell=1}^M\left(\frac{m_\ell!}{2}\,|D_{\cls_\ell}|^{m_\ell-1}\,|[D_{\cls_\ell},D_{\cls_\ell}]|\right).
+\end{equation}
+\end{theorem}
+\begin{proof}
+Fix a retirement round $\mathcal M$ of maximum degree $m$, and let $L_0$ and $L_1$ be the shared fields immediately before and after that round. By \eqref{eq:red-small} and Lemma~\ref{lem:section-free}, every $H_\cls$ has no $A_m$-section. Theorem~\ref{thm:local} gives the same exclusion for $\Gal(E_\cls/L_0)\simeq\Gamma_\cls/S_\cls$. Since $\Gal(L_1/L_0)$ embeds into their product, it also has no $A_m$-section.
+
+After this round every remaining active factor satisfies $m_s<m$ and $b_s\le m_s-2<m$. Advancing a chain step replaces the remaining degree $m_sb_s$ by $b_s$, so every later block degree $m'$ is still smaller than $m$. A later \textbf{R1} or \textbf{R2} extension has Galois group embedding into a product of subgroups of $S_{m'}$, whose order is less than $|A_m|$. At a later \textbf{R3} round the local fiber groups embed into products of $S_{b'}$ with $b'\le m'-2<m$. They have no $A_m$-section, so Theorem~\ref{thm:local} gives the same property for their local quotients. Each shared-field extension is Galois. Closure under subgroups, products and extensions in Lemma~\ref{lem:section-free} therefore proves
+\begin{equation}\label{eq:retirement-persistence}
+             \Gal(L_{\mathrm{final}}/L_0)\text{ has no }A_m\text{-section}.
+\end{equation}
+This uses the section exclusion for the local quotients, not an order bound on the merged fiber group.
+
+For $\cls\in\mathcal M$, let $T_\cls$ be its block splitting field over $L_0$. Its group is $A_m$ or $S_m$. The quotient corresponding to $T_\cls\cap L_{\mathrm{final}}$ is a quotient of the group in \eqref{eq:retirement-persistence}, so its kernel contains $A_m$. Since $V_\cls\in E_\cls\subseteq L_{\mathrm{final}}$, the kernel is exactly $A_m$. Hence $\Gal(T_\cls L_{\mathrm{final}}/L_{\mathrm{final}})=A_m$. The group $\Gal(\Omega_\cls L_{\mathrm{final}}/L_{\mathrm{final}})$ is a normal subgroup of $S_\cls$, because $E_\cls\subseteq L_{\mathrm{final}}$ and $L_{\mathrm{final}}/L_0$ is Galois. It surjects onto $A_m$, so Lemma~\ref{lem:unique-max} makes it all of $S_\cls$.
+
+By Lemma~\ref{lem:block}, the joint block group $Y$ for the classes of $\mathcal M$ over $L_0$ has $Y'=A_m^{|\mathcal M|}$. Its kernel after base change to $L_{\mathrm{final}}$ is contained in this product, since all block Vandermondes belong to $L_{\mathrm{final}}$. If that kernel were proper, the quotient of the product would have an $A_m$-section, contradicting \eqref{eq:retirement-persistence}. The joint block image for this round remains the full product. In particular its block polynomials remain irreducible and its distinct classes remain unlinked.
+
+Successive retirement rounds have strictly decreasing block degrees, so their alternating groups are nonisomorphic. The joint block image across rounds is again the full product. Indeed Goursat's lemma would otherwise give a nontrivial common quotient between products of nonisomorphic nonabelian simple groups; every nontrivial quotient of such a product has one of its direct factors as a simple quotient. The two products have no such factor in common. This also rules out linking between different rounds.
+
+All finished roots belong to $L_{\mathrm{final}}$, and the retired class fields cover every other root. Therefore $P=\Gal(\Sigma/L_{\mathrm{final}})$ embeds subdirectly into $\prod_{\ell=1}^M S_{\cls_\ell}$. Its joint simple-quotient image is the full product $\prod_\ell A_{m_\ell}$ just proved. Lemmas~\ref{lem:unique-max} and~\ref{lem:subdirect-simple} give $P=\prod_\ell S_{\cls_\ell}$. Restriction to the normal field $L_{\mathrm{final}}$ is surjective, proving \eqref{eq:red-sequence}. Finally $|K_D|=|D|^{m-1}|[D,D]|$ gives \eqref{eq:exact-order}.
+\end{proof}
+
+Enumerate $\Gal(L_{\mathrm{final}}/K_0)$ by factoring an absolute primitive polynomial over $L_{\mathrm{final}}$ and retaining the automorphisms fixing $\alpha_0$. To lift a quotient generator $\tau$, first send every root $\alpha$ of a finished factor to $\tau(\alpha)$ and match its certified label; all these roots belong to $L_{\mathrm{final}}$. On retired factors proceed as in Lemma~\ref{lem:lift}. For each retired round $\mathcal M$, $\tau$ permutes its classes because it fixes $K_0$, preserves each intermediate normal field $L_0$, and preserves the linking relation over that field. The lemma supplies the Vandermonde sign and unique single-block translation correction in each class independently. The resulting permutation agrees with a genuine lift on the finished roots and differs from it on retired roots only by the kernel in \eqref{eq:red-sequence}. Combining these lifts with the recorded generators of $\prod_{\ell=1}^M S_{\cls_\ell}$, applying Lemma~\ref{lem:filter}, and running deterministic Schreier--Sims~\cite{Seress} gives at most $n-1$ generators and a strong generating set, and independently confirms~\eqref{eq:exact-order}. If every factor is initially finished, $L_{\mathrm{final}}=K_0$ and the returned generating list is empty.
+
+\section{Field degrees, heights, and total bit complexity}\label{sec:bits}
+
+\begin{theorem}[Resource bounds for the explicit-field construction]\label{thm:resources}
+For the input of Theorem~\ref{thm:reducible}, put
+\[
+ \Delta=\frac{6^n}{\prod_s3(n_s+1)},\qquad
+ \mathcal B=2^{O(n)}\operatorname{poly}
+       \bigl(d_0,\log(2H_{K_0}),\log(2H_f)\bigr),
+\]
+where the constants and polynomial exponent are absolute. The construction has the following bounds.
+\begin{enumerate}[label=(\roman*)]
+\item Every specified maintained normal or quotient field and every retirement one- or two-block field has degree at most $\Delta$ over $K_0$. Every integer coefficient-recovery polynomial has degree at most $d_0\Delta$.
+\item The number of retained generators, their logarithmic conjugate heights, all temporary field degrees and rational-coordinate bit lengths, and the precision used for exact recovery are bounded by $\mathcal B$.
+\item All stages, including unsuccessful bounded-order probes, candidate maps, intersections, coefficient recovery, and labelled lifts, have total bit cost $\mathcal B$.
+\end{enumerate}
+The exact ceiling in (i) is not asserted for every temporary field. Neither (i) nor (iii) specifies an absolute exponential constant for the total runtime.
+\end{theorem}
+\begin{proof}
+Part (i) is Proposition~\ref{prop:red-degree}. For (ii), the bounded representation lemma and Lemma~\ref{lem:retirement-height} control retained data; the temporary-degree argument below and Section~\ref{sec:precision} control auxiliary representations and precision. That section also counts the stages and candidate operations and applies fixed-polynomial exact-arithmetic algorithms, proving (iii). The details follow so that the costs of rejected probes and the heights inherited across retirement are included.
+\end{proof}
+
+
+We give the size and precision arguments separately. A number field is represented by a primitive algebraic integer, its monic minimal polynomial, and an isolator for the chosen embedding. Elements have rational power-basis coordinates. Throughout this section, a quantity has \emph{admissible size} if it is bounded by $2^{O(n)}\operatorname{poly}(d_0,\log(2H_{K_0}),\log(2H_f))$, with absolute constants and a fixed polynomial exponent. For the rational-base construction set $d_0=1$ and $H_{K_0}=1$. This bound applies to degrees, list lengths and bit lengths. Field elements may have much larger magnitudes. Fixed polynomial combinations of these bounds still have admissible size.
+
+\subsection{Degrees and sizes of groups}
+
+\begin{proposition}\label{prop:degree}
+For the irreducible construction over $\Q$, the successive top fields $L$, the final quotient field $\Efin$ at a cut, and every two-block compositum $F_1^+F_2^+$ have absolute degree at most
+\[
+                         \frac{6^n}{3(n+1)} .
+\]
+The same degree bound holds for each $P_W$ of Proposition~\ref{prop:cover}.
+\end{proposition}
+\begin{proof}
+Apply Proposition~\ref{prop:red-degree} with $K_0=\Q$ and $t=1$. Rules~\textbf{R1}--\textbf{R3} then give precisely the irreducible absorption-and-cut construction. The recovery-polynomial estimate is included in the same product-potential calculation.
+\end{proof}
+
+In particular $d=|D|\le |H|$ has admissible size. We compute the multiplication table of $D$, the subgroup generated by its commutators, and the quotient $\A$ by cosets. These are polynomial costs in $d$ and the cost of composing field maps. We never list $D^m$. The unit $W$ has just $e$ scalar coefficients.
+
+For temporary fields an admissible degree bound suffices. Implement a bounded-order test by factoring over the current field before each root adjunction. If its present relative degree over the test base is $q$ and the next irreducible factor has degree $h$, stop and report that the bound is exceeded when $qh>4^m$; no over-threshold extension needs to be constructed. Otherwise adjoin a root and continue until the polynomial splits. With absorption, successive prescribed embedded fields are subfields of the next top field. At a cut, the same monotonicity holds while forming one- and two-block fields or the final quotient field. Auxiliary candidate extensions and composita of a fixed number of absolute number-field encodings have degree bounded by a fixed product of the defining degrees, hence $2^{O(n)}\operatorname{poly}(d_0)$ over $\Q$ in the general-base case. This auxiliary bound is separate from the exact ceiling for maintained fields. We never form the joint compositum of all $m$ fiber fields to compute $W$.
+
+There are $O(n)$ restarts: each absorption advances a chain and each retirement removes whole active factors. At most $n$ active factors are tested at a restart, giving $O(n^2)$ bounded-order probes, including failures. Each probe uses at most $m$ root adjunctions and relative degree at most $4^m$ over its test base. Its retained generators consist of those of $L$ and bounded original chain roots. Discarding a failed probe therefore creates no additional height recurrence between reconstruction rounds. This accounts for rejected tests within the same total bit bound.
+
+\subsection{Keeping field representations bounded}\label{sec:bounded-fields}
+
+For an integral element $z$ let $u(z)$ be an integer upper bound on $\log_2\max(1,|\sigma z|)$ over all absolute embeddings $\sigma$. We track these bounds directly, without computing logarithms of algebraic numbers. Ceilings are absorbed into the absolute additive constants below.
+
+\begin{lemma}\label{lem:height}
+Suppose an embedded field of degree $q$ is generated by $l\ge1$ integral elements with $u(z)\le U$. It admits a primitive integral element $\eta$ with
+\[
+ u(\eta)\le U+\lceil\log_2(lq^2)\rceil,\qquad
+ \log_2 H(\mu_\eta)\le q(1+u(\eta)),
+\]
+where $\mu_\eta$ denotes the monic minimal polynomial. Given the generators in a common field, the combination can be found with polynomially many rational operations in the ambient degree and $l$. Power-basis coordinates of the generators have bit length polynomial in $q,U,\log(2l)$.
+\end{lemma}
+\begin{proof}
+Adjoin one generator $z$ at a time. Replace the previous primitive element $v$ by $v+az$ for an integer $0\le a\le q^2$. Two different embeddings of $\Q(v,z)$ exclude at most one value of $a$, so one choice is primitive. Find it by maximizing the degree, computed by the first dependence among successive powers. An upper bound on $q$ suffices for searching, or stop at the first value generating both $v$ and $z$ by linear algebra. The least successful $a$ is at most $q^2$. Each generator enters the combination only once. This proves the bound on conjugates, and expanding the product over embeddings proves the coefficient estimate.
+
+For any integral element $z$ in this field, its coordinates in the basis $1,\eta,\ldots,\eta^{q-1}$ solve the system with matrix $(\Tr(\eta^{i+j}))_{0\le i,j<q}$ and right side $(\Tr(z\eta^i))_{0\le i<q}$. The matrix is nonsingular by separability. These entries are rational integers of log size $O(\log(2q)+2q\,u(\eta)+u(z))$. Determinant bounds give the assertion for both numerators and denominators.
+\end{proof}
+
+We distinguish the integral generators retained between operations from the temporary power bases used for exact arithmetic. The retained lists follow four rules.
+
+\begin{enumerate}[label=(\roman*)]
+\item The initial shared field retains $\alpha_0$. The separate input root fields are generated over $K_0$ by their scaled input roots. The normalization and the Cauchy bound under every embedding of $K_0$ give them logarithmic conjugate height polynomial in $n,d_0,\log(2H_{K_0}),\log(2H_f)$. An intermediate chain field is generated over $K_0$ by coefficients of the relative minimal polynomial of its scaled input root, by Lemma~\ref{lem:coefficient-generators}. That lemma bounds the conjugates of these coefficients; Lemma~\ref{lem:height}, in degree at most $d_0n$, then gives a bounded primitive chain generator. Let $U_*$ be a fixed polynomial bound for these elements, all their $K_0$-conjugates, and the Vandermondes used below. This collection depends only on the input root fields. Rules~\textbf{R1} and~\textbf{R2} append elements from it.
+\item In a one- or two-block construction append the block roots, the indicated scaled input roots, and $V$ to the current retained list for $L$. If block roots have bound $U_\beta$, then $u(V)\le\binom m2(1+U_\beta)$ suffices. These added elements are covered by $U_*$. The bound for a primitive element of the enlarged field follows from Lemma~\ref{lem:height} and the inherited generator bound, not from an iterated estimate on temporary coordinates.
+\item Find $F_0$ by equating elements of the two power bases inside the two-block compositum. The trace argument and determinant bounds control this temporary intersection basis. To choose the generators retained for later rounds, take a bounded integral absolute primitive element $\eta$ of $F_1^+$ and compute
+\[
+ q_\eta(T)=\operatorname{minpoly}_{F_0}(\eta)
+          =T^\nu+c_1T^{\nu-1}+\cdots+c_\nu,
+ \qquad \nu=[F_1^+:F_0]=m|D|.
+\]
+Retain the previous generators of $L$ and the integral coefficients $c_i$. Lemma~\ref{lem:coefficient-generators} says precisely that these coefficients generate $F_0$ over $L$ and satisfy $u(c_i)\le\nu(u(\eta)+1)$. Compute the polynomial by factoring over the temporary representation of $F_0$ or by linear dependence of powers over $F_0$, then discard the temporary intersection basis. Both computations have fixed polynomial cost in the current representation sizes. We may take $\gamma=\eta$ in \eqref{eq:R}.
+\item For $E_\ell$ keep these generators and the scalar coefficients of $W$, whose heights are bounded below and in Section~\ref{sec:precision}. For $\Efin$, or the shared-field update in \textbf{R3}, keep the old generator list once and append the new coefficient lists over all classes.
+\end{enumerate}
+
+For a compositum, factor a defining polynomial over the current field, and choose the factor containing the prescribed complex root. This selection can be made by listing embeddings of each simple extension restricting to the given base embedding and comparing the image of the adjoined root with its isolator. A candidate extension has the usual product basis. Its rational structure constants have bit length polynomial in its two defining degrees and input coordinate lengths, by polynomial reduction. To pass to a primitive element use rational linear algebra in that basis. For example successive powers can be computed using a single multiplication matrix with denominators cleared, whose $j$th power has bit length polynomial in $j$ and the matrix encoding. Factorization over a represented number field is deterministic polynomial time in these input sizes \cite{Landau,Erratum,Lenstra}.
+
+After each adjunction retain these algebraic generators and express them in a fresh primitive basis. The conjugate estimates and trace system in Lemma~\ref{lem:height} control the coordinates from the retained generator heights, without repeatedly applying a coordinate-height estimate along a sequence of composita. The same argument applies in bounded-order tests by retaining the adjoined block roots. Embeddings and isomorphisms in \eqref{eq:align} and \eqref{eq:trial} can be enumerated by factoring the minimal polynomial of a source primitive element over the target and testing the indicated restrictions exactly. The next lemma bounds the heights of the new generators retained at successive retirements.
+
+\begin{lemma}[Uniform heights under repeated retirement]\label{lem:retirement-height}
+For the input of Theorem~\ref{thm:reducible}, the generator choices above give every retained integral generator logarithmic conjugate height at most
+\[
+ 2^{O(n)}\operatorname{poly}\bigl(d_0,\log(2H_{K_0}),\log(2H_f)\bigr),
+\]
+with an absolute, fixed polynomial exponent. The same bound applies to their power-basis coordinate lengths and to the temporary intersection computations.
+\end{lemma}
+\begin{proof}
+Use the input-derived bound $U_*$ in rule~(i). For a retired class $\cls$, write $B_\cls$ for its merged block size, $d_\cls=|D_\cls|$, and $\nu_\cls=m_\cls d_\cls$. By \eqref{eq:red-small},
+\[
+ d_\cls\le\prod_{(s,u)\in\cls}b_s!\le m_\cls^{B_\cls},
+ \qquad B_\cls\ge1,\quad m_\cls\ge9.
+\]
+For $m\ge9$ we have $2m^2\le2^m$: check $m=9$ and use $(m+1)^2\le2m^2$ for the successor step. Consequently, for every $B\ge1$,
+\begin{equation}\label{eq:height-budget}
+ 2\nu_\cls=2m_\cls d_\cls
+ \le2m_\cls^{B_\cls+1}
+ \le(2m_\cls^2)^{B_\cls}
+ \le2^{m_\cls B_\cls}.
+\end{equation}
+Each retired class contains exactly $m_\cls B_\cls$ input roots. Within a round the classes partition all roots of the retired factors, and those factors never reenter the active set. Thus their root charges are disjoint across rounds:
+\[
+ \sum_{\cls\ \mathrm{retired}}m_\cls B_\cls\le n,
+ \qquad
+ \prod_{\cls\ \mathrm{retired}}2\nu_\cls\le2^n.
+\]
+At most $\nu_\cls$ coefficients of $q_\eta$ and $e_\cls\le d_\cls$ coefficients of $W_\cls$ are retained per class. Together with the initial generator lists this gives total list length $2^{O(n)}$; its logarithm is $O(n)$.
+
+Let $U_L\ge\max(1,U_*)$ bound the logarithmic conjugate heights of the generators retained for the current $L$. The field $F_1^+$ is generated by these elements and the bounded input elements of its block. Its absolute degree is at most $d_0 6^n$. Lemma~\ref{lem:height} therefore chooses $\eta$ with
+\[
+ u(\eta)\le U_L+C(n+\log(2d_0))
+\]
+for an absolute constant $C$. Lemma~\ref{lem:coefficient-generators} bounds the retained coefficients of $q_\eta$ by $\nu_\cls(u(\eta)+1)$, including absolute embeddings that change $K_0$.
+
+Take $\gamma=\eta$ for \eqref{eq:R}. Since $t\le e(d-1)+1\le d^2$, the coefficient-sum norm gives
+\[
+ u(w_a)\le m\log_2d+m(d-1)\bigl(u(\eta)+2\log_2d+1\bigr)
+          \le md\bigl(u(\eta)+3\log_2d+2\bigr).
+\]
+The formula remains an upper bound when $d=1$, for which $W=[1]$. Any alternative bounded $\gamma$ obeying the same conjugate estimate can be used as well.
+
+Choose one $A=C'(n+\log(2d_0)+1)$ large enough to absorb these additive terms for every class; \eqref{eq:height-budget} bounds each $\log_2d_\cls$ by $n$. In a retirement round $\mathcal M$, with $\nu_{\max}=\max_{\cls\in\mathcal M}\nu_\cls$, the new retained heights satisfy
+\[
+ U_{\mathrm{new}}\le\nu_{\max}(U_L+A).
+\]
+For $V_L=U_L+A$ this implies
+\[
+ V_{\mathrm{new}}\le(\nu_{\max}+1)V_L
+ \le\left(\prod_{\cls\in\mathcal M}2\nu_\cls\right)V_L.
+\]
+Rules~\textbf{R1} and~\textbf{R2} do not increase $U_L$, which already bounds $U_*$. Multiplying over retirement rounds gives $V_{\mathrm{final}}\le2^n V_{\mathrm{initial}}$. This proves the height assertion with fixed polynomial dependence on $d_0$ and the input logarithmic heights.
+
+The temporary intersection basis and relative-minimal-polynomial calculation introduce only fixed polynomial overhead in the current field degrees and inherited height bound. These temporary basis elements are discarded after the coefficients of $q_\eta$ have been computed. Fresh primitive representations and their coordinate lengths are then bounded by Lemma~\ref{lem:height} from the retained generators, so the temporary overhead is not iterated between retirement rounds. This proves the remaining assertions.
+\end{proof}
+
+\subsection{Precision and certification}\label{sec:precision}
+
+Use deterministic polynomial-time complex root isolation and refinement after clearing denominators and taking square-free parts \cite[Theorem~5]{Roots}. In particular a monic integral polynomial of degree $N$ with all roots of modulus at most $2^U$ has distinct roots separated by at least
+\begin{equation}\label{eq:separation}
+                  2^{-N^2(U+1)}
+\end{equation}
+for $U\ge0$. Indeed the monic square-free part is integral, and its nonzero discriminant has absolute value at least one. Bound all pair differences except the smallest by $2^{U+1}$. For fewer than two distinct roots no separation test is needed. This also justifies matching algebraic values from different fields by applying the bound to a product of defining polynomials. Exact equality can be decided by matching to distinct roots, even in the presence of repeated roots.
+
+For the initial monic integral polynomial over $K_0$, use the integer norm polynomial obtained by multiplying its conjugates over all embeddings of $K_0$. Its degree is at most $d_0n$. Isolate its square-free part and select the roots belonging to the prescribed base embedding by the compatible field embeddings described above. Repeated roots in the norm cause no difficulty. The logarithmic conjugate bounds of Lemma~\ref{lem:retirement-height} control its coefficient lengths and the analogous embedding-selection computations for later represented fields.
+
+For vectors in the group algebra and for ordinary polynomials, use the sum of the absolute values of coefficients. Both norms are submultiplicative by convolution. Let $U\ge1$ be an integer bounding $u(\gamma)$ and set
+\begin{equation}\label{eq:precision}
+ t_* = e(d-1)+1,\quad M=d(t_*+2^U)^{d-1},\quad
+ N=[F_0:\Q]e,\quad \Delta=(2M^m)^{-N^2}.
+\end{equation}
+Under all embeddings $\|\theta\|\le M$ by \eqref{eq:R}, so $\|W\|\le M^m$, $H(P_W)\le(1+M^m)^N$ and distinct roots of $P_W$ are at least $\Delta$ apart by \eqref{eq:separation}. These estimates also apply to trial products. In each determinant test the entries are sums of at most $d$ products of length at most $d-1$ in $F_1^+$. They have admissible bit length by the same bound and Lemma~\ref{lem:height}. Invertibility can equally be tested on the underlying rational vector space by matrix rank.
+
+Compute the coefficients of $\theta$ exactly in $F_1^+$. Approximate each embedded coefficient by a complex dyadic of absolute error at most $\epsilon$, with $e\epsilon\le1$. A telescoping difference of products bounds the error in $W$ by
+\[
+                  \eta=me(M+1)^{m-1}\epsilon.
+\]
+Choose $\epsilon$ a negative power of two small enough that
+\[
+             \eta<\min\left\{\frac{\Delta}{16},
+                   \frac{1}{4N(2+M^m)^{N-1}}\right\}.
+\]
+The same telescoping estimate on the $N$ linear factors bounds the coefficient errors in $P_W$ by $N(2+M^m)^{N-1}\eta<1/4$. Rounding is unique. Isolate the distinct roots to radius below $\Delta/16$ and match each computed value to its nearest center.
+
+The precision in bits is polynomial in $m,d,N,U$. Exact dyadic products have denominator bit length at most $Nm$ times the common starting precision plus one. The norms above, with $M+1$ for approximate inputs, bound the numerator lengths as well. To obtain an embedded coefficient, refine the chosen primitive root and evaluate the power-basis expression. Telescoping the powers bounds the loss in bits by a polynomial in the degree, the coordinate bit lengths and the primitive log modulus. The same argument for the Vandermonde product distinguishes the two roots of its square equation using their separation.
+
+\begin{proof}[Proof of Theorem~\ref{thm:reducible} and Corollary~\ref{thm:main}]
+Factoring the normalized input over $K_0$ and constructing the maximal chains for $f_1,\ldots,f_t$ use polynomially many intersections in dimensions $n_s\le n$ over $K_0$. Each successful \textbf{R1} or \textbf{R2} advances one factor along its chain, of length at most $\log_2 n_s$. Each \textbf{R3} retires at least one factor, and successive retirement rounds have strictly decreasing maximum block degrees. Hence there are $O(n)$ absorption and retirement steps. The order tests have bounds at most $4^n$. Linking is computed only at retirement and only among the maximum-degree factors. Across all rounds there are at most $n$ retired classes, each with at most $n$ blocks.
+
+By Propositions~\ref{prop:degree} and~\ref{prop:red-degree}, the maintained normal fields, local and final quotient fields, and one- and two-block fields have the exact asserted degree ceiling; every recovery polynomial has degree at most $d_0 6^n$. Auxiliary arithmetic fields have absolute degree $2^{O(n)}\operatorname{poly}(d_0)$. Lemma~\ref{lem:retirement-height} and the precision estimates show that every field representation, polynomial, group table, and list has bit length bounded by $2^{O(n)}\operatorname{poly}(d_0,\log(2H_{K_0}),\log(2H_f))$, with a fixed polynomial exponent throughout all rounds. The determinant tests, group-algebra products, and $e_\cls$ translation checks per lift require polynomially many operations in $m_\cls,d_\cls,e_\cls$, and the field degrees. We never enumerate simultaneous choices across all $m_\cls$ blocks. The final quotient group $\Gal(L_{\mathrm{final}}/K_0)$ has order at most $6^n/\prod_s\Psi(n_s)$. Applying Lemma~\ref{lem:filter} yields at most $n-1$ generators, equation~\eqref{eq:exact-order} gives the exact binary order $|G|$, and deterministic Schreier--Sims~\cite{Seress} produces a strong generating set in $\operatorname{poly}(n)$ permutation operations. The action on finished roots is obtained directly from the quotient automorphisms, and the initial scaling of all root disks is undone. Correctness follows from the potential invariant~\eqref{eq:prod-pot}, Theorems~\ref{thm:local}, \ref{thm:invariant}, and~\ref{thm:red-global}, and Lemma~\ref{lem:lift}. All procedures are deterministic.
+\end{proof}
+
+
+\begingroup
+\setlength{\parskip}{1pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{3pt}
+\section{Worked examples}\label{sec:examples}
+
+
+\subsection{An executed local field construction}
+\label{ex:executed-local}
+
+The companion carries out the local construction for
+\[
+ g(Y)=Y^9-Y-1,\qquad
+ f(X)=2^9g(X^2/2)=X^{18}-256X^2-512,
+ \qquad \delta=370643273.
+\]
+Write $z_j^2=2y_j$, where the $y_j$ are the roots of $g$, and put
+$v=\prod_{i<j}(y_i-y_j)$ with the recorded root order.
+Here $m=9$, $b=2$, and $D=C_2$. The arithmetic group certificate is
+independent of the local structure theorem: factor degrees $(9)$, $(1,8)$
+and $(1,2,3,3)$ modulo $2$, $23$ and $29$ give $S_9$ on the blocks.
+Modulo $73$, the factor degrees are $(1,1,7)$ and the two linear roots
+$21,71$ have opposite quadratic characters after multiplication by $2$.
+The seventh power of Frobenius therefore gives a nonconstant sign vector,
+whose conjugates generate the even sign subspace. Finally
+$(\prod_jz_j)^2=512$ and $v_7(\delta)=1$ show that
+$\Q(\sqrt2)$ differs from the unique quadratic subfield of the block
+splitting field. An odd sign vector also occurs. Thus the full group is
+$C_2^9\rtimes S_9$, of order $185{,}794{,}560$.
+
+Set $a=z_1$, $b=z_2$. The program represents the actual two-block field as
+\[
+ C=\Q[a,b,v],\qquad
+ a^{18}-256a^2-512=0,\quad
+ \sum_{k=0}^{8}a^{2k}b^{16-2k}-256=0,\quad v^2=\delta.
+\]
+The arithmetic group certificate gives
+$[\Q(a,v):\Q]=[\Q(b,v):\Q]=36$ and $[C:\Q]=576$.
+The presentation has the $576$ spanning monomials
+$a^ib^jv^k$ with $i<18$, $j<16$, $k<2$; equality of these dimensions
+certifies the field presentation before the intersection calculation.
+Exact rational linear algebra embeds the two $36$-dimensional subfields
+in this basis. Their sum has rank $70$, and the computed intersection
+basis is exactly $1,v$. Hence
+\[
+ F_1^+=\Q(a,v),\quad F_2^+=\Q(b,v),\quad
+ F_0=F_1^+\cap F_2^+=\Q(v).
+\]
+The alignment $a\mapsto b$, $v\mapsto v$ and its inverse are checked
+in this presentation. The map $s:a\mapsto-a$, $v\mapsto v$ has fixed
+field $\Q(a^2,v)$ of degree $18$, identifying the required $D=C_2$.
+
+For $\gamma=a$, the bounded unit search accepts $t=1$:
+\[
+ \theta=(1+a)[1]+(1-a)[s],\qquad
+ \det(\operatorname{mult}_\theta)=4a,
+ \qquad a^{-1}=\frac{a^{17}-256a}{512}.
+\]
+Both products with
+$\theta^{-1}=\frac{1+a}{4a}[1]-\frac{1-a}{4a}[s]$
+are computed exactly and equal $[1]$.
+The program multiplies the nine transported factors symbolically before
+specializing their product $Z=\prod_jz_j=16u$, where $u^2=2$. It obtains
+\[
+ W=(256+4096u)[1]+(256-4096u)[s],\qquad
+ E=\Q(v,u),\quad [E:\Q]=4.
+\]
+The primitive element $\eta=u+v$ has irreducible polynomial
+\[
+ X^4-741286550X^2+137376434337579441,
+ \qquad
+ u=\frac{\eta^3-(\delta+6)\eta}{2(\delta-2)},\quad v=\eta-u.
+\]
+The recovery polynomial is computed in the exact fields and recovered
+independently from certified coefficient disks:
+\[
+ Q_W(X)=X^2-512X-33488896,\qquad P_W(X)=Q_W(X)^2.
+\]
+The squarefree factor $Q_W$ supplies the coefficient-root labels.
+
+All four automorphisms of $E/\Q$ are evaluated exactly. Reversing $v$
+lifts by an odd block permutation; reversing $u$ requires the unique
+nontrivial group-algebra translation, corrected in one block by $s$.
+The retained kernel has order $46{,}448{,}640$ and is generated by the
+eight pair flips together with a block $9$-cycle and a block $3$-cycle.
+The two quotient lifts give twelve explicit generators of the full group.
+Their strong generating set and order pass an independent tuple-based
+Schreier-closure check. All eighteen root labels are disjoint certified
+complex disks, not floating-point identifications.
+
+The same run treats $f(X)f(X-1)$, a squarefree degree-$36$ input with two
+linked constituent fibers of degree $2$. The maps $z_j\mapsto z_j+1$
+identify their block fields, so $D$, $F_0$ and $E$ remain unchanged.
+Thirty-six disjoint certified disks and the diagonal labelled action
+are recorded. The largest field represented in this specialized run has
+degree $576$. The modular certificate replaces the preliminary bounded-order
+test in this example; this number is not an overall field-degree bound for
+the general algorithm. The implementation executes this local construction
+and its linked copy, not the arbitrary-input reconstruction procedure.
+
+\subsection{Two parity-coupled variants}
+
+For $f_a(X)=X^{18}-a^8X^2-a^9$ with $a=1$ or $a=\delta$, the same modulo-$73$ argument gives the even sign subspace. Writing $z_i^2=ay_i$ and $Z=\prod_i z_i$, the relation $Z^2=a^9$ fixes the remaining product sign. Both groups have order $2^8\,9!=92{,}897{,}280$ and quotient field $\Q(\sqrt\delta)$, but the first has $\prod_i\epsilon_i=1$, whereas the second has $\prod_i\epsilon_i=\sgn(\sigma)$. Thus the extension and its labelled lifts retain information beyond the group order. In all three cases the same interpolation calculation gives
+\[
+ W=2^8\bigl((1+Z)[1]+(1-Z)[s]\bigr),\qquad
+ P_W(X)=\bigl((X-2^8)^2-2^{16}a^9\bigr)^2.
+\]
+The exact example suite checks both variants as well as the executed $a=2$ construction.
+
+\subsection{Linked copies with a small quotient}\label{ex:linked-copies}
+
+Let $g(X)=X^9-X-1$ and
+\[
+ f(X)=\prod_{a=0}^{7}g(X-a).
+\]
+Every translated factor is irreducible with group $S_9$ by \cite{Conrad}. Their $X^8$ coefficients are $-9a$, so the factors are distinct and $f$ is squarefree of degree $72$. If $y_1,\ldots,y_9$ are the roots of $g$, the matched roots in the $a$th factor are $y_j+a$, and $\Q(y_j+a)=\Q(y_j)$. All eight factors link in one class with $m=9$, constituent degrees $b_s=1$, and merged block size $B=8$. The maximal chains have one step, since the natural point stabilizer in $S_9$ is maximal.
+
+The bounded-order test fails because $9!=362{,}880>4^9=262{,}144$. A rule requiring $B\le m-2$ would absorb the complete splitting field at this point. The constituent rule instead retires the class: $H=D=1$, and the retained $A_9$ acts diagonally on the eight matched copies. The quotient field is
+\[
+ E=\Q(\sqrt{\delta}),\qquad \delta=\disc(g)=370643273.
+\]
+The discriminant is not a square, since $g$ has group $S_9$. Thus $[E:\Q]=2$. The sign-adjoined one-block field has degree $[S_9:A_8]=18$, and the two-block compositum has degree $[S_9:A_7]=144$. Its two one-block subfields intersect in $E$, because their alternating point stabilizers generate $A_9$.
+
+The comparison concerns the fields maintained after the order test and the one- and two-block construction: the earlier merged-size rule adjoins the complete degree-$362{,}880$ splitting field, whereas the constituent rule maintains a degree-$2$ quotient and uses block fields of degree at most $144$. The preliminary bounded-order routine may use larger temporary fields; $144$ is not a bound for every intermediate field of that routine. In this particular example, the modular witnesses recorded below certify $S_9$ directly. No measured runtime improvement is asserted. The companion verifies the polynomial identities and the diagonal permutation action, including the index and intersection calculations, without constructing the large splitting field.
+
+\subsection{Why the transported member matters}
+
+Use the same $y_i$ and put $a_\pm=1\pm\sqrt2$. The splitting field of $g$ is disjoint from $\Q(\sqrt2)$, so the joint group is $S_9\times C_2$. The $a_\pm y_i$ form one orbit of size $18$. A collision would put a root ratio in $\Q(\sqrt2)\setminus\Q$, contrary to disjointness. The stabilizer of $a_+y_i$ fixes both $\sqrt2$ and $y_i$. The tower through $\Q(\sqrt2)$ therefore leads to two linked polynomials with $b=1$, $c=2$, and $m=9$. Their ordered Vandermondes are $V_\pm=a_\pm^{36}V_g$, where $V_g$ uses the common order on the $y_i$. An automorphism interchanging the two polynomials has ratio $\tau(V_+)/V_+=\pm(a_-/a_+)^{36}$, whereas $\tau(V_+)/V_-$ is the required sign in \eqref{eq:sign}.
+
+\subsection{Reducible cross-factor linking and multi-degree retirement}
+
+Consider the reducible squarefree degree-$28$ polynomial $f(X)=f_1(X)f_2(X)f_3(X)$ over $\Q$, where $f_1(X)=X^9-X-1$ has group $S_9$, $f_2(X)=X^{10}-X-1$ has group $S_{10}$, and
+\[
+ f_3(X)=2^9 f_1((X-1)/2)=\prod_{i=1}^9(X-(2y_i+1)).
+\]
+Thus $f_1$ and $f_3$ share the same splitting field. The splitting fields of $f_1$ and $f_2$ are linearly disjoint: their only possible nontrivial common Galois quotient is $C_2$, but their sign quadratic fields differ. Indeed $\disc(f_1)=\delta$ has $7$-adic valuation one, whereas $\disc(f_2)=10^{10}+9^9=10{,}387{,}420{,}489\equiv5\pmod7$.
+
+Over $L=\Q$, all constituent degrees are $b_s=1$, so rule~\textbf{R2} absorbs nothing. The first \textbf{R3} round considers only the maximum-degree factor $f_2$. It retires its class $\cls_1$ with $m_1=10$, adjoining $E_{\cls_1}=\Q(\sqrt{\disc(f_2)})$ and recording $S_{\cls_1}=A_{10}$. In the next round \textbf{R3} considers $f_1$ and $f_3$, detects their cross-factor link at degree $m_2=9$, and retires their merged class $\cls_2$. This adjoins $E_{\cls_2}=L(\sqrt{\disc(f_1)})$ and records $S_{\cls_2}=A_9$ acting diagonally on the matched roots of $f_1$ and $f_3$. Theorem~\ref{thm:red-global} gives $L_{\mathrm{final}}=\Q(\sqrt{\disc(f_1)},\sqrt{\disc(f_2)})$ of degree $4$, exact kernel $A_{10}\times A_9$, and exact order $|G|=4(10!/2)(9!/2)=10!\cdot9!$.
+
+For the non-Galois cubic base $K_0=\Q(\sqrt[3]{2})$, let $\Sigma_2$ be the splitting field over $\Q$ of $X^{18}-2^8X^2-2^9$ from the first example. Its subgroup $S=K_{C_2}\rtimes A_9$ is perfect: pure $A_9$ is perfect and normally generates $S$, so the derived subgroup of $S$ is all of $S$. Since $\Gal(\Sigma_2/\Q)/S\simeq C_2^2$, every solvable quotient of $\Gal(\Sigma_2/\Q)$ is abelian. If $K_0\subseteq\Sigma_2$, normality of $\Sigma_2/\Q$ would put the $S_3$ normal closure of $K_0$ inside $\Sigma_2$, giving a nonabelian solvable quotient. This is impossible. As $[K_0:\Q]=3$, we have $K_0\cap\Sigma_2=\Q$, and the Galois extension $\Sigma_2/\Q$ is linearly disjoint from $K_0$. The group and its transitive action on the eighteen roots are therefore unchanged over $K_0$, proving irreducibility. With $d_0=3$, the same explicit choice $\gamma=z_1$ gives $\deg P_W=3\cdot4=12$ by taking all $\Q$-embeddings of $F_0=K_0(\sqrt\delta)$. The returned group has exact order $185{,}794{,}560$ and fits
+\[
+ 1\longrightarrow K_{C_2}\rtimes A_9
+  \longrightarrow\Gal(\Sigma_2K_0/K_0)
+  \longrightarrow C_2^2\longrightarrow1.
+\]
+
+\endgroup
+\section{A limit of the field construction}\label{sec:limits}
+
+\begin{proposition}\label{prop:lower}
+For $r=2^s$ with $s\ge1$ let $f_r(X)=(X^2-3)^r-2$. These polynomials are irreducible of degree $n=2r$ with $\log H_{f_r}=O(n)$. For every maximal chain the algorithm builds a field of degree at least $2^{n/2}$. Nevertheless this family admits deterministic polynomial-time reconstruction on labelled roots.
+\end{proposition}
+\begin{proof}
+Let $T$ be the splitting field of $Y^r-2$ with roots $y_i$. It equals $\Q(2^{1/r},\zeta_r)$ for a primitive $r$th root of unity $\zeta_r$. Its degree divides $r\varphi(r)$ since the group over $\Q(\zeta_r)$ embeds in the $r$th roots of unity. In particular $T/\Q$ has 2-power degree. Only $2$ can ramify by the discriminant of $Y^r-2$.
+
+Since $r$ is even,
+\[
+                     \prod_i(3+y_i)=3^r-2\equiv7\pmod8.
+\]
+This positive odd integer is not a square. Choose an odd prime dividing it to odd order. At any prime of $T$ above that prime the $y_i$ have distinct reductions, again by the discriminant. Exactly one factor vanishes in the residue field and its valuation is odd by unramifiedness. By transitivity on the $y_i$, which follows from Eisenstein's criterion, each index admits such a valuation with all other factors units. Thus the $r$ classes of $3+y_i$ in $T^\times/T^{\times2}$ are independent.
+
+The elementary multiquadratic degree formula gives degree $2^r$ for adjoining all $\sqrt{3+y_i}$ to $T$, with independent pair flips. To recall the argument, after adjoining independent square roots, products over subsets form an eigenbasis for the sign group with distinct characters. A nonzero element whose square belongs to $T$ must lie on one eigenline. Thus the next independent class cannot become a square, which proves the formula by induction.
+
+The resulting field is the splitting field of $f_r$ since it also contains the $y_i$. Its action is transitive, so $f_r$ is irreducible. The binomial expansion gives $H_{f_r}\le4^r+2$. Its Galois group is a 2-group, and every maximal proper subgroup of a finite 2-group has index two. Hence all steps in every maximal tower are quadratic and the algorithm absorbs them all. A dense defining polynomial for the last field already has at least $2^r$ coefficients.
+
+On these inputs compute the small group on the $y_i$ by the bounded-order algorithm with bound $r^2$. Map each input root to its block by $x\mapsto x^2-3$. Each generator of the small group can be lifted by arbitrary bijections of corresponding pairs, because a true lift exists and every discrepancy is an independent flip. Adding the pair flips proves the polynomial bound.
+\end{proof}
+
+The proposition gives an exponential worst case for the explicit fields in this algorithm. It gives no exponential lower bound for computing a generating set by other methods. A subexponential algorithm for this family must avoid explicit construction of its full splitting field. The polynomial-time reconstruction above illustrates this distinction.
+
+
+\section*{Computational checks and formal companion}
+
+The companion Python suite verifies selected examples, exact numerical certificates, and finite permutation-group constructions. It is not an implementation of the general reconstruction algorithm. NumPy and Decimal provide root proposals; exact rational Taylor--Rouch\'e inequalities certify every accepted root disk. Pairwise disjointness and the degree count certify complete simple-root coverage. Both error-propagating arithmetic paths require the entire final coefficient enclosure to lie within distance $1/4$ of an integer whose integrality is already established algebraically.
+
+The square-root helper admits an elementary justification, also proved in the Lean companion.
+\begin{lemma}[Quadratic disk certificate]\label{lem:quadratic-disk}
+Let $c,s\in\C$, $r,R\ge0$, and suppose
+\[
+             |s^2-c|+r+R^2<2|s|R.
+\]
+For every $t$ with $|t-c|\le r$, exactly one root of $X^2-t$ lies in the disk $|z-s|\le R$.
+\end{lemma}
+\begin{proof}
+Choose $u$ with $u^2=t$ and put $p=|u-s|$, $q=|-u-s|$. Then $pq=|s^2-t|$ and $p+q\ge2|s|$, so
+\[
+ (p-R)(q-R)=pq-R(p+q)+R^2
+ \le |s^2-c|+r-2|s|R+R^2<0.
+\]
+One root has distance less than $R$ and the other greater than $R$. The strict inequality excludes $u=0$.
+\end{proof}
+The implementation uses rational L1 upper bounds and maximum-coordinate lower bounds in this inequality. Exact singleton square roots are handled separately. General polynomial root certification still uses Taylor--Rouch\'e.
+
+The executable coverage is:
+\begin{enumerate}[leftmargin=1.95em,itemsep=4pt,topsep=4pt]
+\item \emph{Degree estimates.} Exact integer comparisons check the scalar bounds for $2\le m\le1000$, the retirement and two-block inequalities on $124{,}230$ pairs $9\le m\le500$, $1\le b\le m-2$, and the new one-factor absorption bound on $276$ boundary and interior samples with $b\ge m-1$. The general inequalities are proved in the text; finite ranges are corroboration.
+\item \emph{Recovery and lifts.} The degree-$30$ recovery polynomial is certified from conjugate disks and independently checked by an exact resultant. The degree-$18$ examples have quartic recovery polynomials certified by both arithmetic paths. There are $1{,}536$ sign-ordering trials and $4{,}096$ correction trials, yielding $2{,}048$ distinct corrected permutations. Exact membership is checked in the displayed permutation groups; the entire Galois groups are not enumerated.
+\item \emph{Executed field construction.} The separate script \texttt{complete\_local\_example.py} executes Example~\ref{ex:executed-local}: the actual degree-$576$ two-block field, degree-$36$ block subfields, their exact rational intersection, local maps and $D$-action, a unit and its inverse, the nine-factor product, a marked quartic presentation of $E$, certified coefficient recovery, and all four quotient lifts. The degree-$36$ linked copy is checked on certified root labels. Its independent arithmetic group certificate precedes the field presentation. This script is a complete local example, not a general reconstruction implementation.
+\item \emph{Linked translations.} For Example~\ref{ex:linked-copies}, exact arithmetic checks the degree-$72$ polynomial, squarefreeness, all translation identities, and $72$ disjoint certified root disks. Factor degrees modulo $2$, $23$, and $29$ are respectively $(9)$, $(1,8)$, and $(1,2,3,3)$, at unramified primes. They give a transitive group, a point stabilizer transitive on the other eight points, and a power that is a transposition; hence the group of $g$ is $S_9$. The translation identities determine its diagonal action. Schreier--Sims and an independent tuple-permutation Schreier-closure check certify the kernel, stabilizers, their generated subgroup, and an odd lift. Galois correspondence gives the quotient and post-cut block-field degrees $2$, $18$, and $144$. The program does not execute a general number-field intersection routine or bound every temporary field in the preliminary order test.
+\item \emph{Transport and algebra.} The suite bounds Vandermonde scaling residuals, certifies discriminant recovery, and checks the distinction between transported and differently chosen class members. It also checks $109$ exact four-block specializations for covariance and single-block translation, including a singular initial unit choice. The exact identities are proved in the manuscript; a small numerical residual alone is not taken as proof of zero.
+\item \emph{Permutation groups.} Explicit local groups for $m=9$, $D=C_3,S_3$, and the dihedral group of order $8$ are constructed and their computed orders compared with the local formula. Mixed models cover $A_9\times A_{10}$, the same-parity subgroup, and $S_9\times S_{10}$. Strong generators undergo independent tuple-based closure and sifting checks. Generator filtering is checked on $27$ lists. The degree-$28$ and cubic-base examples include exact arithmetic and finite-model checks, including a $960$-element normal-closure model. Six lower-bound-family members are checked arithmetically.
+\item \emph{Failure regressions.} Exact tests cover lost low-order summands, large-scale square-root enclosures, a translated polynomial with close roots, uncertified-input rejection, and the former $\operatorname{PGL}(2,5)$ false positive in the symmetric-group recognition predicate.
+\end{enumerate}
+
+All twelve modules pass in the recorded environment: Python 3.12.16, NumPy 2.3.5, and SymPy 1.14.0. The pinned dependencies require Python 3.11 or later. Assertions must remain enabled; the runner rejects \texttt{-O} and \texttt{-OO}. The package records source hashes and the full execution transcript. The two numerical arithmetic paths share their initial certified roots.
+
+\Needspace{0.65\textheight}
+\subsection*{Scope of the Lean companion}
+
+The separate companion uses Lean 4.19.0 and a pinned Mathlib revision. Both modular and combined sources are checked. Its automatic audit rejects admitted proofs and additional logical axioms; the allowed foundational dependencies are propositional extensionality, classical choice, and quotient soundness. Deliberately invalid audit probes are rejected. The formalization map identifies these boundaries:
+\begin{center}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.66\textwidth}@{}}
+\toprule
+Component & Checked content and remaining connection \\
+\midrule
+Bounded unit search & The actual interpolation expression, multiplication matrix, determinant degree and nonvanishing, and bounded integer unit specialization. The actual number-field conjugates must be identified with the injective equivariant nodes. \\
+Height accounting & Constituent-order scalar bounds with unrestricted merged size, coefficient estimates, affine recurrences, and disjoint-root bookkeeping. The actual field transitions are justified in the manuscript. \\
+Coefficient fixed field & Interpolation covariance, products under compatible field embeddings, a derived total-shift homomorphism, its exact coefficient stabilizer, and the finite-Galois fixed-field equality. Constructing the actual fields and maps and identifying the kernel with $K_D\rtimes A_m$ remain manuscript obligations. \\
+Independence & Generic two-factor Goursat criteria. The retained groups, alternating-group facts, and all-round persistence are not formally constructed. \\
+Numerical recovery & Exact interval and complex-disk operations, quadratic disk certificates, and integer uniqueness. General root isolation and the Python implementation are not formally verified. \\
+\bottomrule
+\end{tabular}
+\end{center}
+The main reconstruction theorem and its complete bit-complexity bound are not claimed as Lean theorems. In particular, the strengthened nonabelian local structure and the general algorithm remain supported by the mathematical proofs above.
+
+The terminal bounded-search theorem in \texttt{CoefficientField}
+connects the bounded integer search to the coefficient-field identity. Its inputs are finite groups $D$ and $\A$ with $\A$ abelian, an injective equivariant node family, the block field embeddings, a finite Galois ambient extension, and the explicit compatibility of those embeddings with its automorphisms. Local covariance is derived from the interpolation formula, and unit cancellation derives the total-shift homomorphism. Neither the desired stabilizer nor the fixed-field identity is an input hypothesis. A second theorem says that two ambient automorphisms agree on the coefficient field exactly when their derived shifts agree. Supplying these data for the constructed number fields, proving global persistence, and bounding the algorithmic costs remain separate written-proof interfaces.
+
+\clearpage
+\begin{thebibliography}{99}
+
+\bibitem{Gunes}
+A.~U. G\"une\c{s},
+\emph{The Complexity of Computing Galois Groups},
+version 2.1 (2026), 153 pp.
+\doi{10.5281/zenodo.25187306}.
+Theorems 1.1--1.2, Appendix B, and Section 8.2.
+
+\small
+\bibitem{Conrad}
+K. Conrad, \href{https://kconrad.math.uconn.edu/blurbs/gradnumthy/galoisselmerpoly.pdf}{\emph{The Galois group of $x^n-x-1$ over $\Q$}}, Theorem 2.1, presenting the theorem of Nart and Vila.
+
+\bibitem{Subfields}
+M. van Hoeij, J. Kl\"uners and A. Novocin, Generating subfields,
+\emph{J. Symbolic Comput.} \textbf{52} (2013), 17--34.
+\doi{10.1016/j.jsc.2012.05.010}.
+
+\bibitem{Jerrum}
+M. Jerrum, A compact representation for permutation groups,
+\emph{J. Algorithms} \textbf{7} (1986), 60--78.
+\doi{10.1016/0196-6774(86)90038-6}.
+
+\bibitem{Landau}
+S. Landau, Factoring polynomials over algebraic number fields,
+\emph{SIAM J. Comput.} \textbf{14} (1985), 184--195.
+\doi{10.1137/0214015}.
+
+\bibitem{Erratum}
+S. Landau, Erratum to \emph{Factoring polynomials over algebraic number fields},
+\emph{SIAM J. Comput.} \textbf{20} (1991), 998.
+\doi{10.1137/0220061}.
+
+\bibitem{Lenstra}
+H. W. Lenstra, Jr.,
+\href{https://pub.math.leidenuniv.nl/~lenstrahw/PUBLICATIONS/1992a/art.pdf}{Algorithms in algebraic number theory},
+\emph{Bull. Amer. Math. Soc.} \textbf{26} (1992), 211--244.
+
+\bibitem{Roots}
+K. Mehlhorn, M. Sagraloff and P. Wang, From approximate factorization to root isolation with application to cylindrical algebraic decomposition,
+\href{https://arxiv.org/abs/1301.4870}{arXiv:1301.4870}, revised 2014.
+
+\bibitem{PS}
+C. E. Praeger and J. Saxl, On the orders of primitive permutation groups,
+\emph{Bull. London Math. Soc.} \textbf{12} (1980), 303--307.
+\doi{10.1112/blms/12.4.303}.
+
+\bibitem{Seress}
+\'A. Seress, \emph{Permutation Group Algorithms}, Cambridge Tracts in Mathematics 152, Cambridge University Press, 2003.
+\doi{10.1017/CBO9780511546549}.
+
+\bibitem{Wilson}
+R. A. Wilson, \emph{The Finite Simple Groups}, Graduate Texts in Mathematics 251,
+Springer, 2009, Section 2.4.1.
+\doi{10.1007/978-1-84800-988-2}.
+\bibitem{ArvindKurur}
+V. Arvind and P. P. Kurur, Testing nilpotence of Galois groups in polynomial time,
+\emph{ACM Trans. Algorithms} \textbf{8} (2012), no.~3, Article~32, 1--22.
+\doi{10.1145/2229163.2229176}.
+
+\bibitem{FiekerKlueners}
+C. Fieker and J. Kl\"uners, Computation of Galois groups of rational polynomials,
+\emph{LMS J. Comput. Math.} \textbf{17} (2014), 141--158.
+\doi{10.1112/S1461157013000302}.
+
+\bibitem{Sutherland}
+N. Sutherland, Computing Galois groups of polynomials (especially over function fields of prime characteristic),
+\emph{J. Symbolic Comput.} \textbf{71} (2015), 73--97.
+\doi{10.1016/j.jsc.2014.09.043}.
+
+\end{thebibliography}
+\end{document}

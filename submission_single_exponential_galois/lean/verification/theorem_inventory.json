@@ -1,0 +1,1035 @@
+{
+  "Paper1.HeightBudget.totalCharge_append": [
+    "propext"
+  ],
+  "Paper1.HeightBudget.encodedClasses.eq_2": [],
+  "Paper1.IntegerRecovery.shared_center_grid_unique._proof_1": [
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.UnitSearch.matrix_det_natDegree_le": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.UnitSearch.coefficientPolynomial_eval": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.IntegerRecovery.within_center": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.UnitWitness.coefficient_at_node_ne_zero": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.ComplexDisks.upperNorm_nonneg": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.HeightBudget.allClasses.eq_2": [],
+  "Paper1.CoefficientField.coefficientField_actions_eq_iff": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.HeightBudget.charge_budget_of_root_partition._proof_4": [
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.IntegerRecovery.absZ_nonneg": [
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.HeightBudget.ClassData.mk.sizeOf_spec": [],
+  "Paper1.CoefficientField.mem_coefficientField_fixingSubgroup": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.AbelianCorrection.AbelianGroupData.inv_mul": [],
+  "Paper1.IntegerRecovery.shared_center_grid_unique._proof_3": [
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.AbelianCorrection.AbelianGroupData.correction_to_one": [],
+  "Paper1.HeightBudget.totalCharge_eq_rootOccurrences_length": [
+    "propext"
+  ],
+  "Paper1.CoefficientField.totalShiftHom_apply": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.AbelianCorrection.AbelianGroupData.correction_unique": [],
+  "Paper1.AbelianCorrection.AbelianGroupData.normalized_coordinate_in_kernel": [],
+  "Paper1.CoefficientBounds.rootPolynomial_coeff_norm_le": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.AbelianCorrection.CommMonoidData.total_append": [
+    "propext"
+  ],
+  "Paper1.UnitSearch.multiplicationMatrix.eq_1": [
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.GroupAlgebra.translation_fixes_iff": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.ComplexDisks.lowerNorm_nonneg": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.ScalarBounds.two_mul_self_mul_pow_le": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.Goursat.subdirect_eq_top_of_simple_distinct_card": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.IntegerRecovery.within_from_abs._proof_1": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.ComplexDisks.norm_le_upperNorm": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.HeightBudget.RootClass.mk.injEq": [
+    "propext"
+  ],
+  "Paper1.CoefficientField.mem_coefficientField_fixingSubgroup._proof_3": [
+    "propext"
+  ],
+  "Paper1.ScalarBounds.retirement_potential_bound._proof_3": [
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.PolynomialSearch.exists_unit_search_parameter": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.ResolventTransport.mapCoefficients._proof_1": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.ScalarBounds.retirement_potential_bound._proof_2": [
+    "Quot.sound",
+    "propext"
+  ],
+  "_private.Paper1.HeightBudget.0.Paper1.HeightBudget.decEqClassData._proof_2._@.Paper1.HeightBudget._hyg.82": [],
+  "Paper1.CoefficientField.coefficientField_fixingSubgroup": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "_private.Paper1.HeightBudget.0.Paper1.HeightBudget.decEqClassData._proof_3._@.Paper1.HeightBudget._hyg.82": [],
+  "Paper1.UnitSearch.multiplicationDeterminant_eval": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.HeightBudget.affine_run_height_bound": [
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.IntegerRecovery.grid_interval_unique._proof_1": [
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.HeightBudget.scaleProduct.eq_1": [],
+  "Paper1.HeightBudget.ClassData.mk.injEq": [
+    "propext"
+  ],
+  "Paper1.PolynomialSearch.exists_small_positive_nonroot._proof_3": [
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.UnitSearch.resolventCoefficientPolynomial_natDegree_le": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.ComplexDisks.inDisk_widen": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.UnitSearch.coefficientPolynomial_natDegree_le": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.AbelianCorrection.CommMonoidData.total_coordinatewise": [
+    "propext"
+  ],
+  "Paper1.UnitSearch.multiplicationDeterminant_natDegree_le": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.IntegerRecovery.shared_center_grid_unique": [
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.GroupAlgebra.basis_mul": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.IntegerRecovery.absZ_bounds._proof_1": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.AbelianCorrection.parityGroup._proof_4": [],
+  "Paper1.GroupAlgebra.unique_translation_correction": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.GroupAlgebra.basis_injective": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.UnitSearch.multiplicationDeterminant_ne_zero": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.AbelianCorrection.AbelianGroupData.correct_coordinate": [],
+  "Paper1.HeightBudget.scaleProduct_append": [
+    "propext"
+  ],
+  "Paper1.ResolventTransport.mapCoefficients_basis": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.ScalarBounds.two_block_potential_bound._proof_1": [
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.IntegerRecovery.old_lost_summand_radius_fails": [],
+  "Paper1.CoefficientField.basis_prod": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.HeightBudget.one_le_scaleProduct": [
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.ScalarBounds.two_block_potential_bound._proof_3": [
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.CoefficientField.totalShiftHom._proof_1": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.IntegerRecovery.absZ_bounds._proof_2": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.ScalarBounds.twice_square_le_two_pow": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.ScalarBounds.potential.eq_1": [],
+  "Paper1.HeightBudget.totalCharge.eq_1": [],
+  "Paper1.HeightBudget.RootClass.mk.inj": [],
+  "Paper1.AbelianCorrection.AbelianGroupData.exists_unique_coordinate_correction": [],
+  "Paper1.IntegerRecovery.strict_quarter_certificate": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.ComplexDisks.signed_roots_straddle": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.ScalarBounds.sixth_power_successor_bound._proof_1": [
+    "Quot.sound",
+    "propext"
+  ],
+  "_private.Paper1.HeightBudget.0.Paper1.HeightBudget.scaleProduct.match_1.eq_2": [],
+  "Paper1.ComplexDisks.quadratic_disk_certificate_upper_lower": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.IntegerRecovery.within_neg._proof_1": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.Goursat.simple_subdirect_dichotomy": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.AbelianCorrection.parityGroup._proof_3": [],
+  "Paper1.ResolventTransport.mapCoefficients_apply": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.ComplexDisks.inDisk_mul": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.ComplexDisks.InDisk.eq_1": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.HeightBudget.RetirementRound.mk.injEq": [
+    "propext"
+  ],
+  "Paper1.ComplexDisks.inDisk_of_upperNorm": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.UnitSearch.resolventCoefficientPolynomial.eq_1": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.IntegerRecovery.recover_known_integer": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.AbelianCorrection.HomData.map_one": [],
+  "Paper1.ScalarBounds.two_block_potential_bound": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.AbelianCorrection.CommMonoidData.mul_four": [],
+  "Paper1.AbelianCorrection.AbelianGroupData.mk.inj": [],
+  "Paper1.ComplexDisks.inDisk_recenter": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.IntegerRecovery.within_center._proof_1": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.AbelianCorrection.parityGroup._proof_5": [],
+  "Paper1.HeightBudget.RetirementRound.mk.inj": [],
+  "Paper1.IntegerRecovery.radius_nonneg._proof_1": [
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.IntegerRecovery.within_sub": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.HeightBudget.one_le_scaleProduct._proof_4": [
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.ComplexDisks.inDisk_mul_upperNorm": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.CoefficientField.totalShiftHom._proof_2": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.ScalarBounds.retirementClass_local_bound": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.AbelianCorrection.AbelianGroupData.inverse_total_mul_total": [
+    "propext"
+  ],
+  "Paper1.IntegerRecovery.grid_interval_unique._proof_2": [
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.GroupAlgebra.coefficients_fixed_iff": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "_private.Paper1.HeightBudget.0.Paper1.HeightBudget.allClasses.match_1.eq_2": [],
+  "Paper1.HeightBudget.allClasses.eq_1": [],
+  "Paper1.HeightBudget.RetirementRound.mk.sizeOf_spec": [],
+  "Paper1.AbelianCorrection.AbelianGroupData.correction_self": [],
+  "Paper1.ScalarBounds.retirementClass_constituent_bound": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.UnitWitness.resolvent_at_one_isUnit": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.HeightBudget.rootOccurrences.eq_1": [],
+  "Paper1.ComplexDisks.inDisk_sub": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.HeightBudget.product_le_two_pow_budget": [
+    "propext"
+  ],
+  "Paper1.AbelianCorrection.CommMonoidData.mul_one": [],
+  "Paper1.AbelianCorrection.CommMonoidData.total_change_coordinate": [],
+  "Paper1.HeightBudget.RootClass.mk.sizeOf_spec": [],
+  "_private.Paper1.HeightBudget.0.Paper1.HeightBudget.encodedClasses.match_1.eq_2": [],
+  "Paper1.AbelianCorrection.CommMonoidData.total_perm": [
+    "propext"
+  ],
+  "Paper1.HeightBudget.round_augmented_height_step": [
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.AbelianCorrection.CommMonoidData.one_mul": [],
+  "Paper1.AbelianCorrection.CommMonoidData.mk.sizeOf_spec": [],
+  "Paper1.ResolventTransport.mapCoefficients_comp": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.AbelianCorrection.AbelianGroupData.correct_coordinate_unique": [],
+  "Paper1.ComplexDisks.exact_square_root_disk": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.UnitSearch.resolventCoefficientPolynomial_eval": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.IntegerRecovery.radius_nonneg": [
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.HeightBudget.RetirementRound.maximum_mem": [],
+  "Paper1.ComplexDisks.inDisk_recenter_upperNorm": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.HeightBudget.product_le_two_pow_charge": [
+    "propext"
+  ],
+  "Paper1.HeightBudget.ClassData.mk.inj": [],
+  "Paper1.PolynomialSearch.exists_small_positive_nonroot._proof_1": [
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.CoefficientBounds.list_prod_coeff_norm_le_two_pow": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.ComplexDisks.inDisk_mul_then_round": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.ComplexDisks.radius_nonneg": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.IntegerRecovery.grid_step._proof_1": [
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.ScalarBounds.retirement_potential_bound": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.AbelianCorrection.CommMonoidData.mk.inj": [],
+  "Paper1.HeightBudget.augmented_height_step._proof_4": [
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.HeightBudget.member_factor_le_scaleProduct._proof_4": [
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.IntegerRecovery.accounted_lost_summand_radius_succeeds": [],
+  "Paper1.AbelianCorrection.AbelianGroupData.mk.sizeOf_spec": [],
+  "Paper1.HeightBudget.charge_budget_of_root_partition": [
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.IntegerRecovery.center_within_absolute_error": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.AbelianCorrection.HomData.mk.inj": [],
+  "Paper1.IntegerRecovery.center_within_absolute_error._proof_1": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.CoefficientBounds.list_prod_coeff_norm_le": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.CoefficientField.exists_small_parameter_with_fixedField": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.AbelianCorrection.parityGroup._proof_1": [],
+  "Paper1.ScalarBounds.retirementClass_positive": [],
+  "Paper1.HeightBudget.charged_roots_nodup_of_partition": [
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.IntegerRecovery.grid_step": [
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.GroupAlgebra.unique_translation_correction._proof_1": [],
+  "Paper1.IntegerRecovery.absZ_nonneg._proof_1": [
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.AbelianCorrection.AbelianGroupData.mul_correction": [],
+  "Paper1.ComplexDisks.inDisk_center": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.HeightBudget.affine_run_product_bound": [
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.IntegerRecovery.grid_interval_unique._proof_3": [
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.UnitSearch.exists_small_positive_unit_with_certificate": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.ResolventTransport.mapCoefficients_single": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.AbelianCorrection.AbelianGroupData.mul_inv": [],
+  "Paper1.CoefficientBounds.rootPolynomial_eq_list_prod": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.ResolventTransport.resolvent_nat_covariance": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.IntegerRecovery.within_neg": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.AbelianCorrection.AbelianGroupData.mul_left_cancel": [],
+  "Paper1.AbelianCorrection.AbelianGroupData.mul_right_cancel": [],
+  "Paper1.UnitSearch.determinant_test_iff_isUnit": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.HeightBudget.rootOccurrences.eq_2": [],
+  "Paper1.UnitSearch.multiplicationDeterminant_identity_eval_ne_zero": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.ResolventTransport.resolvent_covariance": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.CoefficientBounds.coeff_norm_le_two_pow_of_factorization": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.HeightBudget.member_factor_le_scaleProduct": [
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.FieldGenerators.equal_of_relative_degree_bound": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.AbelianCorrection.CommMonoidData.total_nil": [],
+  "Paper1.ScalarBounds.retirement_potential_bound._proof_1": [
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.AbelianCorrection.AbelianGroupData.pair_difference_in_kernel": [
+    "propext"
+  ],
+  "Paper1.ScalarBounds.twelve_mul_pow_six_le_six_pow._proof_1": [
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.UnitSearch.multiplicationMatrix_mulVec": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.ScalarBounds.retirement_multiplier_le_two_pow._proof_1": [
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.ScalarBounds.two_block_potential_bound._proof_2": [
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.AbelianCorrection.HomData.mk.sizeOf_spec": [],
+  "Paper1.HeightBudget.encodedClasses.eq_1": [],
+  "Paper1.UnitWitness.coefficient.eq_1": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.PolynomialSearch.exists_small_positive_nonroot._proof_2": [
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.HeightBudget.round_height_bound_of_root_partition": [
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.IntegerRecovery.shared_center_grid_unique._proof_2": [
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.AbelianCorrection.AbelianGroupData.correction_covariance": [],
+  "Paper1.IntegerRecovery.grid_step._proof_2": [
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.AbelianCorrection.AbelianGroupData.kernel_inverse": [
+    "propext"
+  ],
+  "Paper1.AbelianCorrection.parityGroup._proof_2": [],
+  "Paper1.HeightBudget.RetirementRound.scale_maximal": [],
+  "Paper1.Goursat.subdirect_eq_top_of_simple_not_isomorphic": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.HeightBudget.round_run_product_bound": [
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.IntegerRecovery.quarter_budget_unique": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "_private.Paper1.CoefficientBounds.0.Paper1.CoefficientBounds.rootPolynomial.match_1.eq_2": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.IntegerRecovery.within_sub._proof_1": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.AbelianCorrection.CommMonoidData.mul_comm": [],
+  "Paper1.ScalarBounds.six_mul_le_three_pow._proof_1": [
+    "Quot.sound",
+    "propext"
+  ],
+  "_private.Paper1.HeightBudget.0.Paper1.HeightBudget.encodedClasses.match_1.eq_1": [],
+  "Paper1.UnitWitness.off_diagonal_coefficient": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.AbelianCorrection.CommMonoidData.total_cons": [],
+  "Paper1.GroupAlgebra.basis.eq_1": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.ComplexDisks.upperNorm.eq_1": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.IntegerRecovery.within_widen": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.ResolventTransport.coefficient_transport": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.IntegerRecovery.quarter_budget_unique._proof_1": [
+    "Quot.sound",
+    "propext"
+  ],
+  "_private.Paper1.HeightBudget.0.Paper1.HeightBudget.decEqClassData._proof_1._@.Paper1.HeightBudget._hyg.82": [],
+  "Paper1.Goursat.no_common_quotient_of_simple_not_isomorphic": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.IntegerRecovery.absZ_bounds": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.IntegerRecovery.within_add._proof_1": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.CoefficientBounds.rootPolynomial_coeff_norm_le_two_pow": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.UnitWitness.exists_nonzero_specialization": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.ScalarBounds.twice_square_le_two_pow._proof_1": [
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.CoefficientBounds.rootPolynomial.eq_2": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.IntegerRecovery.strict_half_unique._proof_1": [
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.IntegerRecovery.grid_interval_unique": [
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.ResolventTransport.coefficient_transport._proof_2": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.FieldGenerators.primitive_over_intermediate": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.ComplexDisks.lowerNorm_le_norm": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.AbelianCorrection.AbelianGroupData.mk.injEq": [
+    "propext"
+  ],
+  "Paper1.FieldGenerators.relative_minpoly_coefficients_generate": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.AbelianCorrection.HomData.map_mul": [],
+  "Paper1.ScalarBounds.two_mul_self_mul_pow_le._proof_1": [
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.IntegerRecovery.quarter_budget_unique._proof_2": [
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.IntegerRecovery.within_add": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.UnitSearch.exists_small_positive_unit": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.ScalarBounds.sixth_power_successor_bound._proof_2": [
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.ResolventTransport.mapCoefficients_id": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.AbelianCorrection.HomData.map_total": [],
+  "Paper1.IntegerRecovery.within_widen._proof_1": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.ComplexDisks.existsUnique_quadratic_root": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "_private.Paper1.CoefficientBounds.0.Paper1.CoefficientBounds.rootPolynomial.match_1.eq_1": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.UnitWitness.resolvent_at_one": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.ScalarBounds.retirement_multiplier_of_constituent_bound": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.AbelianCorrection.CommMonoidData.mul_assoc": [],
+  "Paper1.ResolventTransport.coefficient_transport._proof_3": [
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.UnitSearch.isUnit_iff_multiplicationMatrix_det_ne_zero": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.ComplexDisks.rational_center_norm_bound": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.ScalarBounds.retirement_potential_bound._proof_4": [
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.AbelianCorrection.HomData.mk.injEq": [
+    "propext"
+  ],
+  "Paper1.ScalarBounds.sixth_power_successor_bound": [
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.AbelianCorrection.AbelianGroupData.inv_one": [],
+  "Paper1.ComplexDisks.inDisk_add": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.IntegerRecovery.within_add_then_round": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.CoefficientBounds.rootPolynomial.eq_1": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.GroupAlgebra.basis_one": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.AbelianCorrection.CommMonoidData.mk.injEq": [
+    "propext"
+  ],
+  "Paper1.HeightBudget.RootClass.toClassData.eq_1": [],
+  "Paper1.IntegerRecovery.within_recenter._proof_1": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.ComplexDisks.inDisk_of_coordinate_errors": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.AbelianCorrection.CommMonoidData.kernel_coordinatewise": [
+    "propext"
+  ],
+  "Paper1.AbelianCorrection.CommMonoidData.kernel_nil": [],
+  "Paper1.IntegerRecovery.within_scale_nonnegative": [
+    "propext"
+  ],
+  "Paper1.PolynomialSearch.nonzero_of_nonzero_evaluation": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "_private.Paper1.HeightBudget.0.Paper1.HeightBudget.scaleProduct.match_1.eq_1": [],
+  "Paper1.HeightBudget.augmented_height_step": [
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.ScalarBounds.retirement_multiplier_le_two_pow": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "_private.Paper1.HeightBudget.0.Paper1.HeightBudget.allClasses.match_1.eq_1": [],
+  "Paper1.HeightBudget.augmented_height_step._proof_5": [
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.HeightBudget.totalCharge.eq_2": [],
+  "Paper1.CoefficientField.coefficientField_eq_fixedField": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.ScalarBounds.twelve_mul_pow_six_le_six_pow": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.ComplexDisks.quadratic_disk_certificate": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.AbelianCorrection.AbelianGroupData.total_inverse": [
+    "propext"
+  ],
+  "Paper1.ComplexDisks.inDisk_neg": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.HeightBudget.round_run_height_bound": [
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.UnitSearch.resolventMultiplicationMatrix_eval": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.ScalarBounds.two_block_potential_bound._proof_4": [
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.UnitWitness.resolvent_at_node": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.PolynomialSearch.exists_small_positive_nonroot": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.HeightBudget.product_bound_of_root_partition": [
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.AbelianCorrection.HomData.translated_product": [
+    "propext"
+  ],
+  "Paper1.CoefficientField.transportedProduct_covariance": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.Goursat.subdirect_eq_top_of_no_common_quotient": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.AbelianCorrection.CommMonoidData.kernel_perm": [
+    "propext"
+  ],
+  "Paper1.IntegerRecovery.within_recenter": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.IntegerRecovery.concrete_recovery": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.GroupAlgebra.translation_injective": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.ScalarBounds.six_mul_le_three_pow": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.UnitSearch.coefficientPolynomial.eq_1": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.HeightBudget.scaleProduct.eq_2": [],
+  "Paper1.IntegerRecovery.within_from_abs": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.CoefficientField.transportedProduct_isUnit": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "Paper1.IntegerRecovery.strict_half_unique": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ]
+}

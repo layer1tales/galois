@@ -1,0 +1,34 @@
+{
+  "scope": "Partial formalization of supporting mathematics; no formalization of the main universal theorem.",
+  "lean_toolchain": "leanprover/lean4:v4.19.0",
+  "mathlib_commit": "c44e0c8ee63ca166450922a373c7409c5d26b00b",
+  "module_count": 14,
+  "explicit_theorem_declarations": 166,
+  "manuscript_sha256": "c435f97628cd11b960ef422264e9eba3fab623ca92bbbb6dfa8ef7faa09f0790",
+  "module_sha256": {
+    "Paper1/HeightBudget.lean": "e11ee12ff312dca8f1de6a3bfee8ebe50fae440078309d08248a09647b824cf3",
+    "Paper1/AbelianCorrection.lean": "6ec545ce40b562f42eef90bff5379aa06953f0ff4b65dd8c0e89f6b0846bd158",
+    "Paper1/IntegerRecovery.lean": "21393765fc8f5f70e697d396d28fb4a4ade03eb976a0df518a6cdc292109517f",
+    "Paper1/GroupAlgebra.lean": "7706a85311cd2ab866adf346d24b4705de980be5412898db062ac1345014a8b0",
+    "Paper1/PolynomialSearch.lean": "6f3b317ca0b4d0f37a89909d9b0941bc5d1e6c2ccb5d077112ace077536ada87",
+    "Paper1/ScalarBounds.lean": "c01d0aa48d6e7c6c5f8992b8af8cfd31585b56b78605016d58af4369fbbf10f3",
+    "Paper1/Goursat.lean": "1e735677fda241e65e95d471bb42b230ee02d3492358ee4716c176ccfdb69b99",
+    "Paper1/FieldGenerators.lean": "97af57eff297a9ed2e21448b8aed605a4ca4adb394fbb5b10aa7523954aacbef",
+    "Paper1/ComplexDisks.lean": "13be927c37def7bb06d79d14be66b66c5bd2b28c88bfc546ffa5fee52da4fe37",
+    "Paper1/UnitWitness.lean": "f72514bd0e7354f05d16c273f13e88a690de52a2bb19724066ebf2f7ebca819c",
+    "Paper1/UnitSearch.lean": "6436601d615e7a71d51a0145c09b23816f0d12514c08262b92349a00782017ca",
+    "Paper1/CoefficientBounds.lean": "a5d2fb8782b3b9f4d1250579c94a88d415a6688c97566db2e8b724ecf2b6c608",
+    "Paper1/ResolventTransport.lean": "e73bf5b6c7874648388fdcb78e4a57de7cec041ddbb4626370e4c7792b51ca60",
+    "Paper1/CoefficientField.lean": "d0e679b9c5eb177b44450d7c9e2a527d1e1a782773addd1ddcd0bf081423c0b9"
+  },
+  "combined_source_sha256": "9ba44cac6c20ae33b63baeeef6f59c77e791016d302b904758b7181caad810a1",
+  "axiom_audit_sha256": "0931d837e5983de4e5bf3c2b0ecc21a18a1b788c7b93dcda3ec718e0f75c5370",
+  "project_sha256": {
+    "Paper1.lean": "53c539a75c7f0752d9647c391a1fb5e56788e93886e7d474acae6a90e28c02cd",
+    "lean-toolchain": "55e97be96000b5e9e290c9e74482e5e317861499a5540353ce845471bded8cea",
+    "lakefile.toml": "a53b304c1231cba04aa7ac6d01098ad724a3ffc1096412f764009bc4118cca32",
+    "lake-manifest.json": "163b3685d4ca08374ae7278d7d715ea2dc8984d9bae5b4e55286f428f11fbe43",
+    "prepare_bundle.py": "cc1335b26d36afc91014de2c26029f3d92fa800c2415db6f6d0b1feb0f117869",
+    "verify.py": "17b867b6320db687b8b7001c8657055e683013a0eb45ae7766edc587484988d4"
+  }
+}
