@@ -1,7 +1,10 @@
 # Paper IV — Polynomial Quadratic Signatures with an Abelian Normal Subgroup (14 December 2026)
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25213142.svg)](https://doi.org/10.5281/zenodo.25213142)
+
 *Hereditary marked reconstruction, an unbounded-class family, and the obstruction to local Frobenius gluing*  
-François Soto · Google Gemini
+François Soto · Google Gemini  
+**Zenodo Preprint (v1.0):** [`10.5281/zenodo.25213142`](https://doi.org/10.5281/zenodo.25213142) · **All versions:** [`10.5281/zenodo.25213141`](https://doi.org/10.5281/zenodo.25213141)
 
 ## Overview
 
