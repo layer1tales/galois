@@ -1,6 +1,9 @@
 # Paper III — Deterministic Galois Reconstruction for Class-Two Groups and Structured Relative 2-Extensions (14 December 2026)
 
-François Soto · Google Gemini
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25212667.svg)](https://doi.org/10.5281/zenodo.25212667)
+
+François Soto · Google Gemini  
+**Zenodo Preprint (v1.0):** [`10.5281/zenodo.25212667`](https://doi.org/10.5281/zenodo.25212667) · **All versions:** [`10.5281/zenodo.25212666`](https://doi.org/10.5281/zenodo.25212666)
 
 ## Overview
 
