@@ -1,0 +1,1700 @@
+% Self-contained manuscript. Compile twice with pdflatex or once with tectonic.
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,top=25mm,bottom=24mm,left=25mm,right=25mm,headheight=15pt,headsep=13pt,footskip=29pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,microtype,booktabs,enumitem}
+\usepackage{xcolor,fancyhdr}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{162E41}
+\definecolor{accent}{HTML}{07655D}
+\definecolor{grey}{HTML}{526572}
+\hypersetup{colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent,
+  pdftitle={Direct reconstruction and local arithmetic of abelian Galois groups},
+  pdfauthor={Francois Soto},pdfsubject={Computational algebraic number theory}}
+\setlength{\emergencystretch}{1.7em}
+\setlength{\parindent}{1.25em}
+\setlength{\parskip}{2pt}
+\setlist[enumerate]{leftmargin=1.8em,topsep=3pt,itemsep=3pt,parsep=1pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}Abelian Galois groups over $\mathbb{Q}$}
+\fancyhead[R]{\small\sffamily\color{grey}\nouppercase{\rightmark}}
+\renewcommand{\sectionmark}[1]{\markright{\thesection\quad #1}}
+\renewcommand{\headrulewidth}{0.35pt}
+\fancyfoot[C]{\sffamily\small\color{ink}\thepage}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\disc}{disc}
+\DeclareMathOperator{\Frob}{Frob}
+\DeclareMathOperator{\N}{N}
+\DeclareMathOperator{\poly}{poly}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\C}{\mathbb C}
+\newcommand{\OO}{\mathcal O}
+\newcommand{\p}{\mathfrak p}
+\newcommand{\pr}{\operatorname{pr}}
+\newcommand{\Rq}{\Z/q\Z}
+
+\newcommand{\lead}[1]{\par\smallskip\noindent\textbf{#1}\enspace}
+\raggedbottom
+\brokenpenalty=10000
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries\color{ink}Direct reconstruction and local arithmetic\\[2pt]
+of abelian Galois groups\par}
+\vspace{11pt}
+{\large Fran\c{c}ois Soto\par}
+\vspace{4pt}
+{\small\color{grey}December 14, 2026\par}
+\end{center}
+\begin{abstract}
+Let $f\in\Z[X]$ be squarefree, of degree $n$ and height $H$, with abelian
+splitting field $L/\Q$. We give two deterministic algorithms whose bit
+complexities are polynomial in this dense input, even when $[L:\Q]$ is
+exponential in $n$. The first reconstructs the labelled Galois group directly:
+Lagrange resolvent valuations and coprime ideal refinement recover inertia
+away from each primary prime, and a cyclotomic argument completes the group
+with one auxiliary Frobenius and, at two, complex conjugation. It returns a
+minimum independent generating set and exact structural coordinates.
+The second computes decomposition, full inertia, and the arithmetic
+Frobenius coset at every supplied prime $p$ in
+$\poly(n,\log(2H),\log p)$ bit operations. It combines kernels of actions on
+reduced residue algebras with faithful projections of bounded primary rank.
+Every auxiliary field is a compositum of at most four input factor fields
+and has degree at most $n^4$; neither a presentation of an exponential-degree
+field nor factorization over $\F_p$ at the supplied prime is required.
+We also compute supplied-prime conductor exponents, field-intersection degrees,
+and relative kernels. For comparison, we prove a shorter deterministic
+reconstruction argument under ERH and implement it independently. Thus the
+direct construction is evaluated separately from the existence conclusion
+available under ERH. A coefficient-input implementation, exact matrix
+replay, and a partial Lean formalization accompany the proofs.
+\end{abstract}
+
+\section{Introduction}
+Let $L$ be the splitting field over $\Q$ of a squarefree polynomial
+$f\in\Z[X]$, and put $G=\Gal(L/\Q)$. A transitive abelian permutation
+group is regular. Consequently each irreducible factor with abelian Galois
+group defines its own splitting field, of degree equal to the factor degree.
+The compositum can be much larger: $\prod_{i=1}^t(X^2-p_i)$, for distinct
+rational primes $p_i$, has degree $2t$ and splitting field degree $2^t$.
+Adding $X^2-p_1p_2$ creates a dependence without enlarging that field.
+We work with this reducible polynomial representation, rather than a defining
+polynomial for the full compositum. For abelian $L/\Q$, its conductor
+$\mathfrak f(L)$ is the least positive $m$ with $L\subseteq\Q(\zeta_m)$.
+
+\lead{Reconstruction and the ERH comparison.}
+Lenstra~\cite[Corollary 3.3 and the subsequent discussion]{Lenstra}
+distinguished abelian recognition from reconstruction for reducible inputs.
+Arvind and Kurur~\cite[\S5]{AK} gave a randomized reconstruction algorithm
+under GRH, using exact factorwise Frobenius lookup. A deterministic variant
+follows from classical ingredients: the conductor of $L$ divides the least
+common multiple of the factor equation discriminants, whose bit length is
+polynomial in the input. Under Dirichlet GRH, a coprime small-prime bound
+then supplies all required generators in a polynomial scan
+(Proposition~\ref{prop:erh}). This is a deduction stated here, not a
+reinterpretation of the randomized theorem in~\cite{AK}.
+
+Our direct reconstruction uses resolvent valuations, ideal lattices, and
+cyclotomic completion without an analytic hypothesis. When ERH is available,
+the existence of a polynomial-time algorithm therefore does not by itself
+distinguish this construction. Its contribution must be assessed through the
+arithmetic mechanism and its outputs; no general running-time advantage over
+the ERH scan is claimed. An optional ERH completion bound is given in
+Proposition~\ref{prop:erh-completion}.
+
+\lead{Local arithmetic from the smaller input.}
+The local theorem computes the decomposition group $D_p$, full inertia $I_p$,
+and Frobenius in $D_p/I_p$ on the original labelled roots, including wild
+and equation-index primes. These local objects and algorithms for explicitly
+presented fields are classical; for example, PARI/GP's
+\texttt{idealramgroups} returns decomposition, inertia, and higher
+ramification groups from an explicit field, Galois structure, and prime
+ideal~\cite{PARI}. The distinction here is the bound in the original
+reducible input. Local class field theory bounds each primary generator
+rank by three. A faithful projection therefore uses at most three factor
+fields; one additional factor suffices to recover each compatible action.
+The algorithm never needs an exponential-degree field presentation.
+
+Lenstra's polynomial-time construction of a $p$-maximal order
+\cite[Theorem~4.5]{Lenstra} is a principal local primitive. His subsequent
+prime-ideal algorithm~\cite[Theorem~4.9]{Lenstra} uses finite-field
+factorization. We instead compute action kernels on the unfactored reduced
+residue algebra. We do not compute the prime ideals, a norm group, an
+explicit reciprocity map, or a higher ramification filtration.
+
+Other ingredients have substantial precedents. Ge~\cite[Algorithm 5.6 and
+Proposition 5.7]{Ge} supplies polynomial-time ideal factor refinement;
+Bernstein~\cite{Bernstein} treats integer coprime bases. Palenstijn
+\cite[Theorem 4.2 and Algorithm 4.16]{Palenstijn} computes degrees of
+composita of specified radicals over a cyclotomic base without integer
+factorization. General Galois methods already treat reducible inputs through
+subdirect products~\cite[\S7.6]{FK}. We claim no novelty for these primitives,
+local group outputs in isolation, or the elementary faithful-projection lemma.
+The results below specify the input, output, and uniform bound being proved.
+All extensions in this paper are globally abelian over $\Q$. In particular,
+we do not resolve Lenstra's quadratic problem over a variable number field.
+
+\begin{theorem}[Direct abelian recognition and reconstruction]\label{thm:main}
+Let $f=\sum_{i=0}^n a_iX^{n-i}\in\Z[X]$ be squarefree, $a_0\ne0$,
+$n\ge1$, and $H=\max_i|a_i|$. In $\poly(n,\log(2H))$ deterministic bit
+operations one can decide whether $G$ is abelian. On acceptance, one can
+return disjoint certified complex root enclosures and a generating set of
+minimum cardinality for the exact action of $G$ on these labels. Its
+cardinality is at most $\lfloor n/2\rfloor$, with equality possible for
+every $n$. No integer-factorization oracle or analytic hypothesis is used.
+\end{theorem}
+
+\begin{theorem}[Local actions at every supplied prime]\label{thm:all-local}
+Under the hypotheses of Theorem~\ref{thm:main}, suppose $G$ is abelian and
+let $p$ be a supplied rational prime. In
+$\poly(n,\log(2H),\log p)$ deterministic bit operations one can return
+independent bases for $D_p$ and $I_p$ as permutations of the certified roots,
+their invariant factors and binary orders, and a representative of arithmetic
+Frobenius in $D_p/I_p$. Thus the ramification index $e_p=|I_p|$ and residue
+degree $f_p=|D_p|/|I_p|$ are computed exactly.
+Every constructed field is a compositum of at most four input factor fields,
+of degree at most $n^4$. The routine needs neither global generators in
+advance nor an integer-factorization oracle, prime-ideal factorization, or polynomial
+factorization over $\F_p$ at the supplied prime.
+For inertia alone the auxiliary degree bounds improve to $n^2$ at odd $p$
+and $n^3$ at $p=2$.
+\end{theorem}
+
+Because $G$ is abelian, $D_p$ and $I_p$ do not depend on the prime above $p$.
+At an unramified prime, Frobenius is a unique element, even if $p$ divides
+an equation discriminant. At a ramified prime the canonical object is a
+coset; a chosen representative is not canonical. If $|G|$ is known, the
+number of primes above $p$ is $|G|/|D_p|$. The bound $n^4$ concerns field
+degree, not an $O(n^4)$ running-time claim.
+
+\begin{theorem}[Structural, relation, and conductor outputs]\label{thm:toolkit}
+For accepted input in Theorem~\ref{thm:main}, the same polynomial-time
+bounds give the following exact outputs.
+\begin{enumerate}[label=\emph{(\alph*)}]
+\item The invariant factors $e_1\mid\cdots\mid e_{d(G)}$, an independent
+basis $g_k$ of respective orders $e_k$, and the binary order $|G|$.
+\item Membership in $G\le S_n$ and unique coordinates
+$\sigma=\prod_k g_k^{a_k}$ with $0\le a_k<e_k$. For an equation-good
+prime $p\nmid\Delta=\prod_j|\disc(f_j)|$, a direct Frobenius lookup
+uses $\poly(n,\log(2H),\log p)$ bit operations; Theorem~\ref{thm:all-local}
+extends this to every unramified supplied prime.
+\item For two squarefree polynomials with abelian splitting fields
+$L_1,L_2$, the degree $[L_1\cap L_2:\Q]$, equality and inclusion decisions,
+and an independent basis of $\Gal(L_1L_2/L_2)$, in time polynomial in the
+combined dense input. This includes an explicit abelian base
+$K_0/\Q$ given by an irreducible polynomial of degree $D$ and height $H_0$,
+with bound $\poly(n,D,\log(2H),\log(2H_0))$ for
+$\Gal(LK_0/K_0)$. Recognition first tests that the compositum is globally
+abelian when this is not promised.
+\item The conductor exponent $v_p(\mathfrak f(L))$ for every supplied
+prime $p$, in $\poly(n,\log(2H),\log p)$ bit operations. In particular all
+wild conductor exponents are obtained by testing the known primes dividing
+$|G|$. This is not an algorithm enumerating all conductor primes or returning
+a fully factored global conductor.
+\end{enumerate}
+\end{theorem}
+
+\lead{Organization.}
+Sections~\ref{sec:tables}--\ref{sec:complexity} prove direct reconstruction
+and its uniform bound. Section~\ref{sec:toolkit} gives the structural and
+conductor consequences, including the local order primitive.
+Section~\ref{sec:all-local} proves the local-action theorem.
+Section~\ref{sec:examples} gives exact examples and the verification scope.
+The proofs enumerate polynomial-size factor and auxiliary automorphism
+tables, rather than an exponential-size global group.
+
+\section{Factor actions and character coordinates}\label{sec:tables}
+Set $P(X)=a_0^{n-1}f(X/a_0)$. This is monic and integral, and multiplication
+by $a_0$ transports the original roots equivariantly to the roots of $P$.
+Factor $P=\prod_{j=1}^t f_j$ over $\Q$ into monic irreducibles. Write
+$n_j=\deg f_j$, choose a root $\alpha_j$ of $f_j$ and put $E_j=\Q(\alpha_j)$.
+
+\begin{lemma}\label{lem:recognize}
+The group $G$ is abelian if and only if every $f_j$ splits completely over
+$E_j$ and all automorphisms in $A_j=\Aut(E_j/\Q)$ commute.
+\end{lemma}
+\begin{proof}
+If $G$ is abelian then its action on each orbit has transitive abelian image.
+In a faithful transitive abelian action every point stabilizer fixes the whole
+orbit and is trivial. Thus the splitting field of $f_j$ has degree $n_j$,
+so equals $E_j$. Conversely, if all the tests pass, restriction embeds $G$
+in the product of the abelian groups $A_j$.
+\end{proof}
+
+Factor $f_j$ in $E_j[X]$ to perform this test. This use of orbitwise
+automorphism polynomials and the Frobenius matching below follows
+Arvind and Kurur~\cite[\S5]{AK}. On acceptance the linear
+factors give the $n_j$ polynomials $B_{j,g}\in\Q[X]$ of degree less than
+$n_j$ representing $g(\alpha_j)$ for $g\in A_j$. For $gh=g\circ h$, the image of
+$\alpha_j$ is represented by $B_{j,h}(B_{j,g}(X))\bmod f_j$. For every root $\alpha$ of $f_j$,
+\begin{equation}\label{eq:tables}
+              g(\alpha)=B_{j,g}(\alpha).
+\end{equation}
+Indeed, write $\alpha=h(\alpha_j)$ and commute $g$ with $h$. Consequently
+a table entry can be evaluated on all labelled roots without making further
+choices of conjugates. Restriction $G\to A_j$ is surjective because $L/\Q$
+is Galois and $E_j/\Q$ is normal.
+
+\subsection*{A Frobenius lookup at any supplied good prime}
+Put $\Delta=\prod_j|\disc(f_j)|$. It controls the table denominators:
+the coordinates of $g(\alpha_j)$ solve a linear system with matrix
+$(\operatorname{Tr}_{E_j/\Q}(\alpha_j^{u+v}))_{0\le u,v<n_j}$ and right side
+$(\operatorname{Tr}_{E_j/\Q}(\alpha_j^u g(\alpha_j)))_u$.
+The entries are integers and the determinant is $\disc(f_j)$, so each
+reduced denominator divides $\Delta$.
+
+\begin{lemma}[Frobenius lookup]\label{lem:frob}
+For any prime $p\nmid\Delta$, the restriction of arithmetic Frobenius to
+the $j$th orbit is the unique $g\in A_j$ satisfying
+\begin{equation}\label{eq:frob}
+ B_{j,g}(X)=X^p\quad\text{in }\F_p[X]/(\overline f_j).
+\end{equation}
+It is computable by binary modular powering and a scan of the local table.
+\end{lemma}
+\begin{proof}
+The prime is unramified in each $E_j$ and hence in their compositum.
+Fix a prime of $L$ above $p$. The roots within the $j$th orbit remain
+distinct after reduction because $p\nmid\disc(f_j)$. Frobenius acts on
+their reductions by the $p$th power map, and~\eqref{eq:tables} holds at
+every root. Both sides of~\eqref{eq:frob} therefore agree in the separable
+quotient. Two different table entries send $\alpha_j$ to distinct roots
+whose reductions remain distinct, proving uniqueness. Coincidences
+between roots of different factors modulo $p$ do not affect the lookup.
+\end{proof}
+
+\subsection*{A deterministic reconstruction baseline under ERH}
+\begin{proposition}[Small Frobenius generators under ERH]\label{prop:erh}
+Assume GRH for Dirichlet $L$-functions. On accepted input, put
+\[
+ M_0=\mathop{\rm lcm}_j |\disc(f_j)|,\qquad
+ B_0=3\operatorname{bitlength}(M_0)^2.
+\]
+If $M_0\le2$, then $L=\Q$. Otherwise the Frobenius elements at all
+primes $p\le B_0$ with $p\nmid M_0$ generate $G$.
+Together with Lemma~\ref{lem:frob} and integer normal forms, this yields
+a deterministic polynomial-time reconstruction with the same labelled
+structural outputs as Theorem~\ref{thm:main}.
+\end{proposition}
+\begin{proof}
+For an abelian factor field, the conductor--discriminant formula gives
+$\mathfrak f(E_j)\mid |\disc(E_j)|$, and the index formula gives
+$|\disc(E_j)|\mid |\disc(f_j)|$. Conductors take least common multiples
+under compositum~\cite[Ch.~3]{Washington}. Hence
+$\mathfrak f(L)\mid M_0$, and Kronecker--Weber makes $G$ a quotient of
+$(\Z/M_0\Z)^*$. The cases $M_0=1,2$ are trivial.
+
+Under the stated hypothesis, Bach's coprime subgroup bound says that every
+proper subgroup of $(\Z/m\Z)^*$ misses a prime $p\nmid m$ with
+$p<3(\log m)^2$~\cite[Theorem~3]{Bach}; the distinction between this
+coefficient three and the coefficient two permitting a nonunit witness is
+also stated in~\cite[\S1.1]{LLS}. Apply this to the preimage of the subgroup
+of $G$ generated by the scanned Frobenius elements. If that subgroup were
+proper, the bound would supply a missing element already in the scan, a
+contradiction. Since $\log M_0<\operatorname{bitlength}(M_0)$, the integer
+cutoff is sufficient.
+
+The factor discriminants, and thus $M_0$, have polynomial bit length.
+The scan, exact modular lookups, and subgroup-lattice updates therefore take
+polynomial time. Section~\ref{sec:minimal} converts the resulting generators
+to a minimum independent basis, with no construction or factorization of the
+cyclotomic field of conductor $M_0$. At most $\log_2|G|$ successful lattice
+enlargements need be retained. The scan may stop early only with a proved
+completion criterion, for example equality with the full ambient product;
+stagnation of the generator list is not such a criterion.
+\end{proof}
+
+ERH for cyclotomic Dedekind zeta functions supplies the Dirichlet hypothesis
+used here. The independent implementation records the modulus, integer
+cutoff, every retained Frobenius row, and its stopping reason. Neither
+determinism, avoidance of an exponential-degree field, nor absence of an
+integer-factorization oracle distinguishes the direct method from this
+baseline.
+
+\subsection*{Primary coordinates}
+Fix $\ell\mid\prod_j n_j$ prime. Write $G_\ell$ and $A_{j,\ell}$ for the
+Sylow $\ell$-subgroups and $\pr_\ell$ for primary projection on any of
+these finite abelian groups or their parent groups. Homomorphisms commute
+with primary projection. The primes under consideration are exactly the
+prime divisors of $|G|$, by the embedding and the surjections above. Put
+\[
+ q=\max_j\exp(A_{j,\ell})=\ell^a,\qquad
+ K=\Q(\zeta_q),\qquad \OO=\Z[\zeta_q],\qquad d=\varphi(q).
+\]
+Here $\zeta_q$ is primitive and $q\le n$ since $\exp(A_{j,\ell})\mid n_j$. We use the standard descriptions
+of the integer ring $\OO$ and ramification in $K$~\cite[Ch.~2]{Washington}.
+For $q=2$ we have $K=\Q$.
+
+Decompose each $A_j$ into cyclic factors. For a cyclic coordinate
+$x\in\Z/D\Z$ with $e=\ell^{v_\ell(D)}>1$, use the character
+$x\mapsto\zeta_q^{(q/e)x}$. Index all these characters by $1\le k\le M$,
+and write $j(k)$ for the underlying orbit. Put
+$\chi_k(g)=\zeta_q^{c_k(g)}$ with $c_k(g)\in\Rq$. The characters kill
+the prime-to-$\ell$ parts and give an injection
+\begin{equation}\label{eq:iota}
+ \iota:\prod_j A_{j,\ell}\longrightarrow(\Rq)^M,\qquad
+ (g_j)_j\longmapsto (c_k(g_{j(k)}))_k .
+\end{equation}
+In particular $M\le\sum_j\log_2 n_j\le n$. Every vector proved to lie in
+the image can be inverted by scanning each local Sylow table. For an orbit
+with no coordinates the only choice is the identity.
+
+\lead{Computing the coordinates.}
+Starting with $B=1$ in $A_j$, adjoin a cyclic subgroup of largest order
+meeting $B$ trivially. Stop when $B=A_j$. This requires only table scans.
+Inductively $B$ is a direct summand. A complement realizes the exponent
+of $A_j/B$, so the chosen cyclic subgroup maps injectively to a cyclic
+subgroup of that order in $A_j/B$. Such a subgroup splits off. In each
+nontrivial primary component its generator has a unit coordinate in a
+largest cyclic factor, and projection there gives an isomorphism on the
+corresponding primary subgroup. Lift a complement in $A_j/B$ through
+the chosen complement of $B$ to prove the induction. Listing products
+in this decomposition gives coordinates for all $n_j$ entries.
+
+\section{A valuation formula for inertia}\label{sec:inertia}
+For a rational prime $p$, let $I_p\le G$ be the image of inertia at a chosen
+prime of $L$ above $p$. It is independent of that choice since $G$ is
+abelian. Our first objective is the subgroup
+\[
+               T_\ell=\langle\pr_\ell(I_p):p\ne\ell\rangle\le G_\ell .
+\]
+We use one resolvent for each coordinate in~\eqref{eq:iota}.
+
+\begin{lemma}\label{lem:res}
+Fix $k$, set $j=j(k)$ and, for $0\le b<n_j$, form
+\begin{equation}\label{eq:res}
+ U_b(X)=\sum_{g\in A_j}\chi_k(g)^{-1}B_{j,g}(X)^b
+                \quad\text{in } K[X]/(f_j).
+\end{equation}
+Some $U_b$ is nonzero. For any such $b$, the residue $U_b^q$ is a nonzero
+constant $\beta_k\in\OO$.
+\end{lemma}
+\begin{proof}
+Write $t_b=U_b(\alpha_j)$. For $h\in A_j$, equation~\eqref{eq:tables}
+and the substitution $g'=gh$ give
+\[
+ U_b(h(\alpha_j))
+   =\sum_g\chi_k(g)^{-1}(gh)(\alpha_j)^b
+   =\chi_k(h)t_b .
+\]
+The coefficients in $K$ stay fixed during this evaluation. Thus if
+$t_b=0$, the reduced polynomial of degree less than $n_j$ vanishes
+at all $n_j$ roots and is zero. The Vandermonde matrix on the distinct
+$g(\alpha_j)$ is invertible, so the sums $t_b$ cannot all vanish.
+
+Since $\chi_k$ is nontrivial, $U_0=0$ by character orthogonality.
+Choose the first nonzero $U_b$ and set $\theta_k=t_b$.
+At every root of $f_j$, the polynomial $U_b^q$ takes the value $\theta_k^q$.
+Hence the remainder of $U_b^q$ modulo $f_j$ is the constant
+$\beta_k=\theta_k^q\in K$. It is integral because $\theta_k$ is a sum of
+products of algebraic integers. This computation works even when $f_j$
+splits further over $K$. It uses neither a field structure on the quotient
+ring nor an extension of $h$ fixing $K$.
+\end{proof}
+
+\begin{proposition}\label{prop:local}
+For $p\ne\ell$ and any prime $\p$ of $K$ above $p$, normalized by
+$v_\p(p)=1$, one has
+\begin{equation}\label{eq:inertia}
+ \iota\bigl(\pr_\ell(I_p)\bigr)
+   =\big\langle (v_\p(\beta_1),\ldots,v_\p(\beta_M))\bmod q\big\rangle .
+\end{equation}
+\end{proposition}
+\begin{proof}
+Embed $LK$ into $\overline{\Q}_p$ inducing $\p$. Let $U$ be the maximal
+unramified extension of $\Q_p$ there. Since $p\nmid q$, the field $U$
+contains $\mu_q$ and the image of $K$. Set $m_k=v_\p(\beta_k)$ and
+fix $w$ with $w^q=p$. The unit $\beta_k/p^{m_k}$ acquires a $q$th root
+in an unramified extension by reduction and Hensel's lemma. Hence
+$\theta_k=u_kw^{m_k}$ for some $u_k\in U^\times$.
+
+The polynomial $X^q-p$ is Eisenstein over each finite unramified layer,
+hence irreducible over $U$. As $\mu_q\subset U$, absolute inertia acts by
+$w\mapsto\zeta_q^s w$ for all $s\in\Rq$. For such an element $\sigma$,
+\[
+ \zeta_q^{s m_k}=\frac{\sigma(\theta_k)}{\theta_k}
+       =\chi_k(\sigma|_{E_{j(k)}}).
+\]
+The last equality follows from the evaluation in Lemma~\ref{lem:res}
+because inertia fixes $K$.
+The same $s$ applies to every coordinate. Restriction of absolute inertia
+has image $I_p$, and the characters read only its $\ell$-part.
+\end{proof}
+
+\lead{Independence of choices.}
+The cyclic span of the row is independent of $\p$ by
+\eqref{eq:inertia}. The same argument applies to any choice of nonzero
+resolvents. All entries in a row must use the same prime of $K$ to
+retain the common inertia action.
+
+
+\section{Computing the inertia subgroup}\label{sec:rows}
+We need only the subgroup generated by the valuation rows in
+\eqref{eq:inertia}. We work directly with the
+principal ideals $J_k=(\beta_k)$. We leave the prime above $\ell$ in
+place until a final calculation on integers.
+
+\begin{lemma}[Colon lattices]\label{lem:colon}
+Let $F$ be a number field with a fixed rational basis and multiplication
+table, and let $I,J\subset F$ be full $\Z$-lattices given by rational
+basis matrices. The lattice
+$(I:J)=\{x\in F:xJ\subseteq I\}$ is computable by rational linear algebra
+and Hermite reduction, in time polynomial in these input sizes.
+\end{lemma}
+\begin{proof}
+Let $Q_I$ be the column basis matrix of $I$. For each basis element $b$
+of $J$, let $M_b$ denote multiplication by $b$. Form the rational row
+lattice generated by all rows of all matrices $Q_I^{-1}M_b$. Its dual is
+\[
+ \{x\in\Q^{[F:\Q]}:Q_I^{-1}M_bx\in\Z^{[F:\Q]}\text{ for every }b\}
+ =(I:J).
+\]
+It has full rank because multiplication by any nonzero $b\in F$ is
+invertible. Clear denominators, compute a lattice basis by Hermite
+reduction, restore the scale, and take the dual basis. Determinant bounds
+and polynomial-time integer normal forms~\cite{KB} bound the intermediate
+bit lengths. For ideals in the maximal order, invertibility gives
+$(I:J)=IJ^{-1}$; for a possibly nonmaximal order the same construction
+still computes $(J:J)$ directly.
+\end{proof}
+
+\subsection*{Coprime refinement}
+Write $\N C=[\OO:C]$. Apply ideal factor refinement~\cite{Ge},
+the ideal counterpart of integer gcd refinement~\cite{Bernstein}, to the nonzero
+integral ideals. Maintain a row $b_C=(b_{C1},\dots,b_{CM})$ of nonnegative
+integers for each active ideal $C$, preserving
+\begin{equation}\label{eq:factor}
+                      J_k=\prod_C C^{b_{Ck}}\qquad(1\le k\le M).
+\end{equation}
+Initialize the list with $(J_k,e_k)$ for the unit vectors $e_k$. Discard
+the unit ideal and merge equal ideals by adding their rows. Whenever
+distinct $A,B$ have $D=A+B\ne\OO$, replace them by
+\[
+  (D,b_A+b_B),\qquad (AD^{-1},b_A),\qquad (BD^{-1},b_B).
+\]
+Discard and merge as before. The sum of the base-two log norms of active
+ideals drops by at least $\log_2\N D\ge1$. At termination the ideals are
+pairwise coprime. Pairs with coprime norms can be skipped because
+$\N(A+B)$ divides both norms.
+
+\begin{proposition}\label{prop:smith}
+Let $s_1,\ldots,s_d$ be the positive Smith entries of a basis matrix of
+an active ideal $C$ on the power basis of $\OO$. Put $s_i'=s_i/\ell^{v_\ell(s_i)}$
+and define
+\[
+ g_C=\max\{h:h\mid q,\ \text{each }s_i'\text{ is an exact }h\text{th power in }\Z\}.
+\]
+Then
+\begin{equation}\label{eq:row}
+                  \iota(T_\ell)=\langle g_C b_C\bmod q:C\text{ active}\rangle .
+\end{equation}
+\end{proposition}
+\begin{proof}
+Write $C=\prod_{\p\mid C}\p^{a_\p}$ for the proof only. For $p\ne\ell$ the
+additive $p$-primary part satisfies
+\[
+ (\OO/C)[p^\infty]\simeq
+ \bigoplus_{\substack{\p\mid C\\\p\mid p}}
+              (\Z/p^{a_\p}\Z)^{f_\p},\qquad f_\p=[K_\p:\Q_p].
+\]
+Indeed the Chinese remainder theorem separates the primes, and locally
+$\p$ is generated by $p$ because $p$ is unramified. The local integer
+ring is free of rank $f_\p$ over $\Z_p$. Thus the positive $v_p(s_i')$
+are precisely the $a_\p$ above $p$ with the indicated multiplicities.
+A positive integer is an exact $h$th power if and only if all its prime exponents
+are divisible by $h$. Consequently
+\[
+             g_C=\gcd\bigl(q,\ a_\p:\p\mid C,\ \p\nmid\ell\bigr).
+\]
+This equals $q$ when $C$ is supported only above $\ell$.
+
+By coprimality and~\eqref{eq:factor}, the row for $\p\mid C$ is exactly
+$a_\p b_C$ when $\p\nmid\ell$. B\'ezout's identity modulo $q$ shows that the rows away from
+$\ell$ for this ideal generate $\langle g_C b_C\rangle$. All other primes
+outside the support contribute zero. Now apply~\eqref{eq:inertia}.
+\end{proof}
+
+\lead{Example.}
+For $q=4$ and $C=(1+i)(2+i)^2\Z[i]$, the Smith entries are
+$1,50$. Removing powers of $2$ leaves $1,25$, so $g_C=2$. An odd entry of
+$b_C$ then gives a row of order two.
+
+\section{Completing the cyclotomic quotient}\label{sec:quotient}
+Let $L_\ell$ be the fixed field of the prime-to-$\ell$ part of $G$, so
+that $\Gal(L_\ell/\Q)$ identifies with $G_\ell$. The field
+$F=L_\ell^{T_\ell}$ is unramified at every finite prime other than $\ell$.
+By Kronecker--Weber~\cite[Ch.~14]{Washington},
+\begin{equation}\label{eq:kw}
+                    F\subseteq\Q(\zeta_{\ell^N})
+\end{equation}
+for some $N$ which we may take at least three. To see the restriction on
+the conductor, first place $F$ in $\Q(\zeta_{\ell^N m})$ with $(m,\ell)=1$.
+Each prime power $p^b\Vert m$ gives a totally ramified factor
+$\Q(\zeta_{p^b})$ at $p$ and the complementary cyclotomic factor is
+unramified there. Hence inertia at $p$ is precisely the corresponding
+$(\Z/p^b\Z)^\times$ factor. It fixes $F$, and discarding all these
+factors proves~\eqref{eq:kw}. Neither $F$ nor $N$ has to be computed.
+
+Using the discriminant product $\Delta$ from Lemma~\ref{lem:frob}, choose
+\begin{equation}\label{eq:progression}
+ (u,m)=
+  \begin{cases}
+    (1+\ell,\ell^2) &\ell\text{ odd},\\
+    (5,8) &\ell=2 .
+  \end{cases}
+ \qquad r\text{ prime},\quad r\equiv u\pmod m,\quad r\nmid \Delta .
+\end{equation}
+
+\begin{lemma}\label{lem:prime}
+A prime $r$ as in~\eqref{eq:progression} can be found deterministically
+in time polynomial in $\ell$ and $\log(2\Delta)$.
+\end{lemma}
+\begin{proof}
+Let $B_\Delta\ge1$ be the binary length of $\Delta$, and choose the least
+power of two $s$ strictly greater than $2B_\Delta$, so $s\le4B_\Delta$.
+For odd $\ell$, retain the classes $u+jm$ with $0\le j<s$ and $j$ odd.
+They are odd and congruent to $1$ modulo $\ell$, hence are reduced modulo
+$ms=\ell^2s$. There are $s/2>B_\Delta$ such classes. At $\ell=2$, all
+$s$ classes are reduced modulo $8s$. In both cases the retained classes
+are distinct modulo $ms$.
+
+Linnik's theorem with the admissible exponent $5$~\cite{Xylouris}
+places a least prime in each class below $C(ms)^5$, for an absolute
+constant $C$. These primes are distinct, whereas $\Delta$ has fewer than
+$B_\Delta$ distinct prime divisors. At least one prime therefore avoids
+$\Delta$ and lies in the original progression~\eqref{eq:progression}.
+Scanning that progression, testing divisibility by $\Delta$ and primality,
+finds such a prime. Its numerical size is polynomial in $\ell$ and
+$B_\Delta$, so trial division already suffices for a deterministic
+polynomial-time search. The candidate count and the additional primality
+cost are bounded separately in Section~\ref{sec:complexity}.
+\end{proof}
+
+\begin{proposition}\label{prop:complete}
+Let $\Frob_r$ denote arithmetic Frobenius in $G$, and let $c_\infty$ be
+complex conjugation. Then
+\begin{equation}\label{eq:complete}
+ G_\ell=
+ \begin{cases}
+  \langle T_\ell,\pr_\ell(\Frob_r)\rangle &\ell\text{ odd},\\
+  \langle T_2,\pr_2(\Frob_r),c_\infty\rangle &\ell=2 .
+ \end{cases}
+\end{equation}
+\end{proposition}
+\begin{proof}
+The prime $r$ is unramified in every $E_j$, hence in their compositum
+$L$. Its Frobenius is unique by abelianity. On $F$ this action is the restriction
+of the unit $r$ in~\eqref{eq:kw}, and primary projection leaves that
+restriction unchanged. For odd $\ell$, binomial expansion gives
+$v_\ell(r^{\ell^j}-1)=1+j$ for $j\ge0$. Thus $r$ generates the principal
+units modulo $\ell^N$, which surject onto every $\ell$-group quotient.
+At two, $v_2(r^{2^j}-1)=2+j$ and $r$ generates the units congruent to
+$1$ modulo $4$. The unit $-1$ acts by $c_\infty$ and completes the unit
+group. Since $c_\infty$ has order dividing two it belongs to $G_2$.
+In each case the indicated images generate $G_\ell/T_\ell$. Adjoining $T_\ell$
+itself gives $G_\ell$.
+\end{proof}
+
+\lead{The case $\ell=2$.}
+The modulus $8$ in~\eqref{eq:progression} concerns the auxiliary prime,
+independently of the character modulus $q$. For example, the factors
+$X^2-2$ and $X^2+1$ have $q=2$, and the extension $\Q(\zeta_8)/\Q$
+is unramified at all odd primes. Thus $T_2$ is trivial. A prime
+$r\equiv5\pmod8$ changes the sign of $\sqrt2$ and fixes $i$, whereas
+complex conjugation fixes $\sqrt2$ and changes the sign of $i$.
+Both directions are necessary in this example.
+
+\begin{proposition}[ERH completion of the direct method]\label{prop:erh-completion}
+Under Dirichlet GRH, the completing prime for the $\ell$-primary direct
+construction can be found among primes at most
+$3\operatorname{bitlength}(m_\ell)^2$, where
+$m_\ell=\ell^2M_0$ for odd $\ell$ and $m_2=8M_0$.
+It suffices to require $r\nmid m_\ell$ and
+\[
+ r^{\ell-1}\not\equiv1\pmod{\ell^2}\quad(\ell>2),
+ \qquad r\equiv3\text{ or }5\pmod8\quad(\ell=2).
+\]
+Only one factorwise Frobenius lookup is needed for each primary part.
+\end{proposition}
+\begin{proof}
+For odd $\ell$, the excluded residues are the preimage of the proper
+subgroup $\{u:u^{\ell-1}=1\}$ of $(\Z/\ell^2\Z)^*$.
+Reduction from units modulo $m_\ell$ is surjective, so its preimage is
+proper. At two use the preimage of $\{1,7\}$ modulo eight. Bach's coprime
+bound supplies the asserted prime. For odd $\ell$, the condition gives
+$v_\ell(r^{\ell-1}-1)=1$; successive powering shows that the primary
+projection of $r$ generates the principal-unit part modulo every
+$\ell$-power. At two, $r=3$ or $5$ modulo eight generates the quotient
+by $\{\pm1\}$ at every level, and complex conjugation supplies $-1$.
+These are precisely the quotient-generation properties used in the direct
+completion proof. Congruences are checked before the single Frobenius lookup.
+\end{proof}
+This changes a specific prime-search bound. It does not establish a total
+complexity or practical speed advantage over Proposition~\ref{prop:erh}.
+
+\section{Lattice presentations and minimum generators}\label{sec:minimal}
+Apply Lemma~\ref{lem:frob} to the prime in~\eqref{eq:progression} and read
+the characters of the resulting tuple. They give
+$\iota(\pr_\ell(\Frob_r))$. When
+$\ell=2$, conjugating the root enclosures gives the permutation of
+$c_\infty$, hence its table entries. Together with the scaled rows
+in~\eqref{eq:row}, these vectors generate $H_\ell=\iota(G_\ell)$.
+
+\begin{proposition}[A finite lattice quotient]\label{prop:snf-basis}
+Let $B,D\in\Z^{r\times r}$ be nonsingular with
+$D\Z^r\subseteq B\Z^r$. Put $C=B^{-1}D\in\Z^{r\times r}$, and compute
+unimodular matrices $U,V$ with
+\[
+ UCV=S=\operatorname{diag}(s_1,\ldots,s_r),
+ \qquad 1\le s_1\mid\cdots\mid s_r,\qquad W=BU^{-1}.
+\]
+Then $WS=DV$, and $y\mapsto Wy$ induces an isomorphism
+\[
+ \bigoplus_{i=1}^r\Z/s_i\Z\ \simeq\ B\Z^r/D\Z^r.
+\]
+The columns of $W$ with $s_i>1$ give an independent basis with orders
+$s_i$, and the quotient has order $\prod_i s_i$. For $v\in\Z^r$,
+its class in $\Z^r/D\Z^r$ belongs to this subgroup if and only if
+$W^{-1}v\in\Z^r$; on acceptance, reduction of $W^{-1}v$ modulo the
+$s_i$ gives its unique coordinates.
+\end{proposition}
+\begin{proof}
+The definition gives $WS=BU^{-1}UCV=DV$. Since $U,V$ are unimodular,
+$W\Z^r=B\Z^r$ and $WS\Z^r=D\Z^r$. Thus the map from $\Z^r$ to the
+quotient is surjective with kernel exactly $S\Z^r$. This proves the
+decomposition, orders, and coordinate formula. Changing $v$ by $Dz$
+changes $W^{-1}v$ by $SV^{-1}z$, so both the integrality test and the
+residue coordinates are independent of the representative.
+\end{proof}
+
+\begin{proposition}[Minimum generators and invariant factors]\label{prop:minimal}
+For each $\ell$, lift the completed rows to integer columns $v_i$ and
+compute a column Hermite basis $B_\ell$ of
+$\Lambda_\ell=q_\ell\Z^{M_\ell}+\sum_i\Z v_i$.
+Apply Proposition~\ref{prop:snf-basis} with $D=q_\ell I$ and
+$C_\ell=q_\ell B_\ell^{-1}$. Write the resulting Smith entries as
+$s_{\ell,1}\mid\cdots\mid s_{\ell,M_\ell}$ and put
+$W_\ell=B_\ell U_\ell^{-1}$. Then, with $\max\varnothing=0$,
+\begin{align*}
+ d(G)&=\max_{\ell\mid |G|}d_\ell,\\
+ d_\ell&=\#\{i:s_{\ell,i}>1\}
+ =\dim_{\F_\ell}(H_\ell/\ell H_\ell)
+ =M_\ell-\operatorname{rank}_{\F_\ell}(C_\ell\bmod\ell).
+\end{align*}
+The same computation returns the invariant factors of $G$, an independent
+basis of minimum cardinality, and its exact binary order.
+\end{proposition}
+\begin{proof}
+The quotient $\Lambda_\ell/q_\ell\Z^{M_\ell}$ is exactly $H_\ell$.
+Its nontrivial Smith entries are powers of $\ell$, so each contributes
+one dimension to $H_\ell/\ell H_\ell$. Equivalently,
+$H_\ell/\ell H_\ell\simeq
+\F_\ell^{M_\ell}/\operatorname{im}(C_\ell\bmod\ell)$.
+Every generating set spans that vector space; the nontrivial columns of
+$W_\ell$ attain the resulting lower bound.
+
+List the nontrivial entries for each $\ell$ in divisibility order, and
+pad on the left with $1$s to the common length $d=\max_\ell d_\ell$.
+Write the padded entries as $\widetilde s_{\ell,k}$. Decode their columns
+by~\eqref{eq:iota} and pad their permutation lists on the left with
+identities. Multiplying matching entries across primes gives permutations
+$g_1,\ldots,g_d$ of orders
+\[
+ e_k=\prod_{\ell\mid |G|}\widetilde s_{\ell,k},\qquad
+ e_1\mid\cdots\mid e_d,\qquad |G|=\prod_{k=1}^d e_k.
+\]
+The Chinese remainder theorem identifies each $\Z/e_k\Z$ with the
+product of its primary cyclic factors. Hence these permutations form
+an independent basis of $G$. Every generating set projects onto each
+$H_\ell/\ell H_\ell$, proving minimality. For $G=1$ the basis is empty
+and the order is $1$. All Smith reductions remain on the individual
+primary lattices; no larger global Smith matrix is needed.
+\end{proof}
+
+\lead{Optional quotient-only extraction.}
+If only a minimum generating set is wanted, row reduction of
+$C_\ell^{\mathsf T}\bmod\ell$ selects columns of $B_\ell$ that span
+$H_\ell/\ell H_\ell$. If their subgroup is $U$, iterating
+$H_\ell=U+\ell H_\ell$ gives $H_\ell=U+\ell^aH_\ell=U$.
+The Smith computation above supplies the independent basis and all
+structural outputs in the same step.
+
+Since $\ell^{d_\ell}\le |G_\ell|\le\prod_j\ell^{v_\ell(n_j)}$, we obtain
+\begin{equation}\label{eq:sharp}
+ d(G)\le\max_{\ell\mid |G|}\sum_j v_\ell(n_j)
+ \le\sum_j\lfloor n_j/2\rfloor\le\lfloor n/2\rfloor .
+\end{equation}
+Here $v_\ell(m)=k\ge1$ gives $m\ge2^k\ge2k$. For sharpness use
+$\lfloor n/2\rfloor$ distinct prime radicands in the example of Section~1
+and add the factor $X$ for odd $n$. Independence of their square classes
+gives an elementary abelian group of exactly that rank.
+
+\begin{samepage}
+\subsection*{Reconstruction algorithm}
+\begin{enumerate}
+\item Scale and factor $f$, build the tables, and reject if
+Lemma~\ref{lem:recognize} fails. Label the roots and compute the cyclic
+coordinates of the accepted tables.
+\item For each prime $\ell$ dividing a factor degree, compute $\beta_k$ by~\eqref{eq:res},
+refine the ideals $(\beta_k)$ and form the rows in~\eqref{eq:row}.
+\item For that $\ell$, find $r$ by~\eqref{eq:progression}, read its action
+by~\eqref{eq:frob}, and complete the rows by~\eqref{eq:complete}.
+\item Apply Proposition~\ref{prop:minimal} and transport the resulting
+permutations to the original root labels. Return the empty list if all
+factors are linear.
+\end{enumerate}
+\end{samepage}
+
+
+\section{Uniform bit complexity}\label{sec:complexity}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Lemma~\ref{lem:recognize} proves the rejection criterion. On acceptance,
+Propositions~\ref{prop:local}, \ref{prop:smith} and~\ref{prop:complete} give
+the exact primary images. Equation~\eqref{eq:frob} and
+Proposition~\ref{prop:minimal} turn these into permutations of minimum
+generator count. It remains to bound all computations in the binary model.
+All logarithms in this section are to base two.
+
+\lead{Fields and labels.}
+The coefficients of $P$ have bit length $O(1+n\log(2H))$.
+The Cauchy bound applied before scaling gives $|\alpha|\le |a_0|+H\le2H$
+for every root of $P$. Thus factor coefficients have polynomial bit
+length by the elementary symmetric functions. Deterministic factorization
+over $\Q$ and over the varying fields $E_j$, including all automorphism
+polynomials in the power bases, takes polynomial time
+\cite[\S2.9]{Lenstra}. The degrees $n_j$ can be factored by trial division.
+
+For $n\ge2$ let $s$ be the least root separation of $P$. Since its nonzero
+discriminant is an integer and every root difference has modulus at most
+$4H$, we have $s\ge\delta=(4H)^{1-\binom n2}$. For
+$B_{j,g}=\sum_i b_i X^i$ the quantity
+$\sum_{i\ge1}i|b_i|(2H+1)^{i-1}$ bounds its Lipschitz constant on
+$|X|\le2H+1$. Let $C$ be the maximum of $1$ and all these bounds.
+Isolate each factor's roots to radius less than $\delta/(8C)$ by
+deterministic complex isolation and refinement~\cite[Theorem 5]{MSW}.
+This requires only polynomial precision. Evaluating the table polynomials
+at rational disk centers gives image errors below $\delta/8$. The correct
+center is within $\delta/4$ and every other center is farther than
+$3\delta/4$. This also determines complex conjugation. Number the disks
+and divide them by $a_0$ for the original labels. The linear case is direct.
+
+\lead{Resolvents.}
+There are at most $n$ primes and, per prime, at most $n$ characters.
+The algebra $K[X]/(f_j)$ has rational dimension $n_jd\le n^2$.
+Its multiplication table has polynomial bit length by reduction modulo
+$f_j$ and $\Phi_q$, whose degrees are at most $n$. To make the intermediate
+size bound explicit, multiplication by a fixed element is a rational
+matrix $A/c$ with integer numerator and common denominator of polynomial
+bit length. For dimension $m$, entries of $A^k$ are bounded by
+$m^{k-1}\max_{i,j}|A_{ij}|^k$ for $k\ge1$, and a common denominator is $c^k$.
+Apply this first to the local images raised to powers below $n_j$, then
+to $U_b$ raised to $q$. This bounds the intermediate sizes for ordinary
+or binary powering and the sums in~\eqref{eq:res}.
+
+\lead{Ideal and group arithmetic.}
+Each conjugate of $\theta_k$ is bounded by $R=n(2H)^n$. Hence
+$\log\N((\beta_k))\le dq\log R$. This controls both the number of
+refinement steps and the size of the active list. In
+\eqref{eq:factor}, $b_{Ck}\le\log\N(J_k)$ since $\N(C)\ge2$.
+Every active ideal divides at least one input ideal. Store each on the
+integral power basis as a column Hermite normal form. Entries are bounded
+by the lattice index. A principal ideal is the column lattice of multiplication
+by its generator, and a sum is computed by adjoining basis columns.
+
+Lemma~\ref{lem:colon} computes the ideal quotients in polynomial time.
+Remove powers of $\ell$ from each ideal Smith entry by division.
+Testing the divisors $h$ of $q$ requires only integer root tests by
+binary search and exact powering, with $h\le n$.
+
+For the group presentation, choose row representatives between $0$
+and $q-1$. Forming $B$ from the polynomially many rows takes
+$\poly(n,\log(2H))$ bit operations. Since $[\Z^M:\Lambda]\le q^M$, the Hermite basis $B$ and
+$C=qB^{-1}$ have entry bit lengths polynomial in $n$. Polynomial-time
+Smith reduction~\cite{KB} gives $U,V,S$ and $W=BU^{-1}$ with polynomial
+bit lengths as well. Proposition~\ref{prop:minimal} therefore computes
+the independent minimum basis, invariant factors, and binary order
+using only $\poly(n)$ bit operations after construction of $B$. In particular,
+the exponential value of $|G|$ is harmless: $\log|G|\le\sum_j\log n_j$.
+
+\lead{Auxiliary prime search.}
+The discriminant formula and the root bound give
+$B_\Delta\le1+n(n-1)\log(4H)$ for the binary length of $\Delta$.
+Lemma~\ref{lem:prime} uses a power of two $s\le4B_\Delta$ and the
+effective, absolute Linnik bound $C(ms)^5$~\cite{Xylouris}. For odd
+$\ell$ this yields
+\[
+ r=O(\ell^{10}B_\Delta^5),\qquad
+ \#\{\text{progression entries tested}\}
+       =O(1+\ell^8B_\Delta^5).
+\]
+At $\ell=2$ both bounds are $O(B_\Delta^5)$. The constants are absolute
+and independent of the input polynomial. These are candidate bounds,
+not bit-operation counts. Trial division of each candidate uses at
+most $O(\sqrt r)$ integer divisions on $O(\log r)$-bit integers;
+testing whether a candidate divides $\Delta$ has polynomial cost in
+$B_\Delta+\log r$. Charging these costs separately still gives a
+polynomial bit bound because $\ell\le n$ and $B_\Delta$ is polynomial
+in the dense input size. The estimate proves termination and uniform
+polynomial time; it does not assert a practical running-time bound.
+Modular powering, local table lookup, CRT, and permutation output also
+have polynomial cost.
+
+\lead{Polynomial-size summary.}
+The principal stored objects satisfy the following bounds, where
+$B_\Delta$ is the binary length of $\Delta$.
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{@{}p{.37\linewidth}p{.56\linewidth}@{}}
+\toprule
+Object & Size bound \\
+\midrule
+Scaled polynomial $P$ & Coefficient bit length $O(1+n\log(2H))$ \\
+Primary parameters $q,d,M$ & Each at most $n$ \\
+Resolvent algebra $K[X]/(f_j)$ & Rational dimension $n_jd\le n^2$ \\
+Principal ideal $(\beta_k)$ & $\log\N((\beta_k))\le dq(\log n+n\log(2H))$ \\
+Active ideal and group lattices & Dimension at most $n$; polynomial entry bit lengths \\
+Group Smith matrices and $|G|$ & Polynomial bit lengths in $n$ \\
+Discriminant product $\Delta$ & $B_\Delta\le1+n(n-1)\log(4H)$ \\
+Auxiliary prime, odd $\ell$ & $r=O(\ell^{10}B_\Delta^5)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+All operations have now been bounded in the binary model, completing
+Theorem~\ref{thm:main} and the structural output in
+Theorem~\ref{thm:toolkit}(a).
+\end{proof}
+
+\section{Structural and arithmetic toolkit}\label{sec:toolkit}
+
+We prove Theorem~\ref{thm:toolkit}, showing that the primary lattice
+presentations built in Sections~\ref{sec:inertia}--\ref{sec:minimal} give
+deterministic polynomial-time algorithms for the stated structural and local
+arithmetic data, even when the splitting field has exponential degree.
+
+Proposition~\ref{prop:minimal} already proves part~(a), including its
+minimum independent basis and binary order. We now reuse the same
+coordinates for the remaining outputs.
+
+\subsection*{Artin--Frobenius oracle, membership, and discrete logarithm}
+
+For any supplied prime $p\nmid\Delta$, Lemma~\ref{lem:frob} returns the
+exact labelled permutation $\Frob_p\in G\le S_n$ using binary modular
+powering and the local tables.
+
+Given any permutation $\sigma\in S_n$ (in particular $\sigma=\Frob_p$), test
+membership $\sigma\in G$ and solve the discrete logarithm $\sigma=\prod_k g_k^{a_k}$
+as follows. First check that $\sigma$ preserves each orbit of $f_j$ and matches
+some table entry $g_j\in A_j$ on that orbit (if not, $\sigma\notin G$). Next,
+for each prime $\ell\mid |G|$, form the primary coordinate vector
+$v_\ell=\iota_\ell(\pr_\ell((g_j)_j))\in\Z^{M_\ell}$ and compute
+$y_\ell=W_\ell^{-1}v_\ell\in\Q^{M_\ell}$ (where $W_\ell^{-1}=U_\ell B_\ell^{-1}$).
+Since $v_\ell\in\Lambda_\ell$ if and only if $y_\ell\in\Z^{M_\ell}$, integrality
+of $y_\ell$ for every $\ell\mid |G|$ is an exact membership criterion for
+$\sigma\in G$. On acceptance, the coordinates $y_{\ell,i}\bmod s_{\ell,i}$ give
+the unique primary discrete logarithms of $\pr_\ell(\sigma)$, and CRT combines
+them into the unique $(a_1,\ldots,a_{d(G)})$ ($0\le a_k<e_k$) with
+$\sigma=\prod_{k=1}^{d(G)} g_k^{a_k}$. This proves Theorem~\ref{thm:toolkit}(b).
+
+\subsection*{Splitting-field relations and explicit abelian base fields}
+
+Let $f_1,f_2\in\Z[X]$ be squarefree polynomials whose splitting fields $L_1,L_2$
+are abelian over $\Q$, and set $f_{12}=\operatorname{sqfree}(f_1 f_2)=f_1 f_2/\gcd(f_1,f_2)$.
+Its splitting field is the compositum $L_1 L_2$, which is again abelian over $\Q$.
+Applying Theorem~\ref{thm:main} and Proposition~\ref{prop:minimal} to $f_1$,
+$f_2$, and $f_{12}$ yields exact binary orders $|G_1|=[L_1:\Q]$, $|G_2|=[L_2:\Q]$,
+and $|G_{12}|=[L_1 L_2:\Q]$. Galois theory gives
+\[
+ [L_1\cap L_2:\Q]=\frac{|G_1|\,|G_2|}{|G_{12}|},
+\]
+deciding $L_1=L_2$ ($|G_{12}|=|G_1|=|G_2|$), $L_1\subseteq L_2$ ($|G_{12}|=|G_2|$),
+and $L_1\cap L_2=\Q$ ($|G_{12}|=|G_1|\,|G_2|$) immediately.
+
+Moreover, $\Gal(L_1 L_2/L_2)=\ker(\operatorname{res}_2:G_{12}\to G_2)$. In our
+independent basis $g_1,\ldots,g_d$ of $G_{12}$ (orders $e_k$) and independent
+basis $h_1,\ldots,h_{d'}$ of $G_2$ (orders $e'_j$), apply Theorem~\ref{thm:toolkit}(b)
+to express each restriction $\operatorname{res}_2(g_k)\in G_2$ as a column vector
+modulo $(e'_1,\ldots,e'_{d'})$. Use common labels on the roots of $f_2$ in the
+three computations; certified refinement matches these roots if the
+computations initially use different labels.
+Let $A$ be the resulting integer matrix, $D=\operatorname{diag}(e_k)$ and
+$D'=\operatorname{diag}(e'_j)$. The preimage lattice of the kernel is
+\[
+ \Lambda_0=\{z\in\Z^d:Az\in D'\Z^{d'}\},\qquad
+ \ker(\operatorname{res}_2)\simeq\Lambda_0/D\Z^d.
+\]
+Compute a complete integer kernel basis of $[\,A\ {-D'}\,]$, project to the first
+$d$ coordinates, and obtain a column Hermite basis $P_0$ of $\Lambda_0$.
+The inclusion $D\Z^d\subseteq\Lambda_0$ makes $P_0^{-1}D$ integral.
+Apply Proposition~\ref{prop:snf-basis} directly with $B=P_0$ and this
+diagonal $D$. Its columns $W=P_0U^{-1}$ with nontrivial Smith entries
+give independent kernel coordinates and their exact orders.
+Their vectors $z$ are returned as permutations $\prod_k g_k^{z_k}$.
+All matrices have polynomial dimensions and bit lengths.
+
+Taking $f_2=h_0$ to be an irreducible defining polynomial of an abelian base
+field $K_0/\Q$ of degree $D$ and height $H_0$ gives the bound
+$\poly(n,D,\log(2H),\log(2H_0))$. If $f$ is not promised abelian, test it
+first by Lemma~\ref{lem:recognize}: $LK_0/\Q$ is abelian if and only if
+$L/\Q$ is abelian. This statement concerns globally abelian composita;
+it makes no claim for a general relatively abelian extension whose Galois
+closure over $\Q$ is nonabelian. This proves Theorem~\ref{thm:toolkit}(c).
+
+\subsection*{Local orders and supplied-prime conductor exponents}
+
+\begin{lemma}[Integral orders in fixed fields]\label{lem:fixedfields}
+Let $E=\Q(\alpha)$ be an accepted factor field of degree $m$, with
+$\alpha$ integral, and let $J\le\Gal(E/\Q)$ be explicitly listed.
+One can compute a $\Z$-basis of the integral order
+\[
+ R_J=\Z[\alpha]\cap E^J,
+\]
+its embedding into $E$, its integer multiplication table, and its
+field-trace pairing, in deterministic polynomial time and with
+polynomially bounded bit lengths. The trace is taken in $E^J$.
+\end{lemma}
+\begin{proof}
+On the power basis $1,\alpha,\ldots,\alpha^{m-1}$, form the rational
+matrix $M_h$ of each $h\in J$. Stack the matrices $M_h-I$ and clear
+denominators. A complete integer kernel basis gives exactly those
+integer power-basis vectors fixed by every $h$, hence exactly $R_J$.
+Its rational span is $E^J$, so its rank is $r=[E^J:\Q]=m/|J|$.
+Using a complete integer kernel is essential: merely clearing
+individual denominators in a rational nullspace basis need not give
+the full intersection lattice.
+
+The intersection contains $1$, consists of algebraic integers, and
+is closed under multiplication, so it is an order in $E^J$. Multiply
+its basis elements in $E$ and solve for their coordinates in the
+kernel basis; these coordinates are integers. For each basis element,
+its $r\times r$ multiplication matrix on this order has trace
+$\operatorname{Tr}_{E^J/\Q}$. Products of these matrices give the
+trace pairing and the order discriminant. The ambient trace from
+$E$ would multiply these traces by $|J|$ and is not used.
+
+The local tables have polynomial bit length. Their power-basis action
+matrices, a complete integer kernel, and the required coordinate
+changes are obtained by bounded-degree exact arithmetic and
+polynomial-time integer normal forms~\cite{KB}. Their entries, the
+multiplication table, and the trace pairing therefore all have
+polynomial bit length.
+\end{proof}
+
+\lead{Optional defining polynomial.}
+A monic integral defining polynomial for $E^J$ can still be recovered
+from a basis $u_0,\ldots,u_{r-1}$ of $R_J$. Among
+$\eta_t=\sum_{i=0}^{r-1}t^i u_i$ for
+$0\le t\le(r-1)\binom r2$, at least one separates every pair of
+embeddings: each pair rules out at most $r-1$ values of $t$.
+Test whether $1,\eta_t,\ldots,\eta_t^{r-1}$ are linearly independent
+and compute its minimal polynomial by exact linear algebra.
+The bounded scan and polynomial-size basis coordinates give
+polynomial coefficient bit lengths. The conductor algorithm below
+uses the order directly and does not require this primitive-element step.
+
+\begin{lemma}[A maximal order at one supplied prime]\label{lem:pmaximal}
+Let an integral order $R_0$ in a number field $F$ be supplied by a
+$\Z$-basis and integer structure constants, and let $p$ be a supplied
+prime. A $p$-maximal overorder and the value $v_p(\disc(F))$ are
+computable deterministically in time polynomial in $m=[F:\Q]$, the
+bit length of the supplied presentation, and $\log p$, without
+factoring an integer or a polynomial over $\F_p$.
+\end{lemma}
+\begin{proof}
+For a current order $R$, choose the least $a\ge0$ with $p^a\ge m$.
+The nilradical of $R/pR$ is the kernel of the $\F_p$-linear map
+$x\mapsto x^{p^a}$. Every nilpotent in an $m$-dimensional algebra has
+nilpotence exponent at most $m$, and the reverse implication is
+immediate. Binary powering and finite-field linear algebra compute
+this kernel; $\log(p^a)=O(\log p+\log m)$. Lift it to
+$J=\sqrt{pR}$ and use Lemma~\ref{lem:colon} to compute the multiplier
+order
+\[
+ R'=(J:J)=\{x\in F:xJ\subseteq J\}.
+\]
+Zassenhaus's criterion states that $R'=R$ if and only if $R$ is
+$p$-maximal; otherwise $p\mid[R':R]\mid p^m$
+\cite[Theorem~4.5 and its proof]{Lenstra}; see also~\cite{PZ}.
+This construction makes no invertibility assumption on $J$ in the
+possibly nonmaximal order $R$.
+
+Compute $\disc(R_0)$ from the traces of its multiplication matrices.
+Each strict enlargement decreases $v_p([\OO_F:R])$ by at least one,
+so there are at most
+\[
+ v_p([\OO_F:R_0])\le\tfrac12v_p(|\disc(R_0)|)
+\]
+strict iterations. All intermediate orders lie between $R_0$ and
+its trace dual $R_0^\vee$. In the fixed coordinates of $R_0$, the
+trace-pairing matrix bounds the denominators and indices of these
+lattices, so normalized Hermite bases have polynomial bit length.
+Lemma~\ref{lem:colon} and exact coordinate changes compute each new
+basis and multiplication table with the same bound. At termination,
+the trace-pairing discriminant of $R$ has the same $p$-adic valuation
+as $\disc(F)$. This proves the algorithm and bit bound for a general
+supplied order, including $R_0=R_J$ from Lemma~\ref{lem:fixedfields}.
+\end{proof}
+
+\begin{proposition}[A conductor identity at every supplied prime]\label{prop:conductor}
+Let $L=\prod_{j=1}^t E_j$ be the abelian splitting field of $f$, and let
+$p$ be either a prime dividing $|G|$ (hence $p\le n$) or any explicitly
+supplied prime. Then $v_p(\mathfrak f(L))$ is computable deterministically
+in $\poly(n,\log(2H),\log p)$ bit operations.
+\end{proposition}
+\begin{proof}
+The conductor of a compositum of abelian extensions is the least common
+multiple of their conductors~\cite[Ch.~3]{Washington}. Decompose each
+$E_j$ into the compositum of its cyclic prime-power fields
+$E_\chi=E_j^{\ker\chi}$, using one character for each cyclic coordinate
+of each primary component of $A_j$. The intersection of these character
+kernels is trivial, so
+\[
+ v_p(\mathfrak f(L))=\max_{j,\chi}v_p(\mathfrak f(E_\chi)).
+\]
+When the list is empty, $L=\Q$ and the value is $0$.
+
+Fix a character $\chi$ of order $\ell^s>1$. Put
+$E=E_j^{\ker\chi}$ and $E^-=E_j^{\ker(\chi^\ell)}$, so $[E:E^-]=\ell$
+and $E^-=\Q$ when $s=1$. The conductor--discriminant formula
+\cite[Theorem~3.11]{Washington} yields, for every rational prime $p$,
+\begin{equation}\label{eq:wild-cond}
+ v_p(\mathfrak f(E))
+ =\frac{v_p(\disc(E))-v_p(\disc(E^-))}{\ell^s-\ell^{s-1}}.
+\end{equation}
+Indeed the nonfaithful characters of $\Gal(E/\Q)$ are exactly the
+characters of $E^-/\Q$. All remaining $\ell^s-\ell^{s-1}$ characters
+are generators of the same cyclic character group and have the same
+conductor: each is an invertible power of every other. This is the
+conductor of $E$. Subtracting the two conductor--discriminant sums
+proves~\eqref{eq:wild-cond}, without any condition $p=\ell$.
+
+Construct the two fixed-field orders directly inside $E_j$ by
+Lemma~\ref{lem:fixedfields}. Apply Lemma~\ref{lem:pmaximal} at the
+supplied prime $p$ to obtain the two exact field-discriminant
+valuations, taking $\disc(\Q)=1$. Formula~\eqref{eq:wild-cond} and the
+maximum above give the result. Only the top field and its unique
+index-$\ell$ subfield are needed for each character.
+
+As an optional shortcut, when $p\ne\ell$ the cyclic $\ell$-extension
+is tame at $p$, and its conductor exponent is $1$ precisely when
+$v_p(\disc(E))>0$, and $0$ otherwise. Thus a single local discriminant
+computation suffices in that case.
+\end{proof}
+
+\lead{A support envelope is weaker than a conductor.}
+A simple envelope for the conductor primes outside $|G|$ is obtained by
+stripping the known primes dividing $|G|$ from $M_0$ of
+Proposition~\ref{prop:erh}. The older resolvent-norm refinement is also
+available in the implementation, but neither construction determines the
+exact support. For $X^2-45$, for example, the equation discriminant is
+$180$, while the field conductor is $5$; the envelope contains the
+unramified prime $3$. The supplied-prime algorithm returns conductor
+exponent zero there. We do not treat this elementary envelope as a
+separate principal contribution.
+
+\subsection*{Toolkit bit bounds}
+\begin{proof}[Completion of the proof of Theorem~\ref{thm:toolkit}]
+Part~(a) was established together with the main theorem. In part~(b),
+modular powering $X^p\bmod\overline f_j$ uses $O(\log p)$ polynomial
+multiplications in degree $n_j\le n$ over $\F_p$, and matrix-vector
+multiplication $W_\ell^{-1}v_\ell$ uses $\poly(n)$ arithmetic operations. In
+part~(c), $\deg(\operatorname{sqfree}(f_1 f_2))\le n_1+n_2$, and all
+restriction-kernel matrices have dimension $O(n_1+n_2)$. Coefficient sizes
+are bounded in the combined input lengths; for a base polynomial $h_0$ the
+bound includes $\log(2H_0)$. In part~(d), each cyclic subfield has degree
+at most $n$. Lemma~\ref{lem:fixedfields} supplies polynomial-size
+integral-order bases and structure constants. There are at most
+$\sum_j\log_2n_j\le n$ cyclic primary coordinates; each needs only its
+field and its unique index-prime subfield. Lemma~\ref{lem:pmaximal}
+computes both local field-discriminant valuations in polynomial time.
+Their difference gives the conductor exponent at every supplied $p$,
+including wild primes, by~\eqref{eq:wild-cond}.
+
+This completes the proof of Theorem~\ref{thm:toolkit}.
+\end{proof}
+
+\section{Local actions without a large compositum}\label{sec:all-local}
+We prove Theorem~\ref{thm:all-local}. After recognition, every factor field
+$E_j/\Q$ is normal and abelian, with its complete automorphism table and
+labelled action. The primary primes are obtained by trial division of the
+small integers $n_j\le n$. Neither $p-1$ nor a discriminant is factored.
+
+\subsection{Kernels on an unfactored residue algebra}
+Let $F/\Q$ be an explicitly presented normal abelian field of degree $d$.
+Compute a $p$-maximal order $R$ by Lemma~\ref{lem:pmaximal}, and put
+\[
+ A=R/pR,\qquad N=\operatorname{Nil}(A),\qquad \overline A=A/N.
+\]
+An order $R$ need not be globally invariant under every automorphism.
+Nevertheless $p$-maximality gives
+$R\otimes\Z_{(p)}=\OO_F\otimes\Z_{(p)}$. Thus the automorphism matrices
+in an $R$-basis have rational entries with denominators prime to $p$;
+reducing those entries defines their actions on $A$ and $\overline A$.
+In particular
+\[
+ \overline A\simeq\prod_{\mathfrak P\mid p}\OO_F/\mathfrak P.
+\]
+No individual prime factor in this product is computed.
+
+\begin{lemma}[Local action kernels]\label{lem:local-kernels}
+Let $\operatorname{Fr}$ be the $p$-power map on $\overline A$, and let
+$V=\ker(\operatorname{Fr}-1)$. Then
+\[
+\begin{split}
+ I_p(F)&=\ker\bigl(\Gal(F/\Q)\longrightarrow
+                       \Aut_{\F_p}(\overline A)\bigr),\\
+ D_p(F)&=\ker\bigl(\Gal(F/\Q)\longrightarrow\Aut_{\F_p}(V)\bigr).
+\end{split}
+\]
+The table entries acting as $\operatorname{Fr}$ on $\overline A$ are
+exactly the arithmetic Frobenius coset modulo $I_p(F)$.
+\end{lemma}
+\begin{proof}
+The kernel on the product of residue fields fixes every prime and acts
+trivially on every residue field. It is the intersection of the inertia
+groups, which coincide because the extension is abelian.
+Each residue field has Frobenius-fixed field $\F_p$, so
+$V\simeq\prod_{\mathfrak P\mid p}\F_p$. Its action records the permutation
+of the prime idempotents. Fixing $V$ pointwise is equivalent to fixing every
+prime. The kernel is therefore the intersection of their decomposition
+groups, again equal to each one by abelianity.
+An automorphism acting by $p$-power on all residue fields fixes the
+idempotents and induces arithmetic Frobenius. Conversely the Frobenius
+classes at the different primes are conjugate, hence identical modulo the
+common inertia group. Two such automorphisms differ by inertia.
+\end{proof}
+
+To compute these spaces, take the least $a\ge0$ with $p^a\ge d$.
+Then $N=\ker(x\mapsto x^{p^a})$, as in Lemma~\ref{lem:pmaximal}.
+Binary powering, quotient linear algebra, and a scan of the $d$
+automorphism matrices give the groups and coset. Alternatively the image
+$S=\operatorname{im}(x\mapsto x^{p^a})$ is an automorphism-stable copy of
+$\overline A$ inside $A$: its map to $\overline A$ is surjective because
+Frobenius is bijective there; if $x=y^{p^a}\in N$, then $y\in N$ and
+$x=0$. The implementation uses $S$ to avoid a quotient basis.
+All exponents have bit length $O(\log p+\log d)$.
+
+For a nonabelian extension these kernels give intersections of conjugate
+subgroups. Their identification with the requested local groups is specific
+to the abelian hypothesis.
+
+\subsection{Small faithful projections}
+Local reciprocity identifies $D_p$ with a finite continuous quotient of
+$\Q_p^*$ and inertia with the image of $\Z_p^*$
+\cite[Chapter~I, Theorem~1.1 and the local-unit descriptions]{Milne}.
+The relevant structures are
+\[
+ \Q_p^*\simeq
+ \begin{cases}
+ \Z\times C_{p-1}\times\Z_p,&p>2,\\
+ \Z\times C_2\times\Z_2,&p=2.
+ \end{cases}
+\]
+They imply the following bounds, where $d(P)$ denotes the minimum number
+of generators and a subscript $\ell$ denotes primary projection:
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Case & $d(D_{p,\ell})$ & $d(I_{p,\ell})$\\
+\midrule
+$p>2$, any $\ell$ & $\le2$ & $\le1$\\
+$p=\ell=2$ & $\le3$ & $\le2$\\
+$p=2$, $\ell\ne2$ & $\le1$ & $0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For odd $p$, the uniformizer and one unit component contribute to each
+primary part; at two there is an additional unit involution. The algorithm
+uses these bounds without constructing an explicit reciprocity map.
+
+\begin{lemma}[Faithful projection]\label{lem:faithful-projection}
+Let $P$ be a finite abelian $\ell$-group of generator rank at most $r$.
+If homomorphisms $\rho_j:P\to A_j$ have trivial common kernel, at most
+$r$ of them are jointly injective. Consequently $|P|$ is the maximum
+order of an image on at most $r$ coordinates.
+\end{lemma}
+\begin{proof}
+The socle $P[\ell]$ is an $\F_\ell$-space of dimension $d(P)\le r$.
+The coordinate kernels have zero common intersection on this space.
+While the current intersection is nonzero, some coordinate kernel reduces
+its dimension strictly. At most $r$ choices make the intersection zero.
+A nontrivial common kernel in $P$ would contain an element of order
+$\ell$, contradicting the socle calculation. The selected map is
+injective; every image order is at most $|P|$, proving the maximum claim.
+\end{proof}
+
+Restriction to a subcompositum maps decomposition and inertia onto the
+corresponding local groups. These are images of the same absolute local
+Galois and inertia groups, and abelianity makes prime choices irrelevant.
+Thus the lemma applies to restriction from $D_{p,\ell}(L)$ and
+$I_{p,\ell}(L)$ to the original factor fields.
+A reference field must be chosen separately for each primary prime:
+a single cyclic group may have different primary parts detected in
+different factors.
+
+\subsection{Compatible lifting and the Frobenius coset}
+Fix a primary prime $\ell$ and let $r$ be its decomposition-rank bound.
+For every subset $J$ of at most $r$ input factors, form $F_J=\prod_{j\in J}E_j$
+and compute $|D_{p,\ell}(F_J)|$ by Lemma~\ref{lem:local-kernels}.
+Choose $F$ attaining the maximum. Lemma~\ref{lem:faithful-projection}
+shows that this maximum is $|D_{p,\ell}(L)|$; thus restriction to $F$
+is an isomorphism on that primary group. No knowledge of the unknown
+order or global generators is needed. A trivial component is skipped.
+
+In the explicit small-field table, choose independent bases of
+$D_{p,\ell}(F)$ and $I_{p,\ell}(F)$, and project any Frobenius
+representative onto the $\ell$-primary part by a CRT exponent.
+For each original $E_j$, form $FE_j$. The restriction maps
+\[
+ D_{p,\ell}(L)\longrightarrow D_{p,\ell}(FE_j)
+                    \longrightarrow D_{p,\ell}(F)
+\]
+are surjective and their composite is an isomorphism. Both maps are
+therefore isomorphisms. Lift every selected table element uniquely to
+$FE_j$ and restrict it to $E_j$. This recovers the labelled action of
+one common global element on all factors. Independently chosen local
+generators could fail to be compatible; these unique lifts enforce the
+required relations.
+
+The injective decomposition restriction maps $I_{p,\ell}(L)$ onto
+$I_{p,\ell}(F)$, hence is an isomorphism there as well. It identifies
+\[
+ D_{p,\ell}(L)/I_{p,\ell}(L)
+ \simeq D_{p,\ell}(F)/I_{p,\ell}(F).
+\]
+Frobenius respects restriction, so the lifted projected representative
+gives the required primary Frobenius coset. Combine primary bases by
+left padding and CRT as in Section~\ref{sec:minimal}, and multiply the
+projected representatives. Changing a representative changes the final
+element only by inertia. The subgroup orders, $e_p$, and $f_p$ follow.
+
+All restriction comparisons are exact. For an embedding $i:E\to F$,
+compare $\sigma(i(\alpha))$ with $i(B_{E,g}(\alpha))$ across the known
+table. Two embeddings of a normal abelian field have the same image
+and differ by an automorphism $b$ of $E$. Their restriction maps differ
+by conjugation with $b$, which is trivial. Thus arbitrary exact embeddings
+give the same automorphism labels; numerical alignment is unnecessary.
+
+\subsection{Construction, heights, and uniform complexity}
+Here are explicit bounds for the auxiliary-field step. Let monic integral
+$g,h$ define normal abelian fields of degrees $a,b$. Form
+\[
+ R_c(T)=\operatorname{Res}_X
+ \left(g(X),c^b h\left(\frac{T-X}{c}\right)\right).
+\]
+Its roots are the $ab$ sums $\alpha_i+c\beta_j$. Two distinct ordered
+pairs can collide for at most one $c$. Therefore some integer
+$1\le c\le\binom{ab}{2}+1$ makes $R_c$ squarefree. Find it by resultants
+and gcd tests, and factor $R_c$ over $\Q$.
+Every irreducible factor defines the intended compositum: an automorphism
+fixing a root sum must fix its unique pair, and normality makes each
+conjugate pair generate the same two fields. Exact number-field
+factorization obtains the embeddings and automorphism table
+\cite[\S2.9]{Lenstra}. An implementation may instead recover the two
+embeddings by the linear gcd over $\Q[T]/(u)$ of $g(X)$ and
+$c^bh((T-X)/c)$, for the chosen factor $u$. Compatible pairs of the two
+known automorphism tables then give the compositum table.
+
+At most three joins construct a field from four input factors, of degree
+at most $n^4$. If the original roots are bounded by $R$, each join
+multiplies that bound by a polynomial in $n$. The elementary symmetric
+bounds on a monic factor of $R_c$ therefore give coefficient bit lengths
+polynomial in $n$ and $\log(2R)$. Input normalization and root bounds
+make this polynomial in $n$ and $\log(2H)$. The exact embeddings,
+automorphism matrices, integral orders, and coordinate changes have
+polynomial bit length by the same bounded-degree arithmetic and
+Lemma~\ref{lem:pmaximal}. The theorem does not assert that every
+implementation of these standard primitives attains their best known
+complexity.
+
+Writing $t$ for the number of factors and $s$ for the number of primary
+primes, the candidate fields can be cached among $O(t^3)$ subsets.
+The lifts require at most $st$ additional fields. At odd $p$ the candidate
+count improves to $O(t^2)$. Each computation is in an explicit field
+of polynomial degree and size and uses polynomially many operations in
+$\log p$. Only those auxiliary automorphism tables are enumerated.
+If an auxiliary field happens to equal $L$, its degree is already
+bounded by $n^4$; the argument never requests a field of exponential degree.
+No factorization over $\F_p$ at the supplied prime is used. Rational and
+number-field factorization algorithms may use other finite fields internally.
+
+This proves Theorem~\ref{thm:all-local}. Using inertia ranks in place of
+decomposition ranks in the same projection-and-lifting construction gives
+the smaller inertia-only field bounds. The routine computes the local data
+at a supplied prime; it does not enumerate all ramified primes or produce
+a higher ramification filtration.
+
+\section{Examples and reproducibility}\label{sec:examples}
+\subsection*{A degree-sixteen example}
+Consider
+\[
+     f=(X^2-2)(X^2+1)(X^2+2)\Phi_5(X)\Phi_7(X).
+\]
+The sign on $\sqrt{-2}$ equals the product of the signs on $\sqrt2$ and
+$i$. In fact $\Q(\sqrt2,i)=\Q(\zeta_8)$, so $L=\Q(\zeta_{280})$ and
+\[
+      G\simeq C_2^2\times C_4\times C_6,\qquad |G|=96,\qquad d(G)=4 .
+\]
+The inertia rows at $\ell=2$ generate a subgroup of order $8$ from the
+conductors $5$ and $7$. On the remaining $\zeta_8$ component, $13$ and
+$-1$ generate the unit group modulo $8$. At $\ell=3$ the inertia at $7$
+already gives the whole subgroup of order $3$. The same prime $13$ passes
+\eqref{eq:progression} for both primes $\ell$.
+
+\lead{Exact reconstruction data.}
+Order the factors as displayed and use the cyclic generator images
+$-X,-X,-X,X^3,X^5$, respectively. For $\ell=2$ we have $q=4$ and
+five character coordinates, with scales $(2,2,2,1,2)$ in the same
+factor order. Taking $b=1$ in every resolvent gives
+\[
+ \boldsymbol\beta_2=(64,16,64,-15+20i,49),\qquad K=\Q(i).
+\]
+Coprime refinement yields the following active ideals and Smith data.
+Here $e_k$ denotes the $k$th unit vector in the character coordinate
+space, and the final column is reduced modulo $4$.
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.13}
+\begin{tabular}{@{}lrrcc@{}}
+\toprule
+$C$ & $\N C$ & Smith entries & $b_C$ & $g_Cb_C$\\
+\midrule
+$(-15+20i)$ & $625$ & $(5,125)$ & $e_4$ & $e_4$\\
+$(49)$ & $2401$ & $(49,49)$ & $e_5$ & $2e_5$\\
+$(4)$ & $16$ & $(4,4)$ & $(3,2,3,0,0)$ & $0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The auxiliary prime $r=13$ and conjugation add the rows
+\[
+ v^{\rm Frob}_2=(2,0,2,1,2),\qquad
+ v^\infty_2=(0,2,2,2,2).
+\]
+For the lattice generated by these four rows and $4\Z^5$, one obtains
+\[
+ B_2=\begin{pmatrix}
+ 2&0&0&0&0\\0&2&0&0&0\\2&2&4&0&0\\0&0&0&1&0\\0&0&0&0&2
+ \end{pmatrix},\qquad
+ W_2=\begin{pmatrix}
+ 4&-2&2&0&0\\0&2&0&0&0\\0&0&2&0&0\\0&0&0&2&-1\\0&0&0&2&0
+ \end{pmatrix},
+ \qquad S_2=\operatorname{diag}(1,2,2,2,4).
+\]
+These matrices, with $C_2=4B_2^{-1}$ and the unimodular witnesses
+recorded in the accompanying transcript, satisfy
+$U_2C_2V_2=S_2$, $W_2=B_2U_2^{-1}$, and $W_2S_2=4V_2$.
+Thus the four nontrivial columns give an independent basis of the
+$2$-part, whose order is $32$.
+
+For $\ell=3$, only the fifth factor contributes, with $q=3$ and
+$\beta_3=-7-21\zeta_3$. Its ideal has norm $343$, Smith entries
+$(7,49)$, and scale $1$. The inertia row is $(1)$ and the Frobenius
+row at $13$ is $(0)$; hence $B_3=W_3=(1)$ and $S_3=(3)$.
+Left padding and CRT give the invariant factors $(2,2,2,12)$ and
+order $96$. The character relation between the first three factors
+rejects a permutation changing only the sign of $\sqrt{-2}$.
+For the displayed Smith basis, the element encoded by $(1,0,1,5)$
+returns exactly these coordinates under the discrete-logarithm oracle.
+
+\begingroup\raggedright
+The files \texttt{worked\_example\_degree16.json} and
+\texttt{degree16\_matrix\_certificate.json} contain the complete
+integer matrices, both lattice-span witnesses, refined ideal bases,
+and associated root-label data. They are generated from the dense
+coefficient input by \texttt{worked\_example.py}.
+\par\endgroup
+
+\subsection*{Benchmark families}
+The regression harness checks group orders and generator counts for the
+following seven benchmark families. For the degree-sixteen example it also
+compares the full labelled action with an independently constructed cyclotomic
+action. For these historical benchmark tests the factor polynomials and automorphism
+tables are supplied by exact fixture constructors; the revised core computes
+certified rational root enclosures and derives the action from the exact tables. Write $R_m$ for the minimal
+polynomial of $\zeta_m+\zeta_m^{-1}$.
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular*}{.95\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Input factors & $n$ & $q$ values & $|G|$ & $d(G)$\\
+\midrule
+Degree-sixteen example &16&4, 3&96&4\\
+$R_7,\ R_9,\ X^3-21X+35$ &9&3&9&2\\
+$R_{27},\ R_9$ &12&9&9&1\\
+$\Phi_{32},\ X^2-2$ &18&8&16&2\\
+$\Phi_{27},\ \Phi_{19},\ \Phi_9,\ R_9$ &45&2, 9&324&2\\
+$\Phi_{11},\ \Phi_5$ &14&4, 5&40&2\\
+$R_9(X),\ R_9(X-13)$ &6&3&3&1\\
+\bottomrule
+\end{tabular*}
+\end{center}
+The listed checks pass. In the last row the cubics coincide modulo $r=13$
+but each remains separable, so both lookups are valid. The separate audit
+supplement adds 21 full labelled-action comparisons against exact cyclotomic
+or quadratic-character actions on supplied fixtures.
+
+For the degree-sixteen example $f=(X^2-2)(X^2+1)(X^2+2)\Phi_5(X)\Phi_7(X)$,
+Theorem~\ref{thm:toolkit} gives the invariant-factor
+decomposition $G\simeq\Z/2\Z\oplus\Z/2\Z\oplus\Z/2\Z\oplus\Z/12\Z$ (exact order
+$|G|=96$) with an independent direct-sum basis, exact Frobenius discrete
+logarithms for unramified primes $p\nmid 2\cdot 5\cdot 7$, exact wild
+conductors $v_2(\mathfrak f(L))=3$ ($\mathfrak f_2=8$), $v_3(\mathfrak f(L))=0$,
+and exact tame inertia subgroups $I_5\simeq C_4$ and $I_7\simeq C_6$ without
+factoring $\Phi_4\bmod 5$ or $\Phi_3\bmod 7$. The completed implementation computes all these values from the dense
+coefficients of $f$. Independent cyclotomic substitution checks all 96 group
+elements, their unique discrete logarithms, Frobenius queries through
+$2^{61}-1$, and the support of the inertia generators.
+
+For the first 48 primes $p_i$, we also used the 48 factors $X^2-p_i$
+and 47 factors $X^2-p_i p_{i+1}$. The 48 generators on 190 roots had
+binary rank 48 on the first 48 pairs and satisfied all 47 sign relations.
+The independent square classes of the $p_i$ thus verify the full action
+of order $2^{48}$ without enumeration.
+
+\subsection*{Local examples that require the full theorem}
+For $L=\Q(\sqrt2,i,\sqrt5)$, represented by three quadratic factors,
+\[
+ D_2\simeq C_2^3,\qquad I_2\simeq C_2^2,\qquad e_2=4,\quad f_2=2.
+\]
+The first two local fields give the totally ramified biquadratic part,
+while $\Q_2(\sqrt5)$ is unramified quadratic. Every two-factor projection
+has decomposition order four, so three reference factors are necessary.
+Inertia requires only two. This example tests the difference between the
+two rank bounds and the subsequent compatible lifts.
+
+For $f=X^2-45$, the field is $\Q(\sqrt5)$. At three the maximal-order
+equation $X^2-X-1$ is irreducible modulo three. Thus $D_3=C_2$,
+$I_3=1$, and Frobenius is the nonidentity automorphism, although the
+original equation discriminant is divisible by three. Omitting the
+$p$-maximal-order correction gives an incorrect inertia group in the
+deliberate negative control.
+
+These outputs do not determine arbitrary character conductors by taking
+coordinatewise maxima. At two the quadratic characters for $\sqrt2$ and
+$\sqrt{10}$ both have conductor exponent three, while their product,
+the character for $\sqrt5$, is unramified. Proposition~\ref{prop:conductor}
+computes the extension conductor through its cyclic fixed fields; it does
+not assert such a rule for arbitrary character products.
+
+\subsection*{An independent ERH baseline}
+The package supplies three backends: the direct Linnik-completed method,
+the independent scan of Proposition~\ref{prop:erh}, and the direct method
+with Proposition~\ref{prop:erh-completion}. They share accepted factor
+tables and certified labels. The comparison below uses the same dense
+inputs, times coefficient recognition separately, and checks mutual
+membership of the two minimum bases. Thus it verifies equality of the
+labelled groups, not merely equality of their abstract orders.
+The independent scan is run with direct reconstruction and resolvent-field
+construction disabled by guards.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Input & $n$ & $|G|$ & Direct (s) & ERH (s)\\
+\midrule
+Two independent quadratics &4&4&0.007&0.006\\
+Three dependent quadratics &6&4&0.010&0.014\\
+$X^2-5,\ X^2-45$ &4&2&0.006&0.013\\
+$\Phi_8,\ X^2-2$ &6&4&0.109&0.104\\
+$\Phi_5,\ \Phi_7$ &10&24&0.277&0.268\\
+Degree-sixteen example &16&96&0.304&0.450\\
+$R_9(X),\ R_9(X-13)$ &6&3&0.010&0.014\\
+\bottomrule
+\end{tabular}
+\end{center}
+These are single-run reference measurements on Python 3.12.16 and SymPy
+1.14.0, not a performance ranking or asymptotic comparison. The complete
+record includes all three backends, the trivial field, common recognition
+costs, prime counts, and stopping reasons. On the degree-sixteen example
+the independent ERH scan performs 284 good-prime lookups, while the direct
+method performs one per primary part. That lookup count excludes the
+resolvent and ideal costs and is not a claim of total superiority.
+
+\subsection*{Implementation scope and reproducibility}
+The accompanying Python package provides a coefficient-input reference
+implementation. The modules \texttt{paper2\_frontend.py} and
+\texttt{paper2\_core.py} normalize and factor the input, factor each
+irreducible polynomial over its root field, reject nonsplitting or
+noncommuting factor tables, and perform the resolvent/ideal reconstruction.
+Root labels use rational isolating intervals or complex rectangles. Rational
+interval evaluation identifies $B_{j,h}(\alpha_j)$ with a unique isolated
+root; the exact multiplication table then supplies every permutation.
+The certificates include the root enclosures, their correspondence to the
+automorphism table, and the conjugation index. No floating-point root
+matching remains in this path.
+
+The module \texttt{paper2\_toolkit.py} computes independent invariant-factor
+bases, exact orders, membership and discrete logarithms, arbitrary permitted
+Frobenius queries, field-intersection degrees, relative restriction kernels,
+full local decomposition and inertia, Frobenius cosets, and a support envelope.
+The module \texttt{paper2\_local.py} constructs fixed orders by complete
+integer kernels, computes their structure constants and subfield traces,
+and obtains supplied-prime maximal orders by nilradical/multiplier iteration.
+Conductor exponents use the two field-discriminant valuations
+in~\eqref{eq:wild-cond}. An optional bounded primitive-element search
+remains available for defining-polynomial output. These computations use
+neither a table of known field discriminants nor a global maximal-order routine.
+The module \texttt{paper2\_all\_primes.py} implements the complete
+projection-and-lifting algorithm, with exact bounded composita, embeddings,
+restriction maps, local-order correction, and action kernels. Its
+coefficient-input entry point runs without invoking global reconstruction.
+Auxiliary local orders start from transported products of previously
+computed local orders when available. The multiplier calculation uses
+modular HNF only with a proved determinant multiple; its agreement with
+the ordinary exact HNF is tested independently.
+The independent ERH backend is \texttt{paper2\_erh.py}; it retains a row
+only on strict subgroup-lattice enlargement and otherwise exhausts its
+proved cutoff unless equality with the full ambient product is certified.
+A primary part occurring in only one factor is known by surjectivity.
+A command-line interface and explicit input/output examples accompany the code.
+
+The regression package includes the following finite tests:
+\begin{itemize}
+\item 18 accepted coefficient inputs with independently counted root
+certificates, three executed nonabelian polynomial rejections, and invalid-input
+checks. The valid translated cubic $R_9(X-10^8)$, which broke the submitted
+floating-point matching, now reconstructs with certified labels.
+\item 647 arithmetic and action checks: 150 HNF/Smith comparisons,
+180 minimum-generator span/rank tests, 50 Gaussian ideal quotients,
+40 Gaussian refinement/Smith spans, 21 labelled-action comparisons,
+125 exact real-cyclotomic identity/boundary checks, 80 integer-logarithm
+boundaries, and the repaired translated-root case.
+\item 158 local field-discriminant queries and 38 conductor queries, including
+nonmaximal equation orders, constructed fixed fields, a degree-nine order
+requiring eight strict enlargements, and a supplied prime $2^{31}-1$.
+\item Independent toolkit checks on nine families, including 90 finite
+abelian restriction maps with independently enumerated kernels, unequal
+primary ranks, nondiagonal relations, distinct defining equations for the
+same field, and rejection of incompatible local automorphisms.
+\end{itemize}
+The new all-prime suite adds 14 accepted coefficient inputs with global
+reconstruction disabled, two rejected inputs, nine comparisons of ordinary
+and determinant-bounded modular HNF, and integration through all three
+backends. It checks complete quadratic actions against an independent
+Hilbert-symbol calculation, an actual four-factor degree-sixteen lift,
+nonintegral $p$-unit automorphism entries, and supplied primes of 61 and
+127 bits. For eight independent quadratic factors, the known global degree
+is $256$, while the largest explicitly constructed field has degree $16$.
+Three supplementary odd-wild action tests check $\Q(\zeta_9)$ and its
+compositum with $\Q(\sqrt2)$ at three, and the real degree-nine subfield
+of $\Q(\zeta_{27})$ at three. A separate implementation review repeats
+ten local coefficient-input cases and a nonabelian rejection.
+
+The eight historical component modules also pass with the new certified core.
+The degree-sixteen example is checked from coefficient input against an
+independent full cyclotomic action. A separate end-to-end run starts with
+one dense degree-190 polynomial of 856-bit coefficient height, supplies
+no factorization or automorphism tables, and verifies its
+$2^{48}$ binary order, minimum basis, discrete-logarithm round trip, and
+all 47 quadratic sign relations without enumerating that group.
+The reproducibility record distinguishes these test layers and contains
+commands, complete results, and source hashes.
+
+\lead{Independent matrix replay and partial formalization.}
+The standard-library module \texttt{matrix\_certificates.py} checks
+integer witnesses for both inclusions between the generated lattice
+and its proposed basis, the relation matrix, unimodularity, and the
+Smith equations. It verifies the resulting quotient orders and CRT
+invariant factors without importing the reconstruction code or
+computing a normal form. Its conclusion is conditional on the
+supplied arithmetic generators; it does not certify that the rows
+are the Galois group reconstructed from the input polynomial.
+
+The accompanying Lean~4/Mathlib project contains 140 explicit theorem
+declarations in 12 modules. It formalizes supporting statements about group actions, primary generation, resolvent sums
+and scalar descent, local nilpotence, valuation-row spans, lattice
+quotients, relative kernels, and diagonal quotient orders. It also
+checks the elementary dyadic lifting used in Lemma~\ref{lem:prime}.
+Two additional modules prove the socle-based faithful-projection selection,
+its maximum-image-order consequence, unique lifting through surjections,
+and the high-Frobenius-image identification with the nilradical quotient.
+These are proofs of their stated hypotheses and conclusions, with an
+explicit dependency audit. The project does not formalize the
+entire arithmetic reconstruction, local reciprocity and its rank bounds,
+the number-field decomposition/inertia/Frobenius identification, Linnik's
+theorem, certified root isolation, or the uniform bit bound,
+and it does not prove equivalence with the Python implementation.
+The formalization map records the remaining bridges to the main theorem.
+
+These are finite implementation checks; uniform correctness and the polynomial
+bit bound rest on the proofs and cited exact algorithms. The reference code
+uses SymPy 1.14.0 for exact polynomial factorization, root isolation, and
+matrix normal forms, without claiming that its chosen dependency algorithms
+realize every asymptotic bound proved here. Its public prime-query wrapper
+uses deterministic primality validation below $2^{64}$ and an exact,
+potentially expensive trial-division fallback above that range. The explicit
+\texttt{assume\_prime} option bypasses validation for a supplied prime promise;
+this is the input model of the local theorem. It is not a primality certificate. Small expected groups
+are enumerated only inside independent tests. The algorithms enumerate only original and bounded auxiliary field tables;
+no exponential-size global group is enumerated.
+
+\section*{AI assistance and reproducible materials}
+Google Gemini was used in developing earlier drafts. OpenAI ChatGPT assisted
+with subsequent proof development and auditing, literature comparison,
+implementation, test design, Lean formalization, and manuscript revision.
+The mathematical claims are supported by the displayed proofs and cited
+sources; finite tests and partial formal proofs have the limited scope
+stated above. The named human author is responsible for final approval of
+the manuscript and any submission. The accompanying source archive contains
+the Python and Lean sources, dependency pins, commands, exact output records,
+formalization map, and verification reports.
+
+\begingroup
+\footnotesize
+\renewcommand{\refname}{References}
+\begin{thebibliography}{99}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\bibitem{AK} V. Arvind and P. P. Kurur.
+\href{https://eccc.weizmann.ac.il/report/2003/064/}{Upper Bounds on the Complexity of some Galois Theory Problems}.
+ECCC TR03-064 (2003).
+\bibitem{Bach} E. Bach.
+\href{https://doi.org/10.1090/S0025-5718-1990-1023756-8}{Explicit bounds for primality testing and related problems}.
+\emph{Math. Comp.} 55 (1990), 355--380.
+\bibitem{Bernstein} D. J. Bernstein.
+\href{https://doi.org/10.1016/j.jalgor.2004.04.009}{Factoring into coprimes in essentially linear time}.
+\emph{J. Algorithms} 54 (2005), 1--30.
+\bibitem{FK} C. Fieker and J. Kl\"uners.
+\href{https://doi.org/10.1112/S1461157013000302}{Computation of Galois groups of rational polynomials}.
+\emph{LMS J. Comput. Math.} 17 (2014), 141--158.
+\bibitem{Ge} G. Ge.
+\href{https://cr.yp.to/bib/1994/ge.pdf}{Recognizing units in number fields}.
+\emph{Math. Comp.} 63 (1994), 377--387.
+\bibitem{KB} R. Kannan and A. Bachem.
+\href{https://doi.org/10.1137/0208040}{Polynomial algorithms for computing the Smith and Hermite normal forms of an integer matrix}.
+\emph{SIAM J. Comput.} 8 (1979), 499--507.
+\bibitem{Lenstra} H. W. Lenstra, Jr.
+\href{https://doi.org/10.1090/S0273-0979-1992-00284-7}{Algorithms in algebraic number theory}.
+\emph{Bull. Amer. Math. Soc.} 26 (1992), 211--244.
+\bibitem{LLS} Y. Lamzouri, X. Li and K. Soundararajan.
+\href{https://arxiv.org/abs/1309.3595}{Conditional bounds for the least quadratic non-residue and related problems}.
+arXiv:1309.3595, corrected version 3 (2016).
+\bibitem{Milne} J. S. Milne.
+\href{https://www.jmilne.org/math/CourseNotes/CFT.pdf}{Class Field Theory}.
+Version 4.03 (2020).
+\bibitem{Palenstijn} W. J. Palenstijn.
+\href{https://ir.cwi.nl/pub/22637/22637B.pdf}{Radicals in Arithmetic}.
+Ph.D. thesis, Leiden University, 2014, Chapter~4.
+\bibitem{PARI} The PARI Group.
+\href{https://pari.math.u-bordeaux.fr/dochtml/html-stable/General_number_fields.html#idealramgroups}{PARI/GP documentation: General number fields, idealramgroups}.
+Accessed December 14, 2026.
+\bibitem{MSW} K. Mehlhorn, M. Sagraloff and P. Wang.
+\href{https://arxiv.org/abs/1301.4870}{From approximate factorization to root isolation with application to cylindrical algebraic decomposition}.
+arXiv:1301.4870.
+\bibitem{PZ} M. Pohst and H. Zassenhaus.
+\emph{Algorithmic Algebraic Number Theory}.
+Cambridge University Press (1989).
+\bibitem{Washington} L. C. Washington.
+\href{https://doi.org/10.1007/978-1-4612-1934-7}{\emph{Introduction to Cyclotomic Fields}}.
+2nd ed., Graduate Texts in Mathematics 83, Springer (1997).
+\bibitem{Xylouris} T. Xylouris.
+\href{https://doi.org/10.22405/2226-8383-2018-19-3-80-94}{Linniks Konstante ist kleiner als 5}.
+\emph{Chebyshevskii Sbornik} 19(3) (2018), 80--94.
+\end{thebibliography}
+\endgroup
+\end{document}

@@ -1,0 +1,75 @@
+{
+  "status": "PASS",
+  "run_id": "1d78fdbf-341b-4154-9095-27c15d979e68",
+  "started_at_utc": "2026-12-14T19:48:56.277032+00:00",
+  "completed_stages": [
+    "source_integrity",
+    "failure_status_regression",
+    "modular_build_and_dependency_pin",
+    "combined_source_and_axiom_audit",
+    "modular_axiom_audit_and_complete_inventory",
+    "rejected_unused_external_axiom",
+    "rejected_unused_project_axiom",
+    "rejected_external_axiom_dependency",
+    "rejected_admitted_proof",
+    "rejected_native_decision"
+  ],
+  "source_manifest_sha256": "0618c099480d5ceb92aa262cceed889d247a21ff10c6a7fdc05a1407fd58b5eb",
+  "scope": "Partial formalization; full abelian reconstruction and complexity theorems not formalized.",
+  "verified_at_utc": "2026-12-14T19:51:59.276597+00:00",
+  "lean_version": "Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)",
+  "mathlib_commit": "c44e0c8ee63ca166450922a373c7409c5d26b00b",
+  "installed_mathlib_revision_verified": true,
+  "installed_mathlib_tracked_sources_clean": true,
+  "mathematical_modules": 12,
+  "explicit_theorem_declarations": 140,
+  "audited_theorem_declarations_including_generated": 250,
+  "combined_audited_theorem_declarations_including_generated": 246,
+  "all_explicit_theorems_present_in_both_source_forms": true,
+  "audited_safe_declarations": 293,
+  "combined_audited_safe_declarations": 289,
+  "unsafe_runtime_artifacts_excluded_from_logical_inventory": 89,
+  "allowed_foundational_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "custom_logical_axioms": 0,
+  "admitted_proofs": 0,
+  "native_decision_proofs": 0,
+  "source_hashes_verified": true,
+  "build_seconds": 6.093,
+  "combined_check_seconds": 70.006,
+  "axiom_audit_seconds": 31.66,
+  "negative_audit_tests": {
+    "unused_external_axiom": {
+      "status": "correctly_rejected",
+      "exit_code": 1,
+      "seconds": 7.068
+    },
+    "unused_project_axiom": {
+      "status": "correctly_rejected",
+      "exit_code": 1,
+      "seconds": 6.829
+    },
+    "external_axiom_dependency": {
+      "status": "correctly_rejected",
+      "exit_code": 1,
+      "seconds": 13.082
+    },
+    "admitted_proof": {
+      "status": "correctly_rejected",
+      "exit_code": 1,
+      "seconds": 25.753
+    },
+    "native_decision": {
+      "status": "correctly_rejected",
+      "exit_code": 1,
+      "seconds": 19.089
+    }
+  },
+  "external_dependency_probe_uses_separately_compiled_import": true,
+  "failure_status_regression_seconds": 0.124,
+  "failure_status_regression_passed": true,
+  "total_seconds": 183.0
+}
