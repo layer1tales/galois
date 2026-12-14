@@ -1,6 +1,6 @@
 # Paper III — Deterministic Galois Reconstruction for Class-Two Groups and Structured Relative 2-Extensions (14 December 2026)
 
-François Soto
+François Soto · Google Gemini
 
 ## Overview
 
@@ -16,8 +16,8 @@ The paper establishes deterministic polynomial bit-complexity bounds for labelle
 
 ## Directory Contents
 
-- `main.tex`: Self-contained publication LaTeX source (14 December 2026, SHA-256 `41339ff0da216ec99dbc7005e4962ec05ce40098a0706b9f24df0e24ca86a3a2`).
-- `main.pdf`: Compiled 39-page PDF of the publication manuscript (SHA-256 `f296072a5e70cbbe0219dec18ba8f509e8ee4ec8b8daf0a375d89afd9deb4498`).
+- `main.tex`: Self-contained publication LaTeX source (14 December 2026, SHA-256 `49f83955b8c70e5d414e8f177c872a2f365063e09aed48c185354997b35a50b3`; differs from the pre-attribution source `41339ff0da216ec99dbc7005e4962ec05ce40098a0706b9f24df0e24ca86a3a2` solely by adding `Google Gemini` to `\author` and `pdfauthor`, with zero mathematical changes).
+- `main.pdf`: Compiled 39-page PDF of the publication manuscript (SHA-256 `668bdd87ebdc46ac7f9c0db39ab2b85e59354d4f8245f6ad6de7b8fd5de82996`).
 - `references.bib`: BibTeX mirror of the 22 inline `\bibitem` entries in `main.tex`.
 - `lean/`: Checked structural and algebraic Lean 4.19.0 companion (pinned Mathlib `c44e0c8ee63ca166450922a373c7409c5d26b00b`), containing the single standalone source (`Paper3_Lean_Companion.lean`, 45 proved theorem declarations across `Paper3.CommutatorConvention`, `Paper3.NormalCore`, `Paper3.SquareClassDescent`, and `Paper3.CoherentProjectors`), theorem inventory (`THEOREM_INVENTORY.json`), formalization map (`FORMALIZATION_MAP.md`), independent semantic audit (`INDEPENDENT_FORMAL_REVIEW.md`), verification report and logs (`VERIFICATION_REPORT.md`, `verification.json`, `verification.log`, `independent_verification.log`), pinned Lake configuration (`lean-toolchain`, `lakefile.toml`, `lake-manifest.json`), verification script (`verify.py`), and `SHA256SUMS.txt`.
 
